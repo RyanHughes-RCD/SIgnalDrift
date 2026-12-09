@@ -98,7 +98,8 @@ export function demolishRoom(data: GameData, state: SaveState, uid: string) {
 export function extensionCost(data: GameData, state: SaveState): Record<string, number> | null {
   const s = data.balance.ship;
   if (state.ship.segments >= s.maxSegments) return null;
-  const i = state.ship.segments - 1;
+  // The first extension past the starting hull uses the first cost in the list.
+  const i = Math.max(0, state.ship.segments - data.starter.ship.segments);
   if (i < s.extensionCosts.length) return s.extensionCosts[i];
   const last = s.extensionCosts[s.extensionCosts.length - 1];
   const f = Math.pow(s.extensionCostGrowth, i - s.extensionCosts.length + 1);

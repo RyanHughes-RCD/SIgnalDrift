@@ -7,11 +7,14 @@ import { activeBanners } from '../src/core/gacha';
 import { advance } from '../src/core/simulate';
 import { HOUR } from '../src/core/clock';
 
-test('new game: one 2x3 segment holding the Bridge and Hangar', () => {
+test('new game: two segments with the Bridge, Hangar and Decryption Bay, all powered', () => {
   const s = fresh();
-  expect(gridSize(data, s)).toEqual({ cols: 2, rows: 3 });
+  expect(gridSize(data, s)).toEqual({ cols: 2, rows: 6 });
+  expect(s.ship.rooms.map((r) => r.roomId).sort()).toEqual(['bridge', 'decryption_bay', 'hangar']);
   expect(canPlace(data, s, 'reactor', 0, 0)).toBe(false);
-  expect(canPlace(data, s, 'reactor', 0, 3)).toBe(false); // off the hull
+  expect(canPlace(data, s, 'reactor', 1, 3)).toBe(true);
+  expect(canPlace(data, s, 'reactor', 0, 6)).toBe(false); // off the hull
+  expect(shipEffects(data, s).powerEfficiency).toBe(1);
 });
 
 test('hull extension adds 2x3 slots and costs more each time', () => {
@@ -19,10 +22,11 @@ test('hull extension adds 2x3 slots and costs more each time', () => {
   s.materials = { scrap: 10_000, credits: 50_000, chitin_plating: 500, alloy_ingot: 500, acid_gland: 500, power_cell: 500, brood_resin: 500, logic_core: 500 };
   const first = extensionCost(data, s)!;
   extendHull(data, s);
-  expect(gridSize(data, s).rows).toBe(6);
+  expect(first.scrap).toBe(data.balance.ship.extensionCosts[0].scrap);
+  expect(gridSize(data, s).rows).toBe(9);
   expect(extensionCost(data, s)!.scrap).toBeGreaterThan(first.scrap);
-  expect(canPlace(data, s, 'engineering_bay', 0, 3)).toBe(true);
-  expect(canPlace(data, s, 'engineering_bay', 1, 3)).toBe(false); // 2 wide
+  expect(canPlace(data, s, 'engineering_bay', 0, 6)).toBe(true);
+  expect(canPlace(data, s, 'engineering_bay', 1, 6)).toBe(false); // 2 wide
 });
 
 test('build, move, upgrade and demolish (50% refund); unique rooms stay unique', () => {
@@ -62,7 +66,7 @@ test('adjacency: Engineering next to Hangar cuts repair cost by 25%', () => {
 });
 
 test('robot repairs need an Engineering Bay', () => {
-  const s = fresh();
+  const s = withRooms([]);
   s.robots[0].condition = 'damaged';
   expect(() => repairRobot(data, s, s.robots[0].uid)).toThrow(/Engineering Bay/);
 });

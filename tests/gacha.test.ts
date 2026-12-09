@@ -38,7 +38,7 @@ test('banners follow the rotation; faction caches pay 1, standard pays 2', () =>
 });
 
 test('decrypting needs a Weapon Decryption Bay', () => {
-  const s = fresh();
+  const s = withRooms([]);
   s.materials.cache_brood = 5;
   s.rotation.overrides['2026-12-09'] = { luna_outpost: 'brood' };
   expect(() => pull(data, s, 'brood', 1, T0)).toThrow(/Decryption Bay/);
