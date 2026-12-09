@@ -122,6 +122,7 @@
       }
     },
     "standardBannerName": "Open Channel",
+    "standardBannerArt": "art/caches/cache_standard.png",
     "factionBannerName": "{faction} Intercept"
   },
   "weapons": {
