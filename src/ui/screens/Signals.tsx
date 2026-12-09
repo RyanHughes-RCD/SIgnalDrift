@@ -3,11 +3,29 @@ import { useGame } from '../hooks';
 import { store } from '../../state/store';
 import { Card, FactionName, RarityTag, Timer } from '../components/bits';
 import { go } from '../router';
+import { artUrl } from '../components/Sprite';
 import { chainFor, currentStep, describeStep, signalDecodeHours, startSignalDecode, stepForecast } from '../../core/signals';
 import { decoderBusy } from '../../core/hangar';
 import { formatDuration, HOUR } from '../../core/clock';
 import type { GameData } from '../../data';
 import type { ExoticSignal, SaveState } from '../../state/types';
+
+function SignalIcon({ data, size }: { data: GameData; size: number }) {
+  const a = data.balance.signals.art;
+  return a ? <img class="sprite pixel" src={artUrl(a)} width={size} height={size} alt="" draggable={false} /> : null;
+}
+
+/** The reward weapon, dark until the chain is done and filling in as fragments come back. */
+function RewardSilhouette({ art, step, total }: { art?: string; step: number; total: number }) {
+  if (!art) return null;
+  const p = step / total;
+  return (
+    <span class="reward-sil" style={{ width: '48px', height: '48px' }}>
+      <img class="sprite pixel" src={artUrl(art)} width={48} height={48} alt="" draggable={false} style={{ filter: 'brightness(0) drop-shadow(0 0 2px var(--exotic))' }} />
+      <img class="sprite pixel" src={artUrl(art)} width={48} height={48} alt="" draggable={false} style={{ clipPath: `inset(${(1 - p) * 100}% 0 0 0)` }} />
+    </span>
+  );
+}
 
 function Availability({ data, state, sig, now }: { data: GameData; state: SaveState; sig: ExoticSignal; now: number }) {
   const st = currentStep(data, sig);
@@ -33,7 +51,7 @@ export function QuestTracker({ compact = false }: { compact?: boolean }) {
   if (!state.signals.length) return null;
   return (
     <Card onClick={() => go({ name: 'signals' })} class="signal-card">
-      <div class="row small"><span style={{ color: 'var(--exotic)' }}>◆ Exotic Signals ({state.signals.length})</span><span class="tiny muted">tracker →</span></div>
+      <div class="row small"><span class="row gap" style={{ color: 'var(--exotic)', justifyContent: 'flex-start' }}><SignalIcon data={data} size={24} />Exotic Signals ({state.signals.length})</span><span class="tiny muted">tracker →</span></div>
       {state.signals.map((sig) => {
         const chain = chainFor(data, sig.weaponDefId);
         const st = currentStep(data, sig);
@@ -71,7 +89,13 @@ export function Signals() {
         const w = data.weapons.get(sig.weaponDefId);
         return (
           <Card key={sig.uid} class="signal-card">
-            <div class="row"><span style={{ color: 'var(--exotic)' }}>{chain.name}</span><RarityTag rarity="exotic" /></div>
+            <div class="row">
+              <span class="row gap" style={{ color: 'var(--exotic)', justifyContent: 'flex-start' }}>
+                {sig.status === 'active' ? <RewardSilhouette art={w?.art} step={sig.step} total={chain.steps.length} /> : <SignalIcon data={data} size={48} />}
+                {chain.name}
+              </span>
+              <RarityTag rarity="exotic" />
+            </div>
             <div class="tiny muted" style={{ marginTop: 4 }}><i>{chain.intro}</i></div>
             {sig.status === 'encrypted' && (
               <div class="row" style={{ marginTop: 8 }}>

@@ -6,7 +6,7 @@ export const CURRENT_VERSION = 6;
 
 const Counts = z.record(z.string(), z.number());
 
-export const LogEntry = z.object({ at: z.number(), text: z.string(), tone: z.enum(['info', 'good', 'bad', 'event']).optional() });
+export const LogEntry = z.object({ at: z.number(), text: z.string(), tone: z.enum(['info', 'good', 'bad', 'event']).optional(), art: z.string().optional() });
 
 export const WeaponInstance = z.object({ uid: z.string(), defId: z.string(), level: z.number().int(), perks: z.array(z.string()) });
 

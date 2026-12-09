@@ -1,6 +1,7 @@
 [
   {
     "id": "salvage_cache",
+    "art": "art/events/salvage_cache.png",
     "name": "Salvage Cache",
     "weight": 3,
     "text": "Sensors ping a drifting supply pod off the main route.",
@@ -23,6 +24,7 @@
   },
   {
     "id": "ambush",
+    "art": "art/events/ambush.png",
     "name": "Ambush",
     "weight": 2,
     "text": "A patrol cuts across your vector. Engage or be engaged.",
@@ -47,6 +49,7 @@
   },
   {
     "id": "distress_beacon",
+    "art": "art/events/distress_beacon.png",
     "name": "Distress Beacon",
     "weight": 2,
     "text": "A weak distress call repeats on an old frequency.",
@@ -69,6 +72,7 @@
   },
   {
     "id": "brood_nest",
+    "art": "art/events/brood_nest.png",
     "name": "Brood Nest",
     "weight": 2,
     "factions": [
@@ -97,6 +101,7 @@
   },
   {
     "id": "concord_relay",
+    "art": "art/events/concord_relay.png",
     "name": "Concord Relay",
     "weight": 2,
     "factions": [
@@ -118,6 +123,7 @@
   },
   {
     "id": "derelict_jumpship",
+    "art": "art/events/derelict_jumpship.png",
     "name": "Derelict Jumpship",
     "weight": 2,
     "text": "A jumpship hull tumbles past, running lights long dead.",
@@ -142,6 +148,7 @@
   },
   {
     "id": "static_echo",
+    "art": "art/events/static_echo.png",
     "name": "Static Echo",
     "weight": 1,
     "minPhase": 3,

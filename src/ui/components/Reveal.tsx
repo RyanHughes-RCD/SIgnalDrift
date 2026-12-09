@@ -64,7 +64,7 @@ export function Reveal({ data, results, cacheColor, cacheArt, reduceMotion, onCl
                   <div><ElementTag data={data} id={w.element} /> {r.featured && <span class="tag" style={{ color: 'var(--warn)' }}>featured</span>}</div>
                   <div class="tiny" style={{ marginTop: 6 }}>
                     {r.outcome === 'new' && (r.copies > 1 ? <span class="muted">Copy #{r.copies} (shard it in the Hold)</span> : <span class="good">New weapon</span>)}
-                    {r.outcome === 'signal' && <span style={{ color: 'var(--exotic)' }}>Exotic Signal acquired</span>}
+                    {r.outcome === 'signal' && <span class="row gap" style={{ color: 'var(--exotic)', justifyContent: 'center' }}>{data.balance.signals.art && <Sprite kind="item" color="#ffd34d" size={24} art={data.balance.signals.art} />}Exotic Signal acquired</span>}
                   </div>
                 </div>
               );

@@ -133,6 +133,8 @@ export const Balance = z.object({
     dropChanceByPhase: z.array(z.number().min(0).max(1)),
     /** What a signal for an exotic you already own or track turns into. */
     duplicateSalvage: Cost,
+    /** Icon for an Exotic Signal (encrypted or decoding). */
+    art: Art.optional(),
   }),
   /** Local notifications (only while the app is still running in the background). */
   notifications: z.object({ criticalWarningHours: z.number().nonnegative() }),
@@ -319,6 +321,7 @@ export const DivertEvent = z.object({
   /** Only offered at this phase or deeper. */
   minPhase: z.number().int().min(1).optional(),
   text: z.string(),
+  art: Art.optional(),
   outcomes: z
     .array(
       z.object({

@@ -74,8 +74,8 @@ function phaseDuration(data: GameData, locationId: string, phaseTimeMult: number
   return data.locations.get(locationId)!.phaseMinutes * MINUTE * phaseTimeMult;
 }
 
-function log(exp: Expedition, at: number, text: string, tone?: 'info' | 'good' | 'bad' | 'event') {
-  if (text) exp.log.push({ at, text, tone });
+function log(exp: Expedition, at: number, text: string, tone?: 'info' | 'good' | 'bad' | 'event', art?: string) {
+  if (text) exp.log.push(art ? { at, text, tone, art } : { at, text, tone });
 }
 
 export function launch(data: GameData, state: SaveState, req: LaunchRequest, now: number, id = newId('exp')): Expedition {
@@ -295,7 +295,7 @@ function divert(data: GameData, state: SaveState, exp: Expedition, at: number) {
   const event = rng.weighted(eligible, (e) => e.weight);
   if (!event) return;
   const outcome = rng.weighted(event.outcomes, (o) => o.chance)!;
-  log(exp, at, `Divert: ${event.name}. ${event.text}`, 'event');
+  log(exp, at, `Divert: ${event.name}. ${event.text}`, 'event', event.art);
   log(exp, at, outcome.text, outcome.threat && outcome.threat >= 12 ? 'bad' : 'info');
   if (outcome.loot) {
     const tableId = outcome.loot.table === '@faction' ? data.factions.get(exp.factionId)!.lootTable : outcome.loot.table;

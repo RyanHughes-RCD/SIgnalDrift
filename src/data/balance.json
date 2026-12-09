@@ -245,7 +245,8 @@
     "duplicateSalvage": {
       "masterwork_shard": 10,
       "credits": 500
-    }
+    },
+    "art": "art/signals/exotic_signal.png"
   },
   "notifications": {
     "criticalWarningHours": 2
