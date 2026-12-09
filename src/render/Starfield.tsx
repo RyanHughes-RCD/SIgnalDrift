@@ -1,6 +1,7 @@
 // Placeholder mothership view: a downward-scrolling parallax starfield and a pixel ship.
 // The full room grid replaces the ship sprite in Milestone 3.
 import { useEffect, useRef } from 'preact/hooks';
+import { artUrl } from '../ui/components/Sprite';
 
 const SHIP = [
   '.....XX.....',
@@ -16,14 +17,22 @@ const SHIP = [
   '...O....O...',
 ];
 
-export function Starfield({ planetColor, reduceMotion }: { planetColor?: string; reduceMotion: boolean }) {
+export function Starfield({ planetColor, planetArt, planetSize = 40, reduceMotion }: { planetColor?: string; planetArt?: string; planetSize?: number; reduceMotion: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const canvas = ref.current!;
     const ctx = canvas.getContext('2d')!;
+    let planetImg: HTMLImageElement | null = null;
+    if (planetArt) {
+      const img = new Image();
+      img.onload = () => { planetImg = img; };
+      img.src = artUrl(planetArt);
+    }
+    const pSize = Math.round(planetSize * 0.7);
     const W = 160, H = 105;
     canvas.width = W;
     canvas.height = H;
+    ctx.imageSmoothingEnabled = false; // set after resizing: a resize resets context state
     const stars = Array.from({ length: 90 }, () => ({ x: Math.random() * W, y: Math.random() * H, z: 0.2 + Math.random() * 0.8 }));
     let raf = 0;
     let planetY = -30;
@@ -33,9 +42,15 @@ export function Starfield({ planetColor, reduceMotion }: { planetColor?: string;
       last = t;
       ctx.fillStyle = '#02030a';
       ctx.fillRect(0, 0, W, H);
-      if (planetColor) {
+      if (planetColor || planetImg) {
         planetY += reduceMotion ? 0 : 0.03 * dt;
         if (planetY > H + 30) planetY = -30;
+      }
+      if (planetImg) {
+        ctx.globalAlpha = 0.85;
+        ctx.drawImage(planetImg, Math.round(30 - pSize / 2), Math.round(planetY - pSize / 2), pSize, pSize);
+        ctx.globalAlpha = 1;
+      } else if (planetColor) {
         ctx.fillStyle = planetColor;
         ctx.globalAlpha = 0.5;
         ctx.beginPath();
@@ -61,7 +76,7 @@ export function Starfield({ planetColor, reduceMotion }: { planetColor?: string;
     };
     raf = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(raf);
-  }, [planetColor, reduceMotion]);
+  }, [planetColor, planetArt, planetSize, reduceMotion]);
   return (
     <div class="sky">
       <canvas ref={ref} />

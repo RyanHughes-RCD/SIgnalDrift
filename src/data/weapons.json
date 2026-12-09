@@ -1,6 +1,7 @@
 [
   {
     "id": "static_lance",
+    "art": "art/weapons/static_lance.png",
     "name": "Static Lance",
     "element": "arc",
     "rarity": "common",
@@ -11,6 +12,7 @@
   },
   {
     "id": "ion_repeater",
+    "art": "art/weapons/ion_repeater.png",
     "name": "Ion Repeater",
     "element": "arc",
     "rarity": "common",
@@ -21,6 +23,7 @@
   },
   {
     "id": "tempest_coil",
+    "art": "art/weapons/tempest_coil.png",
     "name": "Tempest Coil",
     "element": "arc",
     "rarity": "rare",
@@ -31,6 +34,7 @@
   },
   {
     "id": "spitter_carbine",
+    "art": "art/weapons/spitter_carbine.png",
     "name": "Spitter Carbine",
     "element": "acid",
     "rarity": "common",
@@ -41,6 +45,7 @@
   },
   {
     "id": "corrosion_lobber",
+    "art": "art/weapons/corrosion_lobber.png",
     "name": "Corrosion Lobber",
     "element": "acid",
     "rarity": "common",
@@ -51,6 +56,7 @@
   },
   {
     "id": "hive_needler",
+    "art": "art/weapons/hive_needler.png",
     "name": "Hive Needler",
     "element": "acid",
     "rarity": "rare",
@@ -61,6 +67,7 @@
   },
   {
     "id": "arc_carbine",
+    "art": "art/weapons/arc_carbine.png",
     "name": "Arc Carbine",
     "element": "arc",
     "rarity": "common",
@@ -71,6 +78,7 @@
   },
   {
     "id": "etch_pistol",
+    "art": "art/weapons/etch_pistol.png",
     "name": "Etch Pistol",
     "element": "acid",
     "rarity": "common",
@@ -81,6 +89,7 @@
   },
   {
     "id": "volt_spear",
+    "art": "art/weapons/volt_spear.png",
     "name": "Volt Spear",
     "element": "arc",
     "rarity": "rare",
@@ -91,6 +100,7 @@
   },
   {
     "id": "blister_cannon",
+    "art": "art/weapons/blister_cannon.png",
     "name": "Blister Cannon",
     "element": "acid",
     "rarity": "rare",
@@ -101,6 +111,7 @@
   },
   {
     "id": "stormcaller",
+    "art": "art/weapons/stormcaller.png",
     "name": "Stormcaller",
     "element": "arc",
     "rarity": "legendary",
@@ -111,6 +122,7 @@
   },
   {
     "id": "meridian_rail",
+    "art": "art/weapons/meridian_rail.png",
     "name": "Meridian Rail",
     "element": "arc",
     "rarity": "legendary",
@@ -121,6 +133,7 @@
   },
   {
     "id": "queens_spite",
+    "art": "art/weapons/queens_spite.png",
     "name": "Queen's Spite",
     "element": "acid",
     "rarity": "legendary",
@@ -131,6 +144,7 @@
   },
   {
     "id": "gallowglass",
+    "art": "art/weapons/gallowglass.png",
     "name": "Gallowglass",
     "element": "acid",
     "rarity": "legendary",
@@ -141,6 +155,7 @@
   },
   {
     "id": "skyfracture",
+    "art": "art/weapons/skyfracture.png",
     "name": "Skyfracture",
     "element": "arc",
     "rarity": "exotic",
@@ -151,6 +166,7 @@
   },
   {
     "id": "ninefold_bloom",
+    "art": "art/weapons/ninefold_bloom.png",
     "name": "Ninefold Bloom",
     "element": "acid",
     "rarity": "exotic",

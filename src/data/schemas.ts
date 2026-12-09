@@ -93,6 +93,7 @@ export const Balance = z.object({
     cachesPerPull: z.object({ factionBanner: z.number().int().min(1), standardBanner: z.number().int().min(1) }),
     duplicates: z.object({ common: Cost, rare: Cost, legendary: Cost, exotic: Cost }),
     standardBannerName: z.string(),
+    standardBannerArt: z.string().regex(/^art\/[a-z0-9_\/-]+\.png$/).optional(),
     factionBannerName: z.string(),
   }),
   weapons: z.object({
@@ -103,7 +104,10 @@ export const Balance = z.object({
   dev: z.object({ timeMultipliers: z.array(z.number().positive()) }),
 });
 
-export const Element = z.object({ id: Id, name: z.string(), color: z.string() });
+// Path to a sprite under public/, e.g. "art/weapons/static_lance.png". Optional: without it the placeholder is drawn.
+export const Art = z.string().regex(/^art\/[a-z0-9_\/-]+\.png$/);
+
+export const Element = z.object({ id: Id, name: z.string(), color: z.string(), art: Art.optional() });
 
 export const ThreatBehaviour = z.discriminatedUnion('type', [
   z.object({ type: z.literal('steady') }),
@@ -121,6 +125,7 @@ export const Faction = z.object({
   lootTable: Id,
   rareComponent: Id.nullable(),
   enabled: z.boolean(),
+  art: Art.optional(),
 });
 
 export const Location = z.object({
@@ -132,6 +137,7 @@ export const Location = z.object({
   phaseDifficulty: z.array(z.number().positive()).min(1),
   baseThreatPerPhase: z.number().nonnegative(),
   planet: z.object({ color: z.string(), size: z.number() }),
+  art: Art.optional(),
 });
 
 export const Material = z.object({
@@ -141,6 +147,7 @@ export const Material = z.object({
   rarity: Rarity,
   faction: Id.nullable(),
   color: z.string(),
+  art: Art.optional(),
 });
 
 export const LootDrop = z.discriminatedUnion('kind', [
@@ -171,6 +178,7 @@ export const WeaponDef = z.object({
   baseDamage: z.number().positive(),
   faction: Id.nullable(),
   intrinsicPerk: Id.nullable(),
+  art: Art.optional(),
 });
 
 export const Perk = z.object({
@@ -191,6 +199,8 @@ export const Chassis = z.object({
   modifiers: z.array(Modifier),
   buildCost: Cost,
   color: z.string(),
+  // Variants: each robot picks one from its uid, so a squad of the same chassis still looks mixed.
+  art: z.array(Art).optional(),
 });
 
 export const JumpshipClass = z.object({ id: Id, name: z.string(), modifiers: z.array(Modifier) });
@@ -204,6 +214,7 @@ export const JumpshipDef = z.object({
   maxDurability: z.number().positive(),
   affinity: z.array(Modifier),
   buildCost: Cost.nullable(),
+  art: Art.optional(),
 });
 
 export const DivertEvent = z.object({

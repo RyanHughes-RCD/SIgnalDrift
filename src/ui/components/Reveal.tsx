@@ -8,7 +8,7 @@ import { ElementTag, RarityTag } from './bits';
 
 const RARITY_COLOR: Record<string, string> = { common: '#9a9aa8', rare: '#4f9dff', legendary: '#c77dff', exotic: '#ffd34d' };
 
-export function Reveal({ data, results, cacheColor, reduceMotion, onClose }: { data: GameData; results: PullResult[]; cacheColor: string; reduceMotion: boolean; onClose: () => void }) {
+export function Reveal({ data, results, cacheColor, cacheArt, reduceMotion, onClose }: { data: GameData; results: PullResult[]; cacheColor: string; cacheArt?: string; reduceMotion: boolean; onClose: () => void }) {
   const best = results.reduce((b, r) => (RARITIES.indexOf(r.rarity) > RARITIES.indexOf(b) ? r.rarity : b), 'common' as PullResult['rarity']);
   const hasExotic = best === 'exotic';
   const [stage, setStage] = useState<'charge' | 'exotic' | 'shown'>(reduceMotion ? 'shown' : 'charge');
@@ -41,7 +41,7 @@ export function Reveal({ data, results, cacheColor, reduceMotion, onClose }: { d
       {stage !== 'shown' ? (
         <>
           <div class={`reveal-cache ${stage === 'exotic' ? 'charge-exotic' : ''}`}>
-            <Sprite kind="cache" color={stage === 'exotic' ? '#ffd34d' : cacheColor} accent="#111" size={120} />
+            <Sprite kind="cache" color={stage === 'exotic' ? '#ffd34d' : cacheColor} accent="#111" size={120} art={cacheArt} />
           </div>
           <p class="small muted" style={{ marginTop: 20 }}>{stage === 'exotic' ? 'Anomalous signal detected…' : 'Decrypting…'}</p>
         </>
@@ -54,6 +54,7 @@ export function Reveal({ data, results, cacheColor, reduceMotion, onClose }: { d
               return (
                 <div class={`reveal-card rarity-${r.rarity}`} key={i}>
                   <RarityTag rarity={r.rarity} />
+                  {w.art && <Sprite kind="item" color="#9fb3c8" size={48} art={w.art} alt={w.name} />}
                   <div class="wname">{w.name}</div>
                   <div><ElementTag data={data} id={w.element} /> {r.featured && <span class="tag" style={{ color: 'var(--warn)' }}>featured</span>}</div>
                   <div class="tiny" style={{ marginTop: 6 }}>

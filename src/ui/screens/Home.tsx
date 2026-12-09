@@ -22,7 +22,7 @@ export function Home() {
   const firstLoc = active[0] ? data.locations.get(active[0].locationId) : undefined;
   return (
     <div>
-      <Starfield planetColor={firstLoc?.planet.color} reduceMotion={state.settings.reduceMotion} />
+      <Starfield planetColor={firstLoc?.planet.color} planetArt={firstLoc?.art} planetSize={firstLoc?.planet.size} reduceMotion={state.settings.reduceMotion} />
       <h2>Expeditions</h2>
       {active.length === 0 && (
         <Card onClick={() => go({ name: 'bridge' })}>

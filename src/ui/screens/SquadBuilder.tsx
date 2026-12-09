@@ -3,7 +3,7 @@ import { useGame } from '../hooks';
 import { go } from '../router';
 import { store } from '../../state/store';
 import { Card, ElementTag, FactionName, Bar } from '../components/bits';
-import { Sprite } from '../components/Sprite';
+import { Sprite, pickVariant } from '../components/Sprite';
 import { busyUids, launch, launchProblems, todaysRotation } from '../../core/expedition';
 import { squadStats, projectRun } from '../../core/squad';
 import { equipWeapon } from '../../core/maintenance';
@@ -55,7 +55,7 @@ export function SquadBuilder({ locationId }: { locationId: string }) {
         return (
           <Card key={j.uid} onClick={isBusy ? undefined : () => setShipUid(j.uid)} class={j.uid === shipUid ? 'alert' : ''}>
             <div class="row">
-              <span class="row gap"><Sprite kind="ship" color="#9fb3c8" accent="#4fe3ff" dim={isBusy} /> {j.name}</span>
+              <span class="row gap"><Sprite kind="ship" color="#9fb3c8" accent="#4fe3ff" dim={isBusy} size={32} art={def.art} /> {j.name}</span>
               <span class="tiny muted">{cls.name} · {def.seats} seats · cargo {def.cargo}</span>
             </div>
             <div class="row tiny muted" style={{ marginTop: 4 }}>
@@ -78,7 +78,7 @@ export function SquadBuilder({ locationId }: { locationId: string }) {
           <Card key={r.uid} class={on ? 'alert' : ''}>
             <div class="row" onClick={() => !isBusy && r.condition !== 'critical' && toggle(r.uid)} style={{ cursor: 'pointer' }}>
               <span class="row gap">
-                <Sprite kind="robot" color={chassis.color} accent={wdef ? data.elements.get(wdef.element)!.color : '#333'} dim={isBusy} />
+                <Sprite kind="robot" color={chassis.color} accent={wdef ? data.elements.get(wdef.element)!.color : '#333'} dim={isBusy} size={32} art={pickVariant(chassis.art, r.uid)} />
                 <span class="col">
                   <span>{r.name} <span class="tiny muted">Lv{r.level} {chassis.name}</span></span>
                   <span class="tiny">
