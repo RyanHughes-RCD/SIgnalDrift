@@ -162,7 +162,7 @@ function crossCheck(d: GameData) {
   }
   for (const p of d.perks.values()) checkMods(p.modifiers, `perks.json ${p.id}.modifiers`);
   for (const r of ['common', 'rare', 'legendary', 'exotic'] as const) {
-    checkCost(d.balance.gacha.duplicates[r], `balance.json gacha.duplicates.${r}`);
+    checkCost(d.balance.gacha.shardYield[r], `balance.json gacha.shardYield.${r}`);
     if (![...d.weapons.values()].some((w) => w.rarity === r)) errors.push(`weapons.json: the gacha needs at least one ${r} weapon`);
   }
   checkCost(d.balance.weapons.rerollCost, 'balance.json weapons.rerollCost');

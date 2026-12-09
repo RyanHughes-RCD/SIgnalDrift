@@ -1,11 +1,11 @@
-// Decryption (gacha): banners from today's rotation, rarity rolls with pity, duplicates, Exotic Signals.
+// Decryption (gacha): banners from today's rotation, rarity rolls with pity, Exotic Signals.
+// Duplicates are kept as extra copies; the player can shard any weapon manually (see weapons.ts).
 import type { GameData } from '../data';
 import type { Rarity } from '../data/schemas';
 import type { SaveState, PityState } from '../state/types';
 import { Rng, newId } from './rng';
 import { newWeapon } from './weapons';
 import { todaysRotation } from './expedition';
-import { mergeHold } from './loot';
 
 export const RARITIES: Rarity[] = ['common', 'rare', 'legendary', 'exotic'];
 
@@ -89,8 +89,9 @@ export interface PullResult {
   rarity: Rarity;
   weaponDefId: string;
   featured: boolean;
-  outcome: 'new' | 'duplicate' | 'signal';
-  converted?: Record<string, number>;
+  outcome: 'new' | 'signal';
+  /** How many copies of this weapon the player owns after this pull (2+ = duplicate). */
+  copies: number;
 }
 
 /** How many pulls the player can afford on this banner. */
@@ -131,16 +132,15 @@ export function pull(data: GameData, state: SaveState, bannerId: string, count: 
 
   const results: PullResult[] = [];
   for (const r of rolls) {
-    if (ownsWeaponOrSignal(state, r.defId)) {
-      const converted = { ...g.duplicates[r.rarity] };
-      mergeHold(state.materials, converted);
-      results.push({ rarity: r.rarity, weaponDefId: r.defId, featured: r.featured, outcome: 'duplicate', converted });
-    } else if (r.rarity === 'exotic') {
+    const owned = state.weapons.some((w) => w.defId === r.defId);
+    if (r.rarity === 'exotic' && !owned) {
+      // An exotic you don't own yet arrives as a signal to decode.
       state.signals.push({ uid: newId('sig'), weaponDefId: r.defId, obtainedAt: now, step: 0 });
-      results.push({ rarity: r.rarity, weaponDefId: r.defId, featured: r.featured, outcome: 'signal' });
+      results.push({ rarity: r.rarity, weaponDefId: r.defId, featured: r.featured, outcome: 'signal', copies: 0 });
     } else {
       state.weapons.push(newWeapon(data, r.defId, new Rng(`perks:${state.createdAt}:${state.gachaPulls}:${results.length}`)));
-      results.push({ rarity: r.rarity, weaponDefId: r.defId, featured: r.featured, outcome: 'new' });
+      const copies = state.weapons.filter((w) => w.defId === r.defId).length;
+      results.push({ rarity: r.rarity, weaponDefId: r.defId, featured: r.featured, outcome: 'new', copies });
     }
   }
   return results;

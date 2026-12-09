@@ -58,11 +58,8 @@ export function Reveal({ data, results, cacheColor, cacheArt, reduceMotion, onCl
                   <div class="wname">{w.name}</div>
                   <div><ElementTag data={data} id={w.element} /> {r.featured && <span class="tag" style={{ color: 'var(--warn)' }}>featured</span>}</div>
                   <div class="tiny" style={{ marginTop: 6 }}>
-                    {r.outcome === 'new' && <span class="good">New weapon</span>}
+                    {r.outcome === 'new' && (r.copies > 1 ? <span class="muted">Copy #{r.copies} (shard it in the Hold)</span> : <span class="good">New weapon</span>)}
                     {r.outcome === 'signal' && <span style={{ color: 'var(--exotic)' }}>Exotic Signal acquired</span>}
-                    {r.outcome === 'duplicate' && (
-                      <span class="muted">Duplicate → {Object.entries(r.converted ?? {}).map(([id, n]) => `${n} ${data.materials.get(id)?.name}`).join(', ')}</span>
-                    )}
                   </div>
                 </div>
               );
