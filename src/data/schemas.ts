@@ -264,6 +264,7 @@ export const Blueprint = z.object({
   /** Exotic blueprints arrive encrypted and must be decoded in the Signal Decoder. */
   requiresDecode: z.boolean(),
   cost: Cost,
+  art: Art.optional(),
 });
 
 export const DivertEvent = z.object({

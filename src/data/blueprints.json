@@ -1,6 +1,7 @@
 [
   {
     "id": "bp_mule_skiff",
+    "art": "art/blueprints/blueprint.png",
     "jumpship": "mule_skiff",
     "rarity": "common",
     "dropWeight": 0,
@@ -13,6 +14,7 @@
   },
   {
     "id": "bp_gnat_scout",
+    "art": "art/blueprints/blueprint.png",
     "jumpship": "gnat_scout",
     "rarity": "rare",
     "dropWeight": 6,
@@ -28,6 +30,7 @@
   },
   {
     "id": "bp_mantis_stealth",
+    "art": "art/blueprints/blueprint.png",
     "jumpship": "mantis_stealth",
     "rarity": "legendary",
     "dropWeight": 3,
@@ -45,6 +48,7 @@
   },
   {
     "id": "bp_thunderhead",
+    "art": "art/blueprints/blueprint.png",
     "jumpship": "thunderhead",
     "rarity": "exotic",
     "dropWeight": 1,

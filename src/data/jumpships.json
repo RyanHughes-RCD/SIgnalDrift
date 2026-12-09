@@ -27,6 +27,7 @@
   },
   {
     "id": "mantis_stealth",
+    "art": "art/jumpships/mantis_stealth.png",
     "name": "Mantis-class Stealth",
     "class": "stealth",
     "seats": 2,
