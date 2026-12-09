@@ -12,7 +12,7 @@ import { parseSave } from '../src/state/save';
 test('blueprint drop chance: none in phase 1, rising with phase and Threat above 50', () => {
   expect(blueprintChance(data, 1, 90)).toBe(0.02);
   expect(blueprintChance(data, 1, 10)).toBe(0);
-  expect(blueprintChance(data, 4, 70)).toBeCloseTo(0.06 + 20 * 0.0005);
+  expect(blueprintChance(data, 4, 70)).toBeCloseTo(data.balance.loot.blueprintChanceByPhase[3] + 20 * data.balance.loot.blueprintBonusPerThreatAbove50);
   const rng = new Rng('bp');
   expect(rollBlueprint(data, 2, 0, rng, true)).toBe('bp_gnat_scout'); // only phase-2 eligible blueprint
 });
