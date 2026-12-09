@@ -26,7 +26,7 @@
     "hive_needler"
   ],
   "ship": {
-    "segments": 1,
+    "segments": 2,
     "rooms": [
       {
         "room": "bridge",
@@ -37,6 +37,11 @@
         "room": "hangar",
         "x": 0,
         "y": 1
+      },
+      {
+        "room": "decryption_bay",
+        "x": 0,
+        "y": 3
       }
     ]
   }

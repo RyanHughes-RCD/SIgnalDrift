@@ -23,7 +23,7 @@ test('a v1 save migrates to v3 with perks, pity, signals and a starter ship', ()
   v1.weapons = v1.weapons.map(({ perks, ...w }: any) => w);
   const out = parseSave(JSON.stringify(v1));
   expect(out.version).toBe(3);
-  expect(out.ship.rooms.map((r) => r.roomId).sort()).toEqual(['bridge', 'hangar']);
+  expect(out.ship.rooms.map((r) => r.roomId).sort()).toEqual(['bridge', 'decryption_bay', 'hangar']);
   expect(out.pity).toEqual({});
   expect(out.weapons.every((w) => w.perks.length >= 2)).toBe(true);
 });
