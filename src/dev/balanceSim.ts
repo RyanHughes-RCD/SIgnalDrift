@@ -15,6 +15,7 @@ export interface SimReport {
   avgCredits: number;
   avgCaches: number;
   rareComponentRuns: number;
+  blueprintRuns: number;
   damagedRobotPct: number;
   criticalRobotPct: number;
 }
@@ -25,7 +26,7 @@ export function simulateRuns(
   opts: { locationId: string; factionId: string; jumpshipUid: string; robotUids: string[]; runs: number; pushTo?: number },
 ): SimReport {
   const pushTo = opts.pushTo ?? data.balance.expedition.maxPhases;
-  let forced = 0, phases = 0, threat = 0, cargo = 0, credits = 0, caches = 0, rare = 0, damaged = 0, critical = 0, robotRuns = 0;
+  let blueprints = 0, forced = 0, phases = 0, threat = 0, cargo = 0, credits = 0, caches = 0, rare = 0, damaged = 0, critical = 0, robotRuns = 0;
   for (let i = 0; i < opts.runs; i++) {
     const s = structuredClone(base);
     s.expeditions = [];
@@ -48,6 +49,7 @@ export function simulateRuns(
     }
     const rep = s.reports.find((x) => x.id === exp.id)!;
     if (rep.extractReason === 'forced') forced++;
+    if (rep.hold.blueprints.length) blueprints++;
     phases += rep.phase;
     threat += rep.threat;
     cargo += holdLoad(data, rep.hold);
@@ -74,6 +76,7 @@ export function simulateRuns(
     avgCredits: credits / n,
     avgCaches: caches / n,
     rareComponentRuns: rare,
+    blueprintRuns: blueprints,
     damagedRobotPct: (damaged / robotRuns) * 100,
     criticalRobotPct: (critical / robotRuns) * 100,
   };

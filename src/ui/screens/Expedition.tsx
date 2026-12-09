@@ -52,7 +52,7 @@ export function ExpeditionScreen({ id }: { id: string }) {
           <p class="small muted">Push deeper for better loot and more Threat, divert for a side event, or bring the hold home.</p>
           <div class="btn-row">
             <button class="btn primary" disabled={exp.phase >= max} onClick={() => act('push')}>Push to phase {exp.phase + 1}</button>
-            <button class="btn event" disabled={!canDivert(data, exp)} onClick={() => act('divert')}>Divert</button>
+            <button class="btn event" disabled={!canDivert(data, exp, state)} onClick={() => act('divert')}>Divert</button>
             <button class="btn" onClick={() => act('extract')}>Extract</button>
           </div>
         </Card>

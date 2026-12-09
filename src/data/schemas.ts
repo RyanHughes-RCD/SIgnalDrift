@@ -113,6 +113,7 @@ export const Balance = z.object({
       z.object({ room: z.string(), neighbour: Id, stat: z.enum(['decodeTime', 'repairCost', 'efficiency']), mult: z.number(), label: z.string() }),
     ),
   }),
+  blueprints: z.object({ duplicateSalvage: Cost }),
   dev: z.object({ timeMultipliers: z.array(z.number().positive()) }),
 });
 
@@ -237,7 +238,18 @@ export const JumpshipDef = z.object({
   cargo: z.number().nonnegative(),
   maxDurability: z.number().positive(),
   affinity: z.array(Modifier),
-  buildCost: Cost.nullable(),
+});
+
+export const Blueprint = z.object({
+  id: Id,
+  jumpship: Id,
+  rarity: Rarity,
+  /** Relative chance among blueprints that can drop (0 = never drops). */
+  dropWeight: z.number().nonnegative(),
+  minPhase: z.number().int().min(1),
+  /** Exotic blueprints arrive encrypted and must be decoded in the Signal Decoder. */
+  requiresDecode: z.boolean(),
+  cost: Cost,
 });
 
 export const DivertEvent = z.object({
@@ -273,6 +285,7 @@ export const Starter = z.object({
   jumpships: z.array(Id),
   robots: z.array(z.object({ chassis: Id, weapon: Id.nullable() })),
   weapons: z.array(Id),
+  blueprints: z.array(Id),
   ship: z.object({ segments: z.number().int().min(1), rooms: z.array(z.object({ room: Id, x: z.number().int(), y: z.number().int() })) }),
 });
 
@@ -287,6 +300,7 @@ export type LootTable = z.infer<typeof LootTable>;
 export type WeaponDef = z.infer<typeof WeaponDef>;
 export type Perk = z.infer<typeof Perk>;
 export type RoomDef = z.infer<typeof RoomDef>;
+export type Blueprint = z.infer<typeof Blueprint>;
 export type Chassis = z.infer<typeof Chassis>;
 export type JumpshipClass = z.infer<typeof JumpshipClass>;
 export type JumpshipDef = z.infer<typeof JumpshipDef>;

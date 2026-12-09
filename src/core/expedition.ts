@@ -5,6 +5,7 @@ import type { SaveState, Expedition, Robot } from '../state/types';
 import { Rng, newId } from './rng';
 import { MINUTE } from './clock';
 import { newWeapon } from './weapons';
+import { rollBlueprint, acquireBlueprint } from './hangar';
 import { addToHold, emptyHold, rollTable, mergeHold, describeHold, holdLoad } from './loot';
 import { logLine } from './log';
 import { squadStats, lootMultFor, threatGainFor, damageChanceFor, isAdapted } from './squad';
@@ -153,6 +154,8 @@ export function resolvePhase(data: GameData, state: SaveState, exp: Expedition, 
   if (faction.rareComponent && exp.phase >= rc.minPhase && exp.threat >= rc.minThreat && rng.chance(rc.chance)) {
     drops.items[faction.rareComponent] = (drops.items[faction.rareComponent] ?? 0) + 1;
   }
+  const bp = rollBlueprint(data, exp.phase, exp.threat, rng);
+  if (bp) drops.blueprints.push(bp);
   const added = addToHold(data, exp.hold, drops, stats.cargo);
 
   // Outcome flavour + damage
@@ -180,6 +183,7 @@ export function resolvePhase(data: GameData, state: SaveState, exp: Expedition, 
   log(exp, at, `Phase ${exp.phase} complete. Power ratio ${ratio.toFixed(2)}, Threat +${Math.round(gain)}.`, outcome === 'struggling' ? 'bad' : outcome === 'dominant' ? 'good' : 'info');
   lines.forEach((l) => log(exp, at, l));
   log(exp, at, `Recovered: ${describeHold(data, added)}.`, 'good');
+  if (bp) log(exp, at, `Blueprint recovered: ${data.jumpships.get(data.blueprints.get(bp)!.jumpship)!.name}!`, 'event');
   if (holdLoad(data, exp.hold) >= stats.cargo) log(exp, at, 'The hold is full.', 'info');
 
   if (exp.threat >= forcedThreshold(data, state, exp)) {
@@ -267,12 +271,14 @@ export function chooseComms(data: GameData, state: SaveState, expId: string, cho
   divert(data, state, exp, at);
 }
 
-export function canDivert(data: GameData, exp: Expedition) {
-  return exp.status === 'awaitingComms' && exp.divertsThisWindow < data.balance.expedition.maxDivertsPerWindow;
+export function canDivert(data: GameData, exp: Expedition, state?: SaveState) {
+  // Affinities like "+1 comms window" add extra diverts per window.
+  const extra = state ? Math.round(squadStats(data, state, exp.jumpshipUid, exp.robotUids, exp.factionId).commsWindows) : 0;
+  return exp.status === 'awaitingComms' && exp.divertsThisWindow < data.balance.expedition.maxDivertsPerWindow + extra;
 }
 
 function divert(data: GameData, state: SaveState, exp: Expedition, at: number) {
-  if (!canDivert(data, exp)) throw new Error('No more diverts available in this comms window.');
+  if (!canDivert(data, exp, state)) throw new Error('No more diverts available in this comms window.');
   const rng = new Rng(`${exp.id}:divert:${exp.phase}:${exp.divertsThisWindow}`);
   exp.divertsThisWindow++;
   const event = rng.weighted(data.events, (e) => e.weight);
@@ -321,8 +327,14 @@ export function completeReturn(data: GameData, state: SaveState, exp: Expedition
     }
   }
   mergeHold(state.materials, exp.hold.items);
-  if (Object.keys(overflow).length) log(exp, at, `Storage full (cap ${cap}). Lost: ${describeHold(data, { items: overflow, weapons: [] })}. Build Cargo Holds.`, 'bad');
+  if (Object.keys(overflow).length) log(exp, at, `Storage full (cap ${cap}). Lost: ${describeHold(data, { items: overflow, weapons: [], blueprints: [] })}. Build Cargo Holds.`, 'bad');
   exp.hold.weapons.forEach((w, i) => state.weapons.push(newWeapon(data, w, new Rng(`${exp.id}:weapon${i}`))));
+  for (const b of exp.hold.blueprints) {
+    const r = acquireBlueprint(data, state, b, at);
+    const name = data.jumpships.get(data.blueprints.get(b)?.jumpship ?? '')?.name ?? b;
+    if (r === 'duplicate') log(exp, at, `${name} blueprint already known; salvaged for materials.`, 'info');
+    if (r === 'encrypted') log(exp, at, `${name} blueprint is encrypted. Decode it in the Signal Decoder.`, 'event');
+  }
   log(exp, at, `Squad home. Unloaded: ${describeHold(data, exp.hold)}.`, 'good');
 
   const stats = squadStats(data, state, exp.jumpshipUid, exp.robotUids, exp.factionId);

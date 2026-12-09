@@ -29,7 +29,8 @@ const OPEN_ROUTE: Record<string, Route['name']> = {
   bridge: 'bridge',
   decryption_bay: 'decrypt',
   engineering_bay: 'crew',
-  hangar: 'crew',
+  hangar: 'hangar',
+  signal_decoder: 'hangar',
   cargo_hold: 'inventory',
 };
 
@@ -229,7 +230,7 @@ function roomEffectText(data: GameData, fx: ShipEffects, roomId: string, level: 
     case 'decryption_bay': return `Standard banner: ${fx.standardCachesPerPull?.toFixed(2).replace(/\.?0+$/, '')} caches per pull.`;
     case 'engineering_bay': return `Robot repairs cost ${Math.round((fx.robotRepairMult ?? 1) * 100)}% of base.`;
     case 'cargo_hold': return `Storage cap is now ${fx.storageCap} per material.`;
-    case 'signal_decoder': return `Decodes in ${fx.decodeHours?.toFixed(1)} h (decoding arrives with blueprints).`;
+    case 'signal_decoder': return `Decodes exotic blueprints in ${fx.decodeHours?.toFixed(1)} h.`;
     case 'reactor': return 'Neighbouring rooms run 10% more efficiently.';
     default: return '';
   }

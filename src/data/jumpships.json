@@ -1,20 +1,70 @@
 [
   {
-    "id": "mule_skiff", "name": "Mule-class Skiff", "class": "hauler", "seats": 2,
-    "cargo": 30, "maxDurability": 100,
-    "affinity": [],
-    "buildCost": { "scrap": 60, "credits": 200 }
+    "id": "mule_skiff",
+    "name": "Mule-class Skiff",
+    "class": "hauler",
+    "seats": 2,
+    "cargo": 30,
+    "maxDurability": 100,
+    "affinity": []
   },
   {
-    "id": "gnat_scout", "name": "Gnat-class Scout", "class": "scout", "seats": 2,
-    "cargo": 25, "maxDurability": 80,
-    "affinity": [],
-    "buildCost": null
+    "id": "gnat_scout",
+    "name": "Gnat-class Scout",
+    "class": "scout",
+    "seats": 2,
+    "cargo": 25,
+    "maxDurability": 80,
+    "affinity": [
+      {
+        "stat": "commsWindows",
+        "op": "add",
+        "value": 1
+      }
+    ]
   },
   {
-    "id": "thunderhead", "name": "Thunderhead", "class": "gunship", "seats": 3,
-    "cargo": 40, "maxDurability": 150,
-    "affinity": [{ "stat": "power", "op": "mult", "value": 1.25, "when": { "element": "arc" } }],
-    "buildCost": null
+    "id": "mantis_stealth",
+    "name": "Mantis-class Stealth",
+    "class": "stealth",
+    "seats": 2,
+    "cargo": 30,
+    "maxDurability": 90,
+    "affinity": [
+      {
+        "stat": "threatGain",
+        "op": "mult",
+        "value": 0.9,
+        "when": {
+          "faction": "brood"
+        }
+      },
+      {
+        "stat": "damageChance",
+        "op": "mult",
+        "value": 0.6,
+        "when": {
+          "faction": "brood"
+        }
+      }
+    ]
+  },
+  {
+    "id": "thunderhead",
+    "name": "Thunderhead",
+    "class": "gunship",
+    "seats": 3,
+    "cargo": 40,
+    "maxDurability": 150,
+    "affinity": [
+      {
+        "stat": "power",
+        "op": "mult",
+        "value": 1.25,
+        "when": {
+          "element": "arc"
+        }
+      }
+    ]
   }
 ]

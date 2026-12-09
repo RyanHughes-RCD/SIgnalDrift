@@ -254,7 +254,7 @@
     "unique": true,
     "enabled": true,
     "color": "#ffd34d",
-    "description": "Decodes Exotic Signals and exotic blueprints (decoding arrives with jumpship blueprints).",
+    "description": "Decodes exotic blueprints (and later Exotic Signals). Faster next to the Decryption Bay.",
     "costs": [
       {
         "scrap": 200,

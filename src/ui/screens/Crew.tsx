@@ -1,11 +1,12 @@
 import { useState } from 'preact/hooks';
 import { useGame } from '../hooks';
 import { store } from '../../state/store';
-import { Bar, Card, Cost, ElementTag, FactionName } from '../components/bits';
+import { Card, Cost, ElementTag, FactionName } from '../components/bits';
 import { Sprite } from '../components/Sprite';
 import { busyUids } from '../../core/expedition';
 import { shipEffects } from '../../core/ship';
-import { repairRobot, robotRepairCost, repairShip, shipRepairCost, canAfford, renameRobot } from '../../core/maintenance';
+import { repairRobot, robotRepairCost, canAfford, renameRobot } from '../../core/maintenance';
+import { go } from '../router';
 
 export function Crew() {
   const { state, data } = useGame();
@@ -14,7 +15,7 @@ export function Crew() {
   const fx = shipEffects(data, state);
   return (
     <div>
-      <h1>Crew & hangar</h1>
+      <h1>Crew</h1>
       <h2>Robots</h2>
       {state.robots.map((r) => {
         const chassis = data.chassis.get(r.chassisId)!;
@@ -74,31 +75,9 @@ export function Crew() {
         );
       })}
       <h2>Jumpships</h2>
-      {state.jumpships.map((j) => {
-        const def = data.jumpships.get(j.defId)!;
-        const cost = shipRepairCost(data, state, j.uid);
-        return (
-          <Card key={j.uid}>
-            <div class="row">
-              <span class="row gap"><Sprite kind="ship" color="#9fb3c8" accent="#4fe3ff" size={32} /> {j.name}</span>
-              <span class="tiny muted">{data.jumpshipClasses.get(def.class)?.name} · {def.seats} seats</span>
-            </div>
-            <div class="row tiny muted" style={{ marginTop: 6 }}>
-              <span>Durability {Math.round(j.durability)}/{def.maxDurability}</span>
-              <span>{busy.has(j.uid) ? 'Deployed' : ''}</span>
-            </div>
-            <Bar value={j.durability} max={def.maxDurability} kind="dur" />
-            {cost && !busy.has(j.uid) && (
-              <div class="row" style={{ marginTop: 8 }}>
-                <Cost data={data} cost={cost} />
-                {fx.has('hangar') ? (
-                  <button class="btn sm" disabled={!canAfford(state, cost)} onClick={() => store.act((s, d) => repairShip(d, s, j.uid))}>Repair</button>
-                ) : <span class="tiny warn">Needs a Hangar</span>}
-              </div>
-            )}
-          </Card>
-        );
-      })}
+      <Card onClick={() => go({ name: 'hangar' })}>
+        <div class="row"><span>{state.jumpships.length} jumpship{state.jumpships.length === 1 ? '' : 's'} · {state.constructions.length} under construction</span><span class="btn sm primary">Hangar →</span></div>
+      </Card>
     </div>
   );
 }

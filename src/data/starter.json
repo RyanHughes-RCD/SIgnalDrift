@@ -44,5 +44,8 @@
         "y": 3
       }
     ]
-  }
+  },
+  "blueprints": [
+    "bp_mule_skiff"
+  ]
 }

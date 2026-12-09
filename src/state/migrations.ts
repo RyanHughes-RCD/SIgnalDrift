@@ -5,6 +5,7 @@ import { CURRENT_VERSION } from './types';
 import { rollPerks } from '../core/weapons';
 import { Rng } from '../core/rng';
 import { starterShip } from '../core/ship';
+import { starterBlueprints } from '../core/hangar';
 
 type AnySave = { version: number } & Record<string, any>;
 
@@ -23,6 +24,19 @@ export const migrations: Record<number, (save: AnySave, data: GameData) => AnySa
   }),
   // v2 -> v3 (Milestone 3): mothership room grid.
   2: (save, data) => ({ ...save, version: 3, ship: starterShip(data) }),
+  // v3 -> v4 (Milestone 4): blueprints, hangar construction, blueprints in expedition holds.
+  3: (save, data) => {
+    const fixHold = (h: any) => (h ? { ...h, blueprints: h.blueprints ?? [] } : h);
+    const fixExp = (e: any) => ({ ...e, hold: fixHold(e.hold), lostOnForced: fixHold(e.lostOnForced) });
+    return {
+      ...save,
+      version: 4,
+      expeditions: (save.expeditions ?? []).map(fixExp),
+      reports: (save.reports ?? []).map(fixExp),
+      blueprints: starterBlueprints(data, save.createdAt ?? 0),
+      constructions: [],
+    };
+  },
 };
 
 export function migrate(save: AnySave, data: GameData): AnySave {

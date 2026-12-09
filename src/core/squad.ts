@@ -22,6 +22,8 @@ export interface SquadStats {
   phaseTimeMult: number;
   threatTolerance: number;
   damageChanceMult: number;
+  /** Extra diverts per comms window. */
+  commsWindows: number;
   loadoutKey: string;
 }
 
@@ -88,6 +90,7 @@ export function squadStats(
     phaseTimeMult: applyMods(1, allMods, 'phaseTime', ctx),
     threatTolerance: applyMods(0, allMods, 'threatTolerance', ctx),
     damageChanceMult: applyMods(1, allMods, 'damageChance', ctx),
+    commsWindows: applyMods(0, allMods, 'commsWindows', ctx),
     loadoutKey,
   };
 }

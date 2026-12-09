@@ -66,10 +66,11 @@ class Store {
 
   private tick() {
     const now = this.now();
-    const due = activeExpeditions(this.state).some((e) => {
-      const at = nextEventAt(e);
-      return at !== undefined && at <= now;
-    });
+    const due =
+      activeExpeditions(this.state).some((e) => {
+        const at = nextEventAt(e);
+        return at !== undefined && at <= now;
+      }) || this.state.blueprints.some((b) => b.status === 'decoding' && (b.decodeEndsAt ?? Infinity) <= now);
     if (due) {
       const draft = structuredClone(this.state);
       advance(this.data, draft, now);

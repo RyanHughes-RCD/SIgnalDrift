@@ -8,6 +8,7 @@ import { advance, nextAutoTimer, nextCommsWindow } from '../core/simulate';
 import { todaysRotation } from '../core/expedition';
 import { simulateRuns, type SimReport } from './balanceSim';
 import { simulateGacha, unlockSignal, type GachaSimReport } from '../core/gacha';
+import { acquireBlueprint, remaining } from '../core/hangar';
 
 export function DevPanel() {
   const { state, data, now } = useGame();
@@ -98,6 +99,10 @@ export function DevPanel() {
           <button class="btn sm" onClick={() => store.act((s, d) => { [...s.signals].forEach((sig) => unlockSignal(d, s, sig.uid)); })}>Unlock all Exotic Signals ({state.signals.length})</button>
           <button class="btn sm" onClick={() => store.act((s) => { s.pity = {}; })}>Reset pity</button>
           <button class="btn sm" onClick={() => store.act((s, d) => { if (s.ship.segments < d.balance.ship.maxSegments) s.ship.segments++; })}>+1 hull segment (free)</button>
+          {[...data.blueprints.values()].filter((b) => b.dropWeight > 0).map((b) => (
+            <button key={b.id} class="btn sm" onClick={() => store.act((s, d, t) => { const r = acquireBlueprint(d, s, b.id, t); store.notify(`${d.jumpships.get(b.jumpship)!.name} blueprint: ${r}`); })}>Force blueprint: {data.jumpships.get(b.jumpship)!.name}</button>
+          ))}
+          <button class="btn sm" onClick={() => store.act((s, d) => { for (const c of s.constructions) Object.entries(remaining(d, c)).forEach(([id, n]) => (c.deposited[id] = (c.deposited[id] ?? 0) + n)); })}>Fill all constructions</button>
           <button class="btn sm" onClick={() => store.act((s, d) => { s.robots.forEach((r) => (r.condition = 'ok')); s.jumpships.forEach((j) => (j.durability = d.jumpships.get(j.defId)!.maxDurability)); })}>Heal all</button>
         </div>
       </Card>
@@ -159,7 +164,7 @@ export function DevPanel() {
             Forced extraction: {sim.r.forcedPct.toFixed(1)}%{'\n'}
             Avg phase reached: {sim.r.avgPhaseReached.toFixed(2)} · avg final Threat {sim.r.avgThreat.toFixed(1)}{'\n'}
             Avg cargo units: {sim.r.avgCargoUnits.toFixed(1)} · credits {sim.r.avgCredits.toFixed(0)} · caches {sim.r.avgCaches.toFixed(2)}{'\n'}
-            Runs with a rare component: {sim.r.rareComponentRuns}{'\n'}
+            Runs with a rare component: {sim.r.rareComponentRuns} · with a blueprint: {sim.r.blueprintRuns}{'\n'}
             Robots damaged: {sim.r.damagedRobotPct.toFixed(1)}% · critical: {sim.r.criticalRobotPct.toFixed(1)}%
           </pre>
         )}

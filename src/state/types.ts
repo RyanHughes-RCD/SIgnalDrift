@@ -2,7 +2,7 @@
 // Bump CURRENT_VERSION and add a migration in migrations.ts whenever this shape changes.
 import { z } from 'zod';
 
-export const CURRENT_VERSION = 3;
+export const CURRENT_VERSION = 4;
 
 const Counts = z.record(z.string(), z.number());
 
@@ -30,7 +30,7 @@ export const Robot = z.object({
 
 export const JumpshipInstance = z.object({ uid: z.string(), defId: z.string(), name: z.string(), durability: z.number() });
 
-export const Hold = z.object({ items: Counts, weapons: z.array(z.string()) });
+export const Hold = z.object({ items: Counts, weapons: z.array(z.string()), blueprints: z.array(z.string()) });
 
 export const ExpeditionStatus = z.enum(['inPhase', 'awaitingComms', 'returning', 'complete']);
 export const ExtractReason = z.enum(['player', 'timeout', 'forced', 'final']);
@@ -60,8 +60,18 @@ export const Expedition = z.object({
 
 export const RoomInstance = z.object({ uid: z.string(), roomId: z.string(), x: z.number().int(), y: z.number().int(), level: z.number().int(), spent: Counts });
 
+export const BlueprintEntry = z.object({
+  uid: z.string(),
+  blueprintId: z.string(),
+  status: z.enum(['encrypted', 'decoding', 'known']),
+  decodeEndsAt: z.number().optional(),
+  obtainedAt: z.number(),
+});
+
+export const Construction = z.object({ uid: z.string(), blueprintId: z.string(), deposited: Counts, startedAt: z.number() });
+
 export const SaveState = z.object({
-  version: z.literal(3),
+  version: z.literal(4),
   createdAt: z.number(),
   clock: z.object({ multiplier: z.number().positive(), anchorReal: z.number(), anchorGame: z.number() }),
   lastSeen: z.object({ real: z.number(), game: z.number() }),
@@ -79,6 +89,8 @@ export const SaveState = z.object({
   signals: z.array(ExoticSignal),
   gachaPulls: z.number().int(),
   ship: z.object({ segments: z.number().int(), rooms: z.array(RoomInstance) }),
+  blueprints: z.array(BlueprintEntry),
+  constructions: z.array(Construction),
 });
 
 export type LogEntry = z.infer<typeof LogEntry>;
@@ -86,6 +98,8 @@ export type WeaponInstance = z.infer<typeof WeaponInstance>;
 export type PityState = z.infer<typeof PityState>;
 export type ExoticSignal = z.infer<typeof ExoticSignal>;
 export type RoomInstance = z.infer<typeof RoomInstance>;
+export type BlueprintEntry = z.infer<typeof BlueprintEntry>;
+export type Construction = z.infer<typeof Construction>;
 export type Robot = z.infer<typeof Robot>;
 export type RobotCondition = z.infer<typeof RobotCondition>;
 export type JumpshipInstance = z.infer<typeof JumpshipInstance>;

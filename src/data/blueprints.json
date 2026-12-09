@@ -1,0 +1,63 @@
+[
+  {
+    "id": "bp_mule_skiff",
+    "jumpship": "mule_skiff",
+    "rarity": "common",
+    "dropWeight": 0,
+    "minPhase": 1,
+    "requiresDecode": false,
+    "cost": {
+      "scrap": 60,
+      "credits": 200
+    }
+  },
+  {
+    "id": "bp_gnat_scout",
+    "jumpship": "gnat_scout",
+    "rarity": "rare",
+    "dropWeight": 6,
+    "minPhase": 2,
+    "requiresDecode": false,
+    "cost": {
+      "scrap": 120,
+      "credits": 600,
+      "alloy_ingot": 15,
+      "power_cell": 8,
+      "chitin_plating": 10
+    }
+  },
+  {
+    "id": "bp_mantis_stealth",
+    "jumpship": "mantis_stealth",
+    "rarity": "legendary",
+    "dropWeight": 3,
+    "minPhase": 3,
+    "requiresDecode": false,
+    "cost": {
+      "scrap": 200,
+      "credits": 1200,
+      "chitin_plating": 30,
+      "brood_resin": 15,
+      "acid_gland": 15,
+      "alloy_ingot": 20,
+      "logic_core": 10
+    }
+  },
+  {
+    "id": "bp_thunderhead",
+    "jumpship": "thunderhead",
+    "rarity": "exotic",
+    "dropWeight": 1,
+    "minPhase": 4,
+    "requiresDecode": true,
+    "cost": {
+      "alloy_ingot": 60,
+      "power_cell": 40,
+      "logic_core": 30,
+      "chitin_plating": 60,
+      "brood_resin": 30,
+      "concord_prime_core": 2,
+      "brood_queen_sac": 2
+    }
+  }
+]

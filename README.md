@@ -25,6 +25,7 @@ All content and numbers live in `src/data/*.json`. Edit and reload; no code chan
 | `locations.json` | Faction roster, phase length, difficulty per phase, base Threat per phase |
 | `lootTables.json` | Weighted drops with per-phase weights and quantities |
 | `rooms.json` | Room sizes, build/upgrade costs per level, power draw/supply per level, per-level effects (docking bays, storage, repair discount, banner cost, preview days, decode time) |
+| `blueprints.json` | Jumpship blueprints: which ship, rarity, drop weight, minimum phase, whether it must be decoded, construction cost |
 | `perks.json` | Weapon perks (any modifier, with conditions such as faction, weakness, solo) and exotic intrinsics |
 | `materials.json`, `weapons.json`, `chassis.json`, `jumpships.json`, `jumpshipClasses.json` | Items, robots, ships |
 | `events.json` | Divert events and their outcomes |
@@ -43,5 +44,6 @@ Settings → Dev tools (on by default in `npm run dev`). Build with `VITE_DEVTOO
 - Grant materials, caches, rare components; heal all
 - Set Threat on a running expedition
 - Mothership: +1 hull segment (free)
+- Hangar: force a blueprint drop (per blueprint), fill all constructions; "Finish all timers" also completes decodes
 - Gacha: +shards/tokens, unlock all Exotic Signals, reset pity, and a 10,000-pull simulator (rarity split, average and max pulls to Legendary/Exotic, featured share)
 - Balance simulator: N runs at a location/faction, pushing to a chosen phase, with forced-extraction rate and loot averages

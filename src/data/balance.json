@@ -37,8 +37,8 @@
     "blueprintChanceByPhase": [
       0,
       0.005,
-      0.02,
-      0.04
+      0.03,
+      0.06
     ],
     "blueprintBonusPerThreatAbove50": 0.0005,
     "rareComponent": {
@@ -210,5 +210,11 @@
         "label": "+10% efficiency"
       }
     ]
+  },
+  "blueprints": {
+    "duplicateSalvage": {
+      "scrap": 50,
+      "credits": 300
+    }
   }
 }

@@ -11,6 +11,7 @@ import { Crew } from './screens/Crew';
 import { Inventory } from './screens/Inventory';
 import { Settings } from './screens/Settings';
 import { Decryption } from './screens/Decryption';
+import { Hangar } from './screens/Hangar';
 import { dayKeyFor } from '../core/rotation';
 
 const TOP_MATERIALS = ['credits', 'scrap', 'cache_brood', 'cache_concord'];
@@ -38,10 +39,11 @@ export function App() {
     case 'inventory': screen = <Inventory />; break;
     case 'settings': screen = <Settings />; break;
     case 'decrypt': screen = <Decryption />; break;
+    case 'hangar': screen = <Hangar />; break;
   }
 
   const tab = (name: Route['name'], label: string, badge?: number) => (
-    <button class={r.name === name || (name === 'bridge' && r.name === 'squad') || (name === 'home' && r.name === 'expedition') ? 'on' : ''} onClick={() => go({ name } as Route)}>
+    <button class={r.name === name || (name === 'bridge' && r.name === 'squad') || (name === 'home' && (r.name === 'expedition' || r.name === 'hangar')) ? 'on' : ''} onClick={() => go({ name } as Route)}>
       <span>{label}</span>
       {badge ? <span class="badge">{badge}</span> : <span style={{ height: 13 }} />}
     </button>

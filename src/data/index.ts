@@ -12,6 +12,7 @@ import lootTablesJson from './lootTables.json';
 import weaponsJson from './weapons.json';
 import perksJson from './perks.json';
 import roomsJson from './rooms.json';
+import blueprintsJson from './blueprints.json';
 import chassisJson from './chassis.json';
 import jumpshipClassesJson from './jumpshipClasses.json';
 import jumpshipsJson from './jumpships.json';
@@ -32,6 +33,7 @@ export interface RawData {
   weapons: unknown;
   perks: unknown;
   rooms: unknown;
+  blueprints: unknown;
   chassis: unknown;
   jumpshipClasses: unknown;
   jumpships: unknown;
@@ -51,6 +53,7 @@ export const rawData: RawData = {
   weapons: weaponsJson,
   perks: perksJson,
   rooms: roomsJson,
+  blueprints: blueprintsJson,
   chassis: chassisJson,
   jumpshipClasses: jumpshipClassesJson,
   jumpships: jumpshipsJson,
@@ -72,6 +75,7 @@ export interface GameData {
   weapons: ById<S.WeaponDef>;
   perks: ById<S.Perk>;
   rooms: ById<S.RoomDef>;
+  blueprints: ById<S.Blueprint>;
   chassis: ById<S.Chassis>;
   jumpshipClasses: ById<S.JumpshipClass>;
   jumpships: ById<S.JumpshipDef>;
@@ -112,6 +116,7 @@ export function buildGameData(raw: RawData): GameData {
     weapons: byId('weapons', parse('weapons', z.array(S.WeaponDef), raw.weapons)),
     perks: byId('perks', parse('perks', z.array(S.Perk), raw.perks)),
     rooms: byId('rooms', parse('rooms', z.array(S.RoomDef), raw.rooms)),
+    blueprints: byId('blueprints', parse('blueprints', z.array(S.Blueprint), raw.blueprints)),
     chassis: byId('chassis', parse('chassis', z.array(S.Chassis), raw.chassis)),
     jumpshipClasses: byId('jumpshipClasses', parse('jumpshipClasses', z.array(S.JumpshipClass), raw.jumpshipClasses)),
     jumpships: byId('jumpships', parse('jumpships', z.array(S.JumpshipDef), raw.jumpships)),
@@ -183,7 +188,6 @@ function crossCheck(d: GameData) {
   for (const j of d.jumpships.values()) {
     need(d.jumpshipClasses, j.class, `jumpships.json ${j.id}.class`, 'class');
     checkMods(j.affinity, `jumpships.json ${j.id}.affinity`);
-    checkCost(j.buildCost, `jumpships.json ${j.id}.buildCost`);
   }
   for (const e of d.events) {
     e.outcomes.forEach((o, i) => {
@@ -214,6 +218,14 @@ function crossCheck(d: GameData) {
     need(d.rooms, a.neighbour, 'balance.json ship.adjacency.neighbour', 'room');
   }
   d.balance.ship.extensionCosts.forEach((c, i) => checkCost(c, `balance.json ship.extensionCosts[${i}]`));
+  for (const b of d.blueprints.values()) {
+    need(d.jumpships, b.jumpship, `blueprints.json ${b.id}.jumpship`, 'jumpship');
+    checkCost(b.cost, `blueprints.json ${b.id}.cost`);
+  }
+  checkCost(d.balance.blueprints.duplicateSalvage, 'balance.json blueprints.duplicateSalvage');
+  for (const b of d.starter.blueprints) need(d.blueprints, b, 'starter.json blueprints', 'blueprint');
+  if (d.balance.loot.blueprintChanceByPhase.length < d.balance.expedition.maxPhases)
+    errors.push('balance.json loot.blueprintChanceByPhase: needs one entry per phase');
   for (const r of d.starter.ship.rooms) need(d.rooms, r.room, 'starter.json ship.rooms', 'room');
 
   const enabled = [...d.factions.values()].filter((f) => f.enabled);
