@@ -11,6 +11,19 @@ const STERN = 54;
 const PAD_Y = 24;
 const LONG_PRESS_MS = 480;
 
+// Sprites named by `art` paths in the data files, loaded once and drawn when ready.
+const images = new Map<string, HTMLImageElement>();
+function sprite(path: string | undefined): HTMLImageElement | null {
+  if (!path) return null;
+  let img = images.get(path);
+  if (!img) {
+    img = new Image();
+    img.src = import.meta.env.BASE_URL + path;
+    images.set(path, img);
+  }
+  return img.complete && img.naturalWidth > 0 ? img : null;
+}
+
 export interface CanvasProps {
   data: GameData;
   state: SaveState;
@@ -20,6 +33,7 @@ export interface CanvasProps {
   /** Cells to highlight as valid targets (move mode). */
   targets: { x: number; y: number }[];
   planetColor?: string;
+  planetArt?: string;
   reduceMotion: boolean;
   onTap: (cell: { x: number; y: number } | null) => void;
   onLongPress: (cell: { x: number; y: number }) => void;
@@ -68,6 +82,7 @@ export function MothershipCanvas(props: CanvasProps) {
         canvas.height = Math.round(H * dpr);
       }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.imageSmoothingEnabled = false;
       const dt = Math.min(50, t - last) / 16;
       last = t;
       const moving = !p.reduceMotion;
@@ -75,9 +90,16 @@ export function MothershipCanvas(props: CanvasProps) {
       // Space
       ctx.fillStyle = '#02030a';
       ctx.fillRect(0, 0, W, H);
-      if (p.planetColor) {
+      const planetImg = sprite(p.planetArt);
+      if (p.planetColor || planetImg) {
         if (moving) planetY += 0.0004 * dt;
         if (planetY > 1.3) planetY = -0.3;
+      }
+      if (planetImg) {
+        ctx.globalAlpha = 0.6;
+        ctx.drawImage(planetImg, Math.round(W * 0.12 - 46), Math.round(planetY * H - 46), 92, 92);
+        ctx.globalAlpha = 1;
+      } else if (p.planetColor) {
         ctx.globalAlpha = 0.35;
         ctx.fillStyle = p.planetColor;
         ctx.beginPath();
@@ -104,8 +126,32 @@ export function MothershipCanvas(props: CanvasProps) {
       geom.current = { x0, y0, cols, rows };
       const hullPad = 14;
 
-      // Engines (stern, flickering)
       const sternY = y0 + rows * CELL;
+      const hullW = gridW + hullPad * 2;
+      const bowImg = sprite(p.data.balance.ship.art?.bow);
+      const sternImg = sprite(p.data.balance.ship.art?.stern);
+      if (bowImg && sternImg) {
+        // Sprite hull: bow and stern art around a plated body.
+        const sh = Math.round((sternImg.height / sternImg.width) * hullW);
+        const sternTop = sternY + 10;
+        for (const fx of [0.37, 0.63]) {
+          const flick = moving ? 5 + Math.sin(t / 60 + fx * 10) * 4 : 5;
+          const ex = x0 - hullPad + hullW * fx;
+          ctx.fillStyle = '#ff5e7a';
+          ctx.fillRect(ex - 6, sternTop + sh - 8, 12, 8 + flick);
+          ctx.fillStyle = '#ffb84d';
+          ctx.fillRect(ex - 3, sternTop + sh - 8, 6, 5 + flick);
+        }
+        ctx.fillStyle = '#1a2436';
+        ctx.strokeStyle = '#4b5d7a';
+        ctx.lineWidth = 2;
+        ctx.fillRect(x0 - hullPad, y0 - 10, hullW, sternTop - (y0 - 10) + 4);
+        ctx.strokeRect(x0 - hullPad, y0 - 10, hullW, sternTop - (y0 - 10) + 4);
+        ctx.drawImage(sternImg, x0 - hullPad, sternTop, hullW, sh);
+        const bh = Math.round((bowImg.height / bowImg.width) * hullW);
+        ctx.drawImage(bowImg, x0 - hullPad, y0 - 6 - bh, hullW, bh);
+      } else {
+      // Engines (stern, flickering)
       for (const ex of [x0 + CELL * 0.45, x0 + gridW - CELL * 0.45]) {
         const flick = moving ? 6 + Math.sin(t / 60 + ex) * 4 : 6;
         ctx.fillStyle = '#ff5e7a';
@@ -129,6 +175,7 @@ export function MothershipCanvas(props: CanvasProps) {
       // Bow window
       ctx.fillStyle = '#4fe3ff';
       ctx.fillRect(x0 + gridW / 2 - 6, PAD_Y + 34, 12, 18);
+      }
       // Segment seams
       ctx.strokeStyle = '#2c3a55';
       for (let sgm = 1; sgm < p.state.ship.segments; sgm++) {
@@ -167,28 +214,45 @@ export function MothershipCanvas(props: CanvasProps) {
         const [w, h] = def.size;
         const rx = x0 + room.x * CELL + 3, ry = y0 + room.y * CELL + 3;
         const rw = w * CELL - 6, rh = h * CELL - 6;
-        ctx.fillStyle = '#0c1220';
-        ctx.fillRect(rx, ry, rw, rh);
-        ctx.globalAlpha = 0.18;
-        ctx.fillStyle = def.color;
-        ctx.fillRect(rx, ry, rw, rh);
-        ctx.globalAlpha = 1;
+        const roomImg = sprite(def.art);
+        if (roomImg) {
+          ctx.drawImage(roomImg, rx, ry, rw, rh);
+        } else {
+          ctx.fillStyle = '#0c1220';
+          ctx.fillRect(rx, ry, rw, rh);
+          ctx.globalAlpha = 0.18;
+          ctx.fillStyle = def.color;
+          ctx.fillRect(rx, ry, rw, rh);
+          ctx.globalAlpha = 1;
+          // Pixel icon: a little block pattern in the room colour
+          ctx.fillStyle = def.color;
+          for (let i = 0; i < 3; i++) ctx.fillRect(rx + 6 + i * 5, ry + 6, 3, 3);
+        }
         ctx.lineWidth = room.uid === p.selectedUid ? 3 : 1.5;
         ctx.strokeStyle = room.uid === p.selectedUid ? '#ffffff' : def.color;
         ctx.strokeRect(rx, ry, rw, rh);
-        // Pixel icon: a little block pattern in the room colour
-        ctx.fillStyle = def.color;
-        for (let i = 0; i < 3; i++) ctx.fillRect(rx + 6 + i * 5, ry + 6, 3, 3);
-        // Name
-        ctx.fillStyle = '#dbe6f5';
         ctx.font = '11px ui-monospace, monospace';
         ctx.textAlign = 'center';
-        const lines = wrapText(ctx, def.name, rw - 10);
-        lines.forEach((ln, i) => ctx.fillText(ln, rx + rw / 2, ry + rh / 2 - ((lines.length - 1) * 13) / 2 + i * 13 + 4));
-        // Level pips
+        if (roomImg) {
+          // Name on a dark strip along the bottom so the art stays visible
+          const lines = wrapText(ctx, def.name, rw - 8);
+          const band = lines.length * 12 + 4;
+          ctx.globalAlpha = 0.72;
+          ctx.fillStyle = '#05070d';
+          ctx.fillRect(rx + 1, ry + rh - band - 1, rw - 2, band);
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = '#dbe6f5';
+          lines.forEach((ln, i) => ctx.fillText(ln, rx + rw / 2, ry + rh - band + 10 + i * 12));
+        } else {
+          ctx.fillStyle = '#dbe6f5';
+          const lines = wrapText(ctx, def.name, rw - 10);
+          lines.forEach((ln, i) => ctx.fillText(ln, rx + rw / 2, ry + rh / 2 - ((lines.length - 1) * 13) / 2 + i * 13 + 4));
+        }
+        // Level pips (top right when the room has art, so they clear the name strip)
+        const pipY = roomImg ? ry + 4 : ry + rh - 9;
         for (let l = 0; l < def.costs.length; l++) {
           ctx.fillStyle = l < room.level ? def.color : '#2a3550';
-          ctx.fillRect(rx + rw - 8 - (def.costs.length - 1 - l) * 7, ry + rh - 9, 5, 5);
+          ctx.fillRect(rx + rw - 8 - (def.costs.length - 1 - l) * 7, pipY, 5, 5);
         }
         // Power warning
         const st = status.get(room.uid);

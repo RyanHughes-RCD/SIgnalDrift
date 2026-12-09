@@ -149,6 +149,7 @@
   "ship": {
     "segmentCols": 2,
     "segmentRows": 3,
+    "art": { "bow": "art/ship/bow.png", "stern": "art/ship/stern.png" },
     "maxSegments": 8,
     "extensionCosts": [
       {

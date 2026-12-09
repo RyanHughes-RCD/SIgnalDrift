@@ -1,60 +1,60 @@
 [
   {
-    "id": "bridge", "name": "Bridge", "size": [2, 1], "unique": true, "enabled": true, "color": "#4fe3ff",
+    "id": "bridge", "art": "art/rooms/bridge.png", "name": "Bridge", "size": [2, 1], "unique": true, "enabled": true, "color": "#4fe3ff",
     "description": "Shows the rotation and launches expeditions. Upgrades preview upcoming rotations.",
     "costs": [{ "scrap": 100, "credits": 400 }, { "scrap": 200, "credits": 1000, "logic_core": 5 }, { "scrap": 400, "credits": 2500, "logic_core": 15, "brood_resin": 10 }],
     "power": [-4, -6, -8],
     "effects": { "previewDays": [0, 1, 2] }
   },
   {
-    "id": "decryption_bay", "name": "Weapon Decryption Bay", "size": [1, 1], "unique": true, "enabled": true, "color": "#c77dff",
+    "id": "decryption_bay", "art": "art/rooms/decryption_bay.png", "name": "Weapon Decryption Bay", "size": [1, 1], "unique": true, "enabled": true, "color": "#c77dff",
     "description": "Decrypt caches. Upgrades reduce the standard-banner cache cost.",
     "costs": [{ "scrap": 80, "credits": 300 }, { "scrap": 150, "credits": 800, "power_cell": 5, "acid_gland": 5 }, { "scrap": 300, "credits": 2000, "power_cell": 15, "acid_gland": 15 }],
     "power": [2, 3, 4],
     "effects": { "standardCachesPerPull": [2, 1.5, 1] }
   },
   {
-    "id": "engineering_bay", "name": "Engineering Bay", "size": [2, 1], "unique": true, "enabled": true, "color": "#ffb84d",
+    "id": "engineering_bay", "art": "art/rooms/engineering_bay.png", "name": "Engineering Bay", "size": [2, 1], "unique": true, "enabled": true, "color": "#ffb84d",
     "description": "Repair robots. Upgrades cut repair costs.",
     "costs": [{ "scrap": 120, "credits": 400 }, { "scrap": 250, "credits": 900, "alloy_ingot": 10, "chitin_plating": 10 }, { "scrap": 500, "credits": 2200, "alloy_ingot": 25, "chitin_plating": 25 }],
     "power": [3, 4, 5],
     "effects": { "repairCostMult": [1, 0.85, 0.7] }
   },
   {
-    "id": "hangar", "name": "Hangar", "size": [2, 2], "unique": true, "enabled": true, "color": "#9fb3c8",
+    "id": "hangar", "art": "art/rooms/hangar.png", "name": "Hangar", "size": [2, 2], "unique": true, "enabled": true, "color": "#9fb3c8",
     "description": "Docks and repairs jumpships. Each level adds a docking bay (max concurrent expeditions).",
     "costs": [{ "scrap": 150, "credits": 500 }, { "scrap": 300, "credits": 1200, "alloy_ingot": 15, "chitin_plating": 10 }, { "scrap": 600, "credits": 3000, "alloy_ingot": 30, "chitin_plating": 25, "power_cell": 10 }],
     "power": [3, 4, 5],
     "effects": { "dockingBays": [1, 2, 3] }
   },
   {
-    "id": "cargo_hold", "name": "Cargo Hold", "size": [1, 1], "unique": false, "enabled": true, "color": "#7dd3a8",
+    "id": "cargo_hold", "art": "art/rooms/cargo_hold.png", "name": "Cargo Hold", "size": [1, 1], "unique": false, "enabled": true, "color": "#7dd3a8",
     "description": "Raises the storage cap for each material.",
     "costs": [{ "scrap": 60, "credits": 200 }, { "scrap": 120, "credits": 500, "chitin_plating": 5, "alloy_ingot": 5 }, { "scrap": 250, "credits": 1200, "chitin_plating": 15, "alloy_ingot": 15 }],
     "power": [1, 1, 2],
     "effects": { "storageBonus": [200, 450, 800] }
   },
   {
-    "id": "reactor", "name": "Reactor", "size": [1, 1], "unique": false, "enabled": true, "color": "#ff5e7a",
+    "id": "reactor", "art": "art/rooms/reactor.png", "name": "Reactor", "size": [1, 1], "unique": false, "enabled": true, "color": "#ff5e7a",
     "description": "Generates power. Neighbouring rooms run 10% more efficiently.",
     "costs": [{ "scrap": 80, "credits": 250 }, { "scrap": 160, "credits": 700, "power_cell": 8 }, { "scrap": 320, "credits": 1800, "power_cell": 20, "logic_core": 5 }],
     "power": [-8, -12, -16],
     "effects": {}
   },
   {
-    "id": "signal_decoder", "name": "Signal Decoder", "size": [1, 1], "unique": true, "enabled": true, "color": "#ffd34d",
+    "id": "signal_decoder", "art": "art/rooms/signal_decoder.png", "name": "Signal Decoder", "size": [1, 1], "unique": true, "enabled": true, "color": "#ffd34d",
     "description": "Decodes Exotic Signals and exotic blueprints (decoding arrives with jumpship blueprints).",
     "costs": [{ "scrap": 200, "credits": 800, "logic_core": 5, "acid_gland": 5 }, { "scrap": 400, "credits": 2000, "logic_core": 15, "acid_gland": 15 }, { "scrap": 800, "credits": 4000, "logic_core": 30, "acid_gland": 30 }],
     "power": [3, 4, 5],
     "effects": { "decodeHours": [4, 3, 2] }
   },
   {
-    "id": "trophy_deck", "name": "Trophy Deck", "size": [2, 1], "unique": true, "enabled": false, "color": "#ffd34d",
+    "id": "trophy_deck", "art": "art/rooms/trophy_deck.png", "name": "Trophy Deck", "size": [2, 1], "unique": true, "enabled": false, "color": "#ffd34d",
     "description": "Displays exotics for small passive bonuses (later).",
     "costs": [{ "scrap": 300, "credits": 1500 }], "power": [2], "effects": {}
   },
   {
-    "id": "sensor_array", "name": "Sensor Array", "size": [1, 1], "unique": true, "enabled": false, "color": "#3ff0ff",
+    "id": "sensor_array", "art": "art/rooms/sensor_array.png", "name": "Sensor Array", "size": [1, 1], "unique": true, "enabled": false, "color": "#3ff0ff",
     "description": "Finds Static anomalies (later).",
     "costs": [{ "scrap": 300, "credits": 1500 }], "power": [3], "effects": {}
   }

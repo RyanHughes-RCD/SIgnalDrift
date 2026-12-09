@@ -109,6 +109,8 @@ export const Balance = z.object({
     extensionCostGrowth: z.number().min(1),
     demolishRefund: z.number().min(0).max(1),
     unpoweredMinEfficiency: z.number().min(0).max(1),
+    // Optional hull sprites for the mothership canvas; without them the hull is drawn as shapes.
+    art: z.object({ bow: z.string().regex(/^art\/[a-z0-9_\/-]+\.png$/), stern: z.string().regex(/^art\/[a-z0-9_\/-]+\.png$/) }).optional(),
     baseStorageCap: z.number().int().min(0),
     adjacency: z.array(
       z.object({ room: z.string(), neighbour: Id, stat: z.enum(['decodeTime', 'repairCost', 'efficiency']), mult: z.number(), label: z.string() }),
@@ -139,6 +141,7 @@ export const RoomDef = z.object({
     storageBonus: PerLevel.optional(),
     decodeHours: PerLevel.optional(),
   }),
+  art: Art.optional(),
 });
 
 export const Element = z.object({ id: Id, name: z.string(), color: z.string(), art: Art.optional() });
