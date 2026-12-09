@@ -1,6 +1,7 @@
 [
   {
     "id": "mule_skiff",
+    "art": "art/jumpships/mule_skiff.png",
     "name": "Mule-class Skiff",
     "class": "hauler",
     "seats": 2,
@@ -10,6 +11,7 @@
   },
   {
     "id": "gnat_scout",
+    "art": "art/jumpships/gnat_scout.png",
     "name": "Gnat-class Scout",
     "class": "scout",
     "seats": 2,
@@ -51,6 +53,7 @@
   },
   {
     "id": "thunderhead",
+    "art": "art/jumpships/thunderhead.png",
     "name": "Thunderhead",
     "class": "gunship",
     "seats": 3,

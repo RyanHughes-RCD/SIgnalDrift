@@ -2,7 +2,7 @@ import { useState } from 'preact/hooks';
 import { useGame } from '../hooks';
 import { store } from '../../state/store';
 import { Card, Cost, ElementTag, FactionName } from '../components/bits';
-import { Sprite } from '../components/Sprite';
+import { Sprite, pickVariant } from '../components/Sprite';
 import { busyUids } from '../../core/expedition';
 import { shipEffects } from '../../core/ship';
 import { repairRobot, robotRepairCost, canAfford, renameRobot } from '../../core/maintenance';
@@ -27,7 +27,7 @@ export function Crew() {
           <Card key={r.uid}>
             <div class="row" onClick={() => setOpen(isOpen ? null : r.uid)} style={{ cursor: 'pointer' }}>
               <span class="row gap">
-                <Sprite kind="robot" color={chassis.color} accent={wdef ? data.elements.get(wdef.element)!.color : '#333'} size={32} />
+                <Sprite kind="robot" color={chassis.color} accent={wdef ? data.elements.get(wdef.element)!.color : '#333'} size={48} art={pickVariant(chassis.art, r.uid)} />
                 <span class="col">
                   <span>{r.name}</span>
                   <span class="tiny muted">Lv{r.level} {chassis.name} · {chassis.role}</span>

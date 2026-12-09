@@ -116,6 +116,7 @@ export function Home() {
         selectedCell={sel.kind === 'empty' ? { x: sel.x, y: sel.y } : null}
         targets={targets}
         planetColor={firstLoc?.planet.color}
+        planetArt={firstLoc?.art}
         reduceMotion={state.settings.reduceMotion}
         onTap={onTap}
         onLongPress={onLongPress}

@@ -1,6 +1,7 @@
 [
   {
     "id": "bridge",
+    "art": "art/rooms/bridge.png",
     "name": "Bridge",
     "size": [
       2,
@@ -42,6 +43,7 @@
   },
   {
     "id": "decryption_bay",
+    "art": "art/rooms/decryption_bay.png",
     "name": "Weapon Decryption Bay",
     "size": [
       1,
@@ -84,6 +86,7 @@
   },
   {
     "id": "engineering_bay",
+    "art": "art/rooms/engineering_bay.png",
     "name": "Engineering Bay",
     "size": [
       2,
@@ -126,6 +129,7 @@
   },
   {
     "id": "hangar",
+    "art": "art/rooms/hangar.png",
     "name": "Hangar",
     "size": [
       2,
@@ -169,6 +173,7 @@
   },
   {
     "id": "cargo_hold",
+    "art": "art/rooms/cargo_hold.png",
     "name": "Cargo Hold",
     "size": [
       1,
@@ -211,6 +216,7 @@
   },
   {
     "id": "reactor",
+    "art": "art/rooms/reactor.png",
     "name": "Reactor",
     "size": [
       1,
@@ -246,6 +252,7 @@
   },
   {
     "id": "signal_decoder",
+    "art": "art/rooms/signal_decoder.png",
     "name": "Signal Decoder",
     "size": [
       1,
@@ -290,6 +297,7 @@
   },
   {
     "id": "trophy_deck",
+    "art": "art/rooms/trophy_deck.png",
     "name": "Trophy Deck",
     "size": [
       2,
@@ -312,6 +320,7 @@
   },
   {
     "id": "sensor_array",
+    "art": "art/rooms/sensor_array.png",
     "name": "Sensor Array",
     "size": [
       1,

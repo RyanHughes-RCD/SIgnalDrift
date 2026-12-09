@@ -1,4 +1,4 @@
 [
-  { "id": "arc", "name": "Arc", "color": "#cfe8ff" },
-  { "id": "acid", "name": "Acid", "color": "#7cff4f" }
+  { "id": "arc", "art": "art/elements/arc.png", "name": "Arc", "color": "#cfe8ff" },
+  { "id": "acid", "art": "art/elements/acid.png", "name": "Acid", "color": "#7cff4f" }
 ]

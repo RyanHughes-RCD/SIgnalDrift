@@ -105,6 +105,7 @@
       "standardBanner": 2
     },
     "standardBannerName": "Open Channel",
+    "standardBannerArt": "art/caches/cache_standard.png",
     "factionBannerName": "{faction} Intercept",
     "shardYield": {
       "common": {
@@ -148,6 +149,7 @@
   "ship": {
     "segmentCols": 2,
     "segmentRows": 3,
+    "art": { "bow": "art/ship/bow.png", "stern": "art/ship/stern.png" },
     "maxSegments": 8,
     "extensionCosts": [
       {
