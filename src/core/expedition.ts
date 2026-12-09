@@ -9,6 +9,7 @@ import { addToHold, emptyHold, rollTable, mergeHold, describeHold, holdLoad } fr
 import { logLine } from './log';
 import { squadStats, lootMultFor, threatGainFor, damageChanceFor, isAdapted } from './squad';
 import { dayKeyFor, rotationFor } from './rotation';
+import { shipEffects } from './ship';
 
 export type CommsChoice = 'push' | 'divert' | 'extract';
 
@@ -40,6 +41,10 @@ export interface LaunchRequest {
 export function launchProblems(data: GameData, state: SaveState, req: LaunchRequest): string[] {
   const problems: string[] = [];
   const busy = busyUids(state);
+  const fx = shipEffects(data, state);
+  if (!fx.has('bridge')) problems.push('Build a Bridge to launch expeditions.');
+  if (activeExpeditions(state).length >= fx.dockingBays)
+    problems.push(fx.dockingBays === 0 ? 'Build a Hangar to dock jumpships.' : `All ${fx.dockingBays} docking bay${fx.dockingBays > 1 ? 's are' : ' is'} in use. Upgrade the Hangar for more.`);
   const ship = state.jumpships.find((j) => j.uid === req.jumpshipUid);
   if (!data.locations.has(req.locationId)) problems.push('Unknown location.');
   if (!ship) return [...problems, 'Pick a jumpship.'];
@@ -304,7 +309,19 @@ export function completeReturn(data: GameData, state: SaveState, exp: Expedition
   exp.status = 'complete';
   exp.completedAt = at;
   exp.returnAt = undefined;
+  // Materials above the storage cap are lost (Cargo Holds raise it).
+  const cap = shipEffects(data, state).storageCap;
+  const overflow: Record<string, number> = {};
+  for (const [id, qty] of Object.entries(exp.hold.items)) {
+    if (data.materials.get(id)?.kind !== 'material') continue;
+    const room = Math.max(0, cap - (state.materials[id] ?? 0));
+    if (qty > room) {
+      overflow[id] = qty - room;
+      exp.hold.items[id] = room;
+    }
+  }
   mergeHold(state.materials, exp.hold.items);
+  if (Object.keys(overflow).length) log(exp, at, `Storage full (cap ${cap}). Lost: ${describeHold(data, { items: overflow, weapons: [] })}. Build Cargo Holds.`, 'bad');
   exp.hold.weapons.forEach((w, i) => state.weapons.push(newWeapon(data, w, new Rng(`${exp.id}:weapon${i}`))));
   log(exp, at, `Squad home. Unloaded: ${describeHold(data, exp.hold)}.`, 'good');
 

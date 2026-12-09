@@ -91,12 +91,13 @@ export function DevPanel() {
       <Card class="devbox">
         <div class="small">Grant</div>
         <div class="btn-row" style={{ marginTop: 6 }}>
-          <button class="btn sm" onClick={() => store.act((s, d) => { for (const m of d.materials.values()) if (m.kind === 'material' || m.kind === 'currency') s.materials[m.id] = (s.materials[m.id] ?? 0) + (m.kind === 'currency' ? 1000 : 100); })}>+100 materials, +1000 credits</button>
+          <button class="btn sm" onClick={() => store.act((s, d) => { for (const m of d.materials.values()) if (m.kind === 'material' || m.kind === 'currency') s.materials[m.id] = (s.materials[m.id] ?? 0) + (m.kind === 'currency' ? 5000 : 250); })}>+250 materials, +5000 credits</button>
           <button class="btn sm" onClick={() => store.act((s, d) => { for (const m of d.materials.values()) if (m.kind === 'cache') s.materials[m.id] = (s.materials[m.id] ?? 0) + 10; })}>+10 caches each</button>
           <button class="btn sm" onClick={() => store.act((s, d) => { for (const m of d.materials.values()) if (m.kind === 'component') s.materials[m.id] = (s.materials[m.id] ?? 0) + 1; })}>+1 rare components</button>
           <button class="btn sm" onClick={() => store.act((s) => { s.materials.masterwork_shard = (s.materials.masterwork_shard ?? 0) + 20; s.materials.reroll_token = (s.materials.reroll_token ?? 0) + 5; })}>+20 shards, +5 tokens</button>
           <button class="btn sm" onClick={() => store.act((s, d) => { [...s.signals].forEach((sig) => unlockSignal(d, s, sig.uid)); })}>Unlock all Exotic Signals ({state.signals.length})</button>
           <button class="btn sm" onClick={() => store.act((s) => { s.pity = {}; })}>Reset pity</button>
+          <button class="btn sm" onClick={() => store.act((s, d) => { if (s.ship.segments < d.balance.ship.maxSegments) s.ship.segments++; })}>+1 hull segment (free)</button>
           <button class="btn sm" onClick={() => store.act((s, d) => { s.robots.forEach((r) => (r.condition = 'ok')); s.jumpships.forEach((j) => (j.durability = d.jumpships.get(j.defId)!.maxDurability)); })}>Heal all</button>
         </div>
       </Card>

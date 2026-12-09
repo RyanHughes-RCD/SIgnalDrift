@@ -15,23 +15,24 @@ test('import rejects junk with a readable message', () => {
   expect(() => parseSave('{"version":99}')).toThrow(/newer version/);
 });
 
-test('a v1 save migrates to v2 with perks, pity and signals', () => {
+test('a v1 save migrates to v3 with perks, pity, signals and a starter ship', () => {
   const v2 = fresh();
   const v1: any = structuredClone(v2);
   v1.version = 1;
-  delete v1.pity; delete v1.signals; delete v1.gachaPulls;
+  delete v1.pity; delete v1.signals; delete v1.gachaPulls; delete v1.ship;
   v1.weapons = v1.weapons.map(({ perks, ...w }: any) => w);
   const out = parseSave(JSON.stringify(v1));
-  expect(out.version).toBe(2);
+  expect(out.version).toBe(3);
+  expect(out.ship.rooms.map((r) => r.roomId).sort()).toEqual(['bridge', 'hangar']);
   expect(out.pity).toEqual({});
   expect(out.weapons.every((w) => w.perks.length >= 2)).toBe(true);
 });
 
 test('migrations run in order', () => {
-  const saved = migrations[1];
-  migrations[1] = (s) => ({ ...s, version: 2, migrated: true });
-  expect(migrate({ version: 1 }, data)).toEqual({ version: 2, migrated: true });
-  migrations[1] = saved;
+  const saved = migrations[2];
+  migrations[2] = (s) => ({ ...s, version: 3, migrated: true });
+  expect(migrate({ version: 2 }, data)).toEqual({ version: 3, migrated: true });
+  migrations[2] = saved;
 });
 
 test('offline time counts at 1x; multiplier changes do not jump time', () => {

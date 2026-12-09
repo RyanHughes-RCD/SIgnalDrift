@@ -144,5 +144,71 @@
     "rerollCost": {
       "reroll_token": 1
     }
+  },
+  "ship": {
+    "segmentCols": 2,
+    "segmentRows": 3,
+    "maxSegments": 8,
+    "extensionCosts": [
+      {
+        "scrap": 150,
+        "credits": 600,
+        "chitin_plating": 8,
+        "alloy_ingot": 8
+      },
+      {
+        "scrap": 400,
+        "credits": 1500,
+        "chitin_plating": 20,
+        "alloy_ingot": 20,
+        "acid_gland": 8,
+        "power_cell": 8
+      },
+      {
+        "scrap": 800,
+        "credits": 3500,
+        "chitin_plating": 40,
+        "alloy_ingot": 40,
+        "brood_resin": 15,
+        "logic_core": 15
+      },
+      {
+        "scrap": 1500,
+        "credits": 7000,
+        "chitin_plating": 70,
+        "alloy_ingot": 70,
+        "brood_resin": 30,
+        "logic_core": 30,
+        "acid_gland": 20,
+        "power_cell": 20
+      }
+    ],
+    "extensionCostGrowth": 1.6,
+    "demolishRefund": 0.5,
+    "unpoweredMinEfficiency": 0.25,
+    "baseStorageCap": 300,
+    "adjacency": [
+      {
+        "room": "signal_decoder",
+        "neighbour": "decryption_bay",
+        "stat": "decodeTime",
+        "mult": 0.8,
+        "label": "-20% decode time"
+      },
+      {
+        "room": "engineering_bay",
+        "neighbour": "hangar",
+        "stat": "repairCost",
+        "mult": 0.75,
+        "label": "-25% repair cost"
+      },
+      {
+        "room": "*",
+        "neighbour": "reactor",
+        "stat": "efficiency",
+        "mult": 1.1,
+        "label": "+10% efficiency"
+      }
+    ]
   }
 }

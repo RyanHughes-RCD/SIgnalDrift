@@ -3,6 +3,7 @@ import { useGame } from '../hooks';
 import { Card, ElementTag, RarityTag } from '../components/bits';
 import { Sprite } from '../components/Sprite';
 import { WeaponDetail } from '../components/WeaponDetail';
+import { shipEffects } from '../../core/ship';
 
 const KINDS = [
   ['currency', 'Currency'],
@@ -23,6 +24,7 @@ export function Inventory() {
   return (
     <div>
       <h1>Hold</h1>
+      <p class="tiny muted">Storage cap: {shipEffects(data, state).storageCap} per material (Cargo Holds raise it). Extra materials from returning squads are lost.</p>
       {KINDS.map(([kind, label]) => {
         const mats = [...data.materials.values()].filter((m) => m.kind === kind);
         return (

@@ -4,12 +4,14 @@ import { store } from '../../state/store';
 import { Bar, Card, Cost, ElementTag, FactionName } from '../components/bits';
 import { Sprite } from '../components/Sprite';
 import { busyUids } from '../../core/expedition';
+import { shipEffects } from '../../core/ship';
 import { repairRobot, robotRepairCost, repairShip, shipRepairCost, canAfford, renameRobot } from '../../core/maintenance';
 
 export function Crew() {
   const { state, data } = useGame();
   const busy = busyUids(state);
   const [open, setOpen] = useState<string | null>(null);
+  const fx = shipEffects(data, state);
   return (
     <div>
       <h1>Crew & hangar</h1>
@@ -41,7 +43,9 @@ export function Crew() {
             {cost && !busy.has(r.uid) && (
               <div class="row" style={{ marginTop: 8 }}>
                 <Cost data={data} cost={cost} />
-                <button class="btn sm" disabled={!canAfford(state, cost)} onClick={() => store.act((s, d) => repairRobot(d, s, r.uid))}>Repair</button>
+                {fx.has('engineering_bay') ? (
+                  <button class="btn sm" disabled={!canAfford(state, cost)} onClick={() => store.act((s, d) => repairRobot(d, s, r.uid))}>Repair</button>
+                ) : <span class="tiny warn">Needs an Engineering Bay</span>}
               </div>
             )}
             {isOpen && (
@@ -87,7 +91,9 @@ export function Crew() {
             {cost && !busy.has(j.uid) && (
               <div class="row" style={{ marginTop: 8 }}>
                 <Cost data={data} cost={cost} />
-                <button class="btn sm" disabled={!canAfford(state, cost)} onClick={() => store.act((s, d) => repairShip(d, s, j.uid))}>Repair</button>
+                {fx.has('hangar') ? (
+                  <button class="btn sm" disabled={!canAfford(state, cost)} onClick={() => store.act((s, d) => repairShip(d, s, j.uid))}>Repair</button>
+                ) : <span class="tiny warn">Needs a Hangar</span>}
               </div>
             )}
           </Card>

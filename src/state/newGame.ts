@@ -3,6 +3,7 @@ import type { GameData } from '../data';
 import { CURRENT_VERSION, type SaveState, type Robot } from './types';
 import { newId, Rng } from '../core/rng';
 import { rollPerks } from '../core/weapons';
+import { starterShip } from '../core/ship';
 
 export function robotName(data: GameData, rng: Rng, taken: Set<string>): string {
   for (let i = 0; i < 50; i++) {
@@ -32,6 +33,7 @@ export function newGame(data: GameData, realNow = Date.now(), seed: string = Str
     pity: {},
     signals: [],
     gachaPulls: 0,
+    ship: starterShip(data),
   };
   for (const defId of data.starter.jumpships) {
     const def = data.jumpships.get(defId)!;

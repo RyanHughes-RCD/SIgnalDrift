@@ -11,6 +11,7 @@ import materialsJson from './materials.json';
 import lootTablesJson from './lootTables.json';
 import weaponsJson from './weapons.json';
 import perksJson from './perks.json';
+import roomsJson from './rooms.json';
 import chassisJson from './chassis.json';
 import jumpshipClassesJson from './jumpshipClasses.json';
 import jumpshipsJson from './jumpships.json';
@@ -30,6 +31,7 @@ export interface RawData {
   lootTables: unknown;
   weapons: unknown;
   perks: unknown;
+  rooms: unknown;
   chassis: unknown;
   jumpshipClasses: unknown;
   jumpships: unknown;
@@ -48,6 +50,7 @@ export const rawData: RawData = {
   lootTables: lootTablesJson,
   weapons: weaponsJson,
   perks: perksJson,
+  rooms: roomsJson,
   chassis: chassisJson,
   jumpshipClasses: jumpshipClassesJson,
   jumpships: jumpshipsJson,
@@ -68,6 +71,7 @@ export interface GameData {
   lootTables: ById<S.LootTable>;
   weapons: ById<S.WeaponDef>;
   perks: ById<S.Perk>;
+  rooms: ById<S.RoomDef>;
   chassis: ById<S.Chassis>;
   jumpshipClasses: ById<S.JumpshipClass>;
   jumpships: ById<S.JumpshipDef>;
@@ -107,6 +111,7 @@ export function buildGameData(raw: RawData): GameData {
     lootTables: byId('lootTables', parse('lootTables', z.array(S.LootTable), raw.lootTables)),
     weapons: byId('weapons', parse('weapons', z.array(S.WeaponDef), raw.weapons)),
     perks: byId('perks', parse('perks', z.array(S.Perk), raw.perks)),
+    rooms: byId('rooms', parse('rooms', z.array(S.RoomDef), raw.rooms)),
     chassis: byId('chassis', parse('chassis', z.array(S.Chassis), raw.chassis)),
     jumpshipClasses: byId('jumpshipClasses', parse('jumpshipClasses', z.array(S.JumpshipClass), raw.jumpshipClasses)),
     jumpships: byId('jumpships', parse('jumpships', z.array(S.JumpshipDef), raw.jumpships)),
@@ -196,6 +201,20 @@ function crossCheck(d: GameData) {
     need(d.weapons, r.weapon, 'starter.json robots', 'weapon');
   }
   for (const w of d.starter.weapons) need(d.weapons, w, 'starter.json weapons', 'weapon');
+
+  for (const r of d.rooms.values()) {
+    const levels = r.costs.length;
+    r.costs.forEach((c, i) => checkCost(c, `rooms.json ${r.id}.costs[${i}]`));
+    if (r.power.length !== levels) errors.push(`rooms.json ${r.id}.power: needs one entry per level (${levels})`);
+    for (const [k, v] of Object.entries(r.effects)) if (v && v.length !== levels) errors.push(`rooms.json ${r.id}.effects.${k}: needs one entry per level (${levels})`);
+    if (r.size[0] > d.balance.ship.segmentCols) errors.push(`rooms.json ${r.id}.size: wider than the hull (${d.balance.ship.segmentCols} columns)`);
+  }
+  for (const a of d.balance.ship.adjacency) {
+    if (a.room !== '*') need(d.rooms, a.room, 'balance.json ship.adjacency.room', 'room');
+    need(d.rooms, a.neighbour, 'balance.json ship.adjacency.neighbour', 'room');
+  }
+  d.balance.ship.extensionCosts.forEach((c, i) => checkCost(c, `balance.json ship.extensionCosts[${i}]`));
+  for (const r of d.starter.ship.rooms) need(d.rooms, r.room, 'starter.json ship.rooms', 'room');
 
   const enabled = [...d.factions.values()].filter((f) => f.enabled);
   if (enabled.length === 0) errors.push('factions.json: at least one faction must be enabled');

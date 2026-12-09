@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { data, fresh, T0 } from './helpers';
+import { data, fresh, T0, withRooms } from './helpers';
 import { simulateGacha, rollRarity, emptyPity, activeBanners, pull, affordablePulls, exoticChance } from '../src/core/gacha';
 import { Rng } from '../src/core/rng';
 import { rollPerks, masterwork, rerollPerk, shardWeapon } from '../src/core/weapons';
@@ -37,8 +37,15 @@ test('banners follow the rotation; faction caches pay 1, standard pays 2', () =>
   expect(affordablePulls(s, banners.find((b) => b.id === 'concord')!)).toBe(0);
 });
 
-test('a 10-pull spends caches, guarantees a rare, tracks pity and keeps duplicates', () => {
+test('decrypting needs a Weapon Decryption Bay', () => {
   const s = fresh();
+  s.materials.cache_brood = 5;
+  s.rotation.overrides['2026-12-09'] = { luna_outpost: 'brood' };
+  expect(() => pull(data, s, 'brood', 1, T0)).toThrow(/Decryption Bay/);
+});
+
+test('a 10-pull spends caches, guarantees a rare, tracks pity and keeps duplicates', () => {
+  const s = withRooms([{ room: 'decryption_bay', x: 0, y: 3 }, { room: 'reactor', x: 1, y: 3 }]);
   s.rotation.overrides['2026-12-09'] = { luna_outpost: 'brood' };
   s.materials.cache_brood = 30;
   const weaponsBefore = s.weapons.length;

@@ -2,7 +2,9 @@ import { useGame } from '../hooks';
 import { go } from '../router';
 import { Card, ElementTag, FactionName } from '../components/bits';
 import { todaysRotation } from '../../core/expedition';
-import { nextResetAt } from '../../core/rotation';
+import { nextResetAt, rotationFor, dayKeyFor } from '../../core/rotation';
+import { shipEffects } from '../../core/ship';
+import { HOUR } from '../../core/clock';
 import { formatDuration } from '../../core/clock';
 
 export function Bridge() {
@@ -10,9 +12,16 @@ export function Bridge() {
   const { dayKey, rotation } = todaysRotation(data, state, now);
   const reset = nextResetAt(now, data.balance.rotation.resetHourLocal);
   const overridden = state.rotation.overrides[dayKey];
+  const fx = shipEffects(data, state);
+  const preview = Array.from({ length: fx.previewDays }, (_, i) => {
+    const key = dayKeyFor(now + (i + 1) * 24 * HOUR, data.balance.rotation.resetHourLocal);
+    return { key, rot: rotationFor(data, state.rotation.seedSalt, state.rotation.overrides, key) };
+  });
   return (
     <div>
       <h1>Bridge</h1>
+      {!fx.has('bridge') && <Card alert><span class="small">No Bridge on the mothership. Build one to launch expeditions.</span></Card>}
+      <p class="tiny muted">Docking bays in use: {state.expeditions.length}/{fx.dockingBays}{fx.dockingBays === 0 ? ' (build a Hangar)' : ''}</p>
       <p class="small muted">
         Today's rotation ({dayKey}). Reroll in {formatDuration(reset - now)}.
         {overridden && <span class="warn"> Dev override active.</span>}
@@ -35,11 +44,21 @@ export function Bridge() {
             </div>
             <div class="row" style={{ marginTop: 10 }}>
               <span class="tiny muted">Difficulty {loc.phaseDifficulty.join(' / ')} · {loc.phaseMinutes} min phases</span>
-              <button class="btn sm primary" onClick={() => go({ name: 'squad', locationId: loc.id })}>Launch</button>
+              <button class="btn sm primary" disabled={!fx.has('bridge')} onClick={() => go({ name: 'squad', locationId: loc.id })}>Launch</button>
             </div>
           </Card>
         );
       })}
+      {preview.length > 0 && <h2>Forecast (Bridge Lv{shipEffects(data, state).rooms.find((r) => r.room.roomId === 'bridge')?.room.level})</h2>}
+      {preview.map((p) => (
+        <Card key={p.key}>
+          <div class="small muted">{p.key}</div>
+          {[...data.locations.values()].map((loc) => (
+            <div class="row small" key={loc.id}><span>{loc.name}</span><FactionName data={data} id={p.rot[loc.id]} /></div>
+          ))}
+        </Card>
+      ))}
+      {fx.has('bridge') && preview.length === 0 && <p class="tiny muted">Upgrade the Bridge to see tomorrow's rotation.</p>}
     </div>
   );
 }

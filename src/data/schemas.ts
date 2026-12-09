@@ -100,7 +100,41 @@ export const Balance = z.object({
     masterwork: z.object({ maxLevel: z.number().int().min(1), shardCostPerLevel: z.array(z.number()), powerPerLevel: z.number() }),
     rerollCost: Cost,
   }),
+  ship: z.object({
+    segmentCols: z.number().int().min(1),
+    segmentRows: z.number().int().min(1),
+    maxSegments: z.number().int().min(1),
+    extensionCosts: z.array(Cost).min(1),
+    extensionCostGrowth: z.number().min(1),
+    demolishRefund: z.number().min(0).max(1),
+    unpoweredMinEfficiency: z.number().min(0).max(1),
+    baseStorageCap: z.number().int().min(0),
+    adjacency: z.array(
+      z.object({ room: z.string(), neighbour: Id, stat: z.enum(['decodeTime', 'repairCost', 'efficiency']), mult: z.number(), label: z.string() }),
+    ),
+  }),
   dev: z.object({ timeMultipliers: z.array(z.number().positive()) }),
+});
+
+const PerLevel = z.array(z.number());
+export const RoomDef = z.object({
+  id: Id,
+  name: z.string(),
+  size: z.tuple([z.number().int().min(1), z.number().int().min(1)]),
+  unique: z.boolean(),
+  enabled: z.boolean(),
+  color: z.string(),
+  description: z.string(),
+  costs: z.array(Cost).min(1),
+  power: PerLevel,
+  effects: z.object({
+    previewDays: PerLevel.optional(),
+    standardCachesPerPull: PerLevel.optional(),
+    repairCostMult: PerLevel.optional(),
+    dockingBays: PerLevel.optional(),
+    storageBonus: PerLevel.optional(),
+    decodeHours: PerLevel.optional(),
+  }),
 });
 
 export const Element = z.object({ id: Id, name: z.string(), color: z.string() });
@@ -239,6 +273,7 @@ export const Starter = z.object({
   jumpships: z.array(Id),
   robots: z.array(z.object({ chassis: Id, weapon: Id.nullable() })),
   weapons: z.array(Id),
+  ship: z.object({ segments: z.number().int().min(1), rooms: z.array(z.object({ room: Id, x: z.number().int(), y: z.number().int() })) }),
 });
 
 export type Modifier = z.infer<typeof Modifier>;
@@ -251,6 +286,7 @@ export type Material = z.infer<typeof Material>;
 export type LootTable = z.infer<typeof LootTable>;
 export type WeaponDef = z.infer<typeof WeaponDef>;
 export type Perk = z.infer<typeof Perk>;
+export type RoomDef = z.infer<typeof RoomDef>;
 export type Chassis = z.infer<typeof Chassis>;
 export type JumpshipClass = z.infer<typeof JumpshipClass>;
 export type JumpshipDef = z.infer<typeof JumpshipDef>;

@@ -7,6 +7,8 @@ import { Reveal } from '../components/Reveal';
 import { activeBanners, affordablePulls, emptyPity, exoticChance, ownsWeaponOrSignal, pull, type PullResult } from '../../core/gacha';
 import { nextResetAt } from '../../core/rotation';
 import { formatDuration } from '../../core/clock';
+import { shipEffects } from '../../core/ship';
+import { go } from '../router';
 
 export function Decryption() {
   const { state, data, now } = useGame();
@@ -27,6 +29,18 @@ export function Decryption() {
     if (store.act((s, d, t) => { results = pull(d, s, banner.id, n, t); })) setReveal({ results, color });
   };
   const reset = nextResetAt(now, data.balance.rotation.resetHourLocal);
+  if (!shipEffects(data, state).has('decryption_bay')) {
+    return (
+      <div>
+        <h1>Weapon Decryption</h1>
+        <Card alert>
+          <p class="small">The mothership has no Weapon Decryption Bay. Build one to decrypt caches.</p>
+          <p class="tiny muted">You have {banners.flatMap((b) => b.accepts).filter((v, i, a) => a.indexOf(v) === i).map((id) => `${state.materials[id] ?? 0} ${data.materials.get(id)?.name}`).join(', ')}.</p>
+          <button class="btn primary" onClick={() => go({ name: 'home' })}>Go to the ship</button>
+        </Card>
+      </div>
+    );
+  }
 
   return (
     <div>
@@ -49,7 +63,7 @@ export function Decryption() {
           </span>
         </div>
         <div class="tiny" style={{ marginTop: 8 }}>
-          Cost: {banner.cachesPerPull} {banner.factionId ? data.materials.get(banner.accepts[0])?.name : 'faction caches (any)'} per pull.{' '}
+          Cost: {Number(banner.cachesPerPull.toFixed(2))} {banner.factionId ? data.materials.get(banner.accepts[0])?.name : 'faction caches (any)'} per pull.{' '}
           {banner.accepts.map((id) => `${state.materials[id] ?? 0} ${data.materials.get(id)?.name.replace(' Encrypted Cache', '')}`).join(' · ')} → <strong>{can}</strong> pull{can === 1 ? '' : 's'}
         </div>
         {featured.length > 0 && (

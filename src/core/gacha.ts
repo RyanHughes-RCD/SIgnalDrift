@@ -6,6 +6,7 @@ import type { SaveState, PityState } from '../state/types';
 import { Rng, newId } from './rng';
 import { newWeapon } from './weapons';
 import { todaysRotation } from './expedition';
+import { shipEffects } from './ship';
 
 export const RARITIES: Rarity[] = ['common', 'rare', 'legendary', 'exotic'];
 
@@ -13,6 +14,7 @@ export interface Banner {
   id: string; // 'standard' or the faction id
   name: string;
   factionId: string | null;
+  /** May be fractional on the standard banner; a batch costs ceil(pulls x cachesPerPull). */
   cachesPerPull: number;
   /** Cache material ids this banner accepts. */
   accepts: string[];
@@ -37,7 +39,8 @@ export function activeBanners(data: GameData, state: SaveState, now: number): Ba
     id: 'standard',
     name: g.standardBannerName,
     factionId: null,
-    cachesPerPull: g.cachesPerPull.standardBanner,
+    // The Decryption Bay's level (and power) lowers the off-banner penalty.
+    cachesPerPull: shipEffects(data, state).standardCachesPerPull ?? g.cachesPerPull.standardBanner,
     accepts: [...data.materials.values()].filter((m) => m.kind === 'cache').map((m) => m.id),
   });
   return banners;
@@ -95,15 +98,24 @@ export interface PullResult {
 }
 
 /** How many pulls the player can afford on this banner. */
-export function affordablePulls(state: SaveState, banner: Banner): number {
-  return banner.accepts.reduce((n, id) => n + Math.floor((state.materials[id] ?? 0) / banner.cachesPerPull), 0);
+export function batchCost(banner: Banner, count: number) {
+  return Math.ceil(count * banner.cachesPerPull - 1e-9);
 }
 
-function payForPull(state: SaveState, banner: Banner) {
-  // Pay from the largest pile that can cover a whole pull.
-  const src = [...banner.accepts].sort((a, b) => (state.materials[b] ?? 0) - (state.materials[a] ?? 0))[0];
-  if ((state.materials[src] ?? 0) < banner.cachesPerPull) throw new Error('Not enough caches for this banner.');
-  state.materials[src] -= banner.cachesPerPull;
+export function affordablePulls(state: SaveState, banner: Banner): number {
+  const total = banner.accepts.reduce((n, id) => n + (state.materials[id] ?? 0), 0);
+  return Math.floor(total / banner.cachesPerPull + 1e-9);
+}
+
+function payForBatch(state: SaveState, banner: Banner, count: number) {
+  let owed = batchCost(banner, count);
+  // Spend from the largest piles first.
+  for (const id of [...banner.accepts].sort((a, b) => (state.materials[b] ?? 0) - (state.materials[a] ?? 0))) {
+    const take = Math.min(owed, state.materials[id] ?? 0);
+    state.materials[id] = (state.materials[id] ?? 0) - take;
+    owed -= take;
+  }
+  if (owed > 0) throw new Error('Not enough caches for this banner.');
 }
 
 export function ownsWeaponOrSignal(state: SaveState, defId: string) {
@@ -111,14 +123,15 @@ export function ownsWeaponOrSignal(state: SaveState, defId: string) {
 }
 
 export function pull(data: GameData, state: SaveState, bannerId: string, count: number, now: number): PullResult[] {
+  if (!shipEffects(data, state).has('decryption_bay')) throw new Error('Build a Weapon Decryption Bay to decrypt caches.');
   const banner = activeBanners(data, state, now).find((b) => b.id === bannerId);
   if (!banner) throw new Error('That banner is not active today.');
-  if (affordablePulls(state, banner) < count) throw new Error(`Need ${count * banner.cachesPerPull} caches for ${count} pull${count > 1 ? 's' : ''}.`);
+  if (affordablePulls(state, banner) < count) throw new Error(`Need ${batchCost(banner, count)} caches for ${count} pull${count > 1 ? 's' : ''}.`);
+  payForBatch(state, banner, count);
   const g = data.balance.gacha;
   const rolls: { rarity: Rarity; defId: string; featured: boolean }[] = [];
   let pity = state.pity[banner.id] ?? emptyPity();
   for (let i = 0; i < count; i++) {
-    payForPull(state, banner);
     const rng = new Rng(`gacha:${state.createdAt}:${state.gachaPulls++}`);
     let rarity = rollRarity(data, pity, rng);
     if (i === count - 1 && count >= g.multiPull.count && g.multiPull.guaranteeRareOrBetter && rarity === 'common' && rolls.every((r) => r.rarity === 'common')) {

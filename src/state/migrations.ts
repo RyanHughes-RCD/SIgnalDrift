@@ -4,6 +4,7 @@ import type { GameData } from '../data';
 import { CURRENT_VERSION } from './types';
 import { rollPerks } from '../core/weapons';
 import { Rng } from '../core/rng';
+import { starterShip } from '../core/ship';
 
 type AnySave = { version: number } & Record<string, any>;
 
@@ -20,6 +21,8 @@ export const migrations: Record<number, (save: AnySave, data: GameData) => AnySa
     signals: [],
     gachaPulls: 0,
   }),
+  // v2 -> v3 (Milestone 3): mothership room grid.
+  2: (save, data) => ({ ...save, version: 3, ship: starterShip(data) }),
 };
 
 export function migrate(save: AnySave, data: GameData): AnySave {

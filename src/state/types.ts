@@ -2,7 +2,7 @@
 // Bump CURRENT_VERSION and add a migration in migrations.ts whenever this shape changes.
 import { z } from 'zod';
 
-export const CURRENT_VERSION = 2;
+export const CURRENT_VERSION = 3;
 
 const Counts = z.record(z.string(), z.number());
 
@@ -58,8 +58,10 @@ export const Expedition = z.object({
   lostOnForced: Hold.optional(),
 });
 
+export const RoomInstance = z.object({ uid: z.string(), roomId: z.string(), x: z.number().int(), y: z.number().int(), level: z.number().int(), spent: Counts });
+
 export const SaveState = z.object({
-  version: z.literal(2),
+  version: z.literal(3),
   createdAt: z.number(),
   clock: z.object({ multiplier: z.number().positive(), anchorReal: z.number(), anchorGame: z.number() }),
   lastSeen: z.object({ real: z.number(), game: z.number() }),
@@ -76,12 +78,14 @@ export const SaveState = z.object({
   pity: z.record(z.string(), PityState),
   signals: z.array(ExoticSignal),
   gachaPulls: z.number().int(),
+  ship: z.object({ segments: z.number().int(), rooms: z.array(RoomInstance) }),
 });
 
 export type LogEntry = z.infer<typeof LogEntry>;
 export type WeaponInstance = z.infer<typeof WeaponInstance>;
 export type PityState = z.infer<typeof PityState>;
 export type ExoticSignal = z.infer<typeof ExoticSignal>;
+export type RoomInstance = z.infer<typeof RoomInstance>;
 export type Robot = z.infer<typeof Robot>;
 export type RobotCondition = z.infer<typeof RobotCondition>;
 export type JumpshipInstance = z.infer<typeof JumpshipInstance>;
