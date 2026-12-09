@@ -2,7 +2,8 @@ import type { GameData } from '../../data';
 import type { SaveState } from '../../state/types';
 import { store } from '../../state/store';
 import { Cost } from './bits';
-import { masterwork, masterworkCost, rerollPerk } from '../../core/weapons';
+import { useState } from 'preact/hooks';
+import { masterwork, masterworkCost, rerollPerk, shardWeapon, shardYield } from '../../core/weapons';
 import { canAfford, equipWeapon } from '../../core/maintenance';
 import { busyUids } from '../../core/expedition';
 
@@ -16,6 +17,8 @@ export function WeaponDetail({ data, state, weaponUid }: { data: GameData; state
   const holder = state.robots.find((r) => r.weaponUid === w.uid);
   const holderBusy = holder && busy.has(holder.uid);
   const mw = data.balance.weapons.masterwork;
+  const [confirmShard, setConfirmShard] = useState(false);
+  const copies = state.weapons.filter((x) => x.defId === w.defId).length;
   return (
     <div style={{ marginTop: 8 }}>
       {w.perks.map((id, slot) => {
@@ -67,6 +70,20 @@ export function WeaponDetail({ data, state, weaponUid }: { data: GameData; state
               <option key={r.uid} value={r.uid}>{r.name} ({data.chassis.get(r.chassisId)?.name})</option>
             ))}
           </select>
+        )}
+      </div>
+      <div class="perk row">
+        <span class="col">
+          <span class="name">Shard</span>
+          <span class="muted tiny">You own {copies} {copies === 1 ? 'copy' : 'copies'}. Shard for <Cost data={data} cost={shardYield(data, w.defId)} />.</span>
+        </span>
+        {holderBusy ? null : !confirmShard ? (
+          <button class="btn sm danger" onClick={(e) => { e.stopPropagation(); setConfirmShard(true); }}>Shard</button>
+        ) : (
+          <span class="row gap">
+            <button class="btn sm danger" onClick={(e) => { e.stopPropagation(); store.act((s, d) => shardWeapon(d, s, w.uid)); }}>Confirm</button>
+            <button class="btn sm" onClick={(e) => { e.stopPropagation(); setConfirmShard(false); }}>Cancel</button>
+          </span>
         )}
       </div>
       <div class="tiny muted" style={{ marginTop: 4 }}>{def.family} · base damage {def.baseDamage}{def.faction ? ` · ${data.factions.get(def.faction)?.name} tech` : ''}</div>

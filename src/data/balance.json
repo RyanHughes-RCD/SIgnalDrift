@@ -104,7 +104,9 @@
       "factionBanner": 1,
       "standardBanner": 2
     },
-    "duplicates": {
+    "standardBannerName": "Open Channel",
+    "factionBannerName": "{faction} Intercept",
+    "shardYield": {
       "common": {
         "masterwork_shard": 1
       },
@@ -120,9 +122,7 @@
         "masterwork_shard": 15,
         "reroll_token": 5
       }
-    },
-    "standardBannerName": "Open Channel",
-    "factionBannerName": "{faction} Intercept"
+    }
   },
   "weapons": {
     "perkSlots": {

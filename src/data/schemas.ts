@@ -91,7 +91,7 @@ export const Balance = z.object({
     }),
     multiPull: z.object({ count: z.number().int().min(2), guaranteeRareOrBetter: z.boolean() }),
     cachesPerPull: z.object({ factionBanner: z.number().int().min(1), standardBanner: z.number().int().min(1) }),
-    duplicates: z.object({ common: Cost, rare: Cost, legendary: Cost, exotic: Cost }),
+    shardYield: z.object({ common: Cost, rare: Cost, legendary: Cost, exotic: Cost }),
     standardBannerName: z.string(),
     factionBannerName: z.string(),
   }),

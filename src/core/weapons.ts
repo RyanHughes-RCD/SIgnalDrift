@@ -4,6 +4,8 @@ import type { Perk } from '../data/schemas';
 import type { SaveState, WeaponInstance } from '../state/types';
 import { Rng, newId } from './rng';
 import { pay, canAfford } from './maintenance';
+import { busyUids } from './expedition';
+import { mergeHold } from './loot';
 
 function perkPool(data: GameData, defId: string): Perk[] {
   const def = data.weapons.get(defId)!;
@@ -61,4 +63,19 @@ export function rerollPerk(data: GameData, state: SaveState, weaponUid: string, 
   pay(state, cost);
   const rng = new Rng(`reroll:${w.uid}:${state.gachaPulls}:${slot}:${w.perks.join(',')}:${Date.now()}`);
   w.perks[slot] = rng.pick(left).id;
+}
+
+export function shardYield(data: GameData, defId: string): Record<string, number> {
+  return { ...data.balance.gacha.shardYield[data.weapons.get(defId)!.rarity] };
+}
+
+/** Break a weapon down into Masterwork Shards / Reroll Tokens. An idle holder is left unarmed. */
+export function shardWeapon(data: GameData, state: SaveState, weaponUid: string) {
+  const w = state.weapons.find((x) => x.uid === weaponUid);
+  if (!w) throw new Error('Unknown weapon.');
+  const holder = state.robots.find((r) => r.weaponUid === w.uid);
+  if (holder && busyUids(state).has(holder.uid)) throw new Error('That weapon is out on an expedition.');
+  if (holder) holder.weaponUid = null;
+  state.weapons = state.weapons.filter((x) => x.uid !== weaponUid);
+  mergeHold(state.materials, shardYield(data, w.defId));
 }

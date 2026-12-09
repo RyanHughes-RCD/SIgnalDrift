@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import { data, fresh, T0 } from './helpers';
 import { simulateGacha, rollRarity, emptyPity, activeBanners, pull, affordablePulls, exoticChance } from '../src/core/gacha';
 import { Rng } from '../src/core/rng';
-import { rollPerks, masterwork, rerollPerk } from '../src/core/weapons';
+import { rollPerks, masterwork, rerollPerk, shardWeapon } from '../src/core/weapons';
 import { squadStats } from '../src/core/squad';
 import { synergyPips } from '../src/core/synergy';
 
@@ -37,7 +37,7 @@ test('banners follow the rotation; faction caches pay 1, standard pays 2', () =>
   expect(affordablePulls(s, banners.find((b) => b.id === 'concord')!)).toBe(0);
 });
 
-test('a 10-pull spends caches, guarantees a rare, tracks pity and converts duplicates', () => {
+test('a 10-pull spends caches, guarantees a rare, tracks pity and keeps duplicates', () => {
   const s = fresh();
   s.rotation.overrides['2026-12-09'] = { luna_outpost: 'brood' };
   s.materials.cache_brood = 30;
@@ -47,9 +47,9 @@ test('a 10-pull spends caches, guarantees a rare, tracks pity and converts dupli
   expect(s.materials.cache_brood).toBe(20);
   expect(res.some((r) => r.rarity !== 'common')).toBe(true);
   expect(s.pity.brood.pulls).toBe(10);
-  const dupes = res.filter((r) => r.outcome === 'duplicate').length;
   const signals = res.filter((r) => r.outcome === 'signal').length;
-  expect(s.weapons.length - weaponsBefore + dupes + signals).toBe(10);
+  expect(s.weapons.length - weaponsBefore + signals).toBe(10);
+  expect(res.some((r) => r.copies > 1)).toBe(true); // starter commons come back as copies
   expect(() => pull(data, s, 'brood', 30, T0)).toThrow(/Need/);
 });
 
@@ -101,4 +101,14 @@ test('synergy pips light for element and perks', () => {
   expect(pips.find((p) => p.id === 'perks')!.lit).toBe(true);
   expect(pips.find((p) => p.id === 'jumpship')!.lit).toBe(false);
   expect(pips.find((p) => p.id === 'traits')!.lit).toBe(false);
+});
+
+test('sharding a weapon pays out its rarity yield and unequips an idle holder', () => {
+  const s = fresh();
+  const robot = s.robots[0];
+  const uid = robot.weaponUid!;
+  shardWeapon(data, s, uid);
+  expect(s.weapons.some((w) => w.uid === uid)).toBe(false);
+  expect(robot.weaponUid).toBeNull();
+  expect(s.materials.masterwork_shard).toBe(1);
 });

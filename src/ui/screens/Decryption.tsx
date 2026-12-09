@@ -83,7 +83,7 @@ export function Decryption() {
         {(['common', 'rare', 'legendary', 'exotic'] as const).map((r) => (
           <div class="row small" key={r}><RarityTag rarity={r} /><span>{(g.rates[r] * 100).toFixed(1)}%</span></div>
         ))}
-        <div class="tiny muted" style={{ marginTop: 6 }}>Duplicates convert to Masterwork Shards and Reroll Tokens. Exotics arrive as an Exotic Signal to decode.</div>
+        <div class="tiny muted" style={{ marginTop: 6 }}>Duplicates are kept as extra copies. Shard any weapon in the Hold for Masterwork Shards and Reroll Tokens. A new Exotic arrives as an Exotic Signal to decode.</div>
       </Card>
 
       {reveal && <Reveal data={data} results={reveal.results} cacheColor={reveal.color} reduceMotion={state.settings.reduceMotion} onClose={() => setReveal(null)} />}

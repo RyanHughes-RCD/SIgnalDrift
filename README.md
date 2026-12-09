@@ -20,7 +20,7 @@ All content and numbers live in `src/data/*.json`. Edit and reload; no code chan
 
 | File | What it controls |
 | --- | --- |
-| `balance.json` | Gacha rates, pity, 10-pull bonus, banner costs, duplicate conversion, perk slots, masterwork costs; phase count, return time, comms timeout, Threat limit and noise, ratio curves, forced-extraction penalties, drop chances, robot XP/repair, dev time multipliers |
+| `balance.json` | Gacha rates, pity, 10-pull bonus, banner costs, shard yields per rarity, perk slots, masterwork costs; phase count, return time, comms timeout, Threat limit and noise, ratio curves, forced-extraction penalties, drop chances, robot XP/repair, dev time multipliers |
 | `factions.json` | Element weaknesses/resistances, Threat behaviour, loot table, rare component, enabled flag |
 | `locations.json` | Faction roster, phase length, difficulty per phase, base Threat per phase |
 | `lootTables.json` | Weighted drops with per-phase weights and quantities |
