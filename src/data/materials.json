@@ -1,14 +1,114 @@
 [
-  { "id": "credits", "name": "Credits", "kind": "currency", "rarity": "common", "faction": null, "color": "#ffd34d" },
-  { "id": "scrap", "name": "Scrap", "kind": "material", "rarity": "common", "faction": null, "color": "#9a9aa8" },
-  { "id": "chitin_plating", "name": "Chitin Plating", "kind": "material", "rarity": "common", "faction": "brood", "color": "#5fbf3a" },
-  { "id": "acid_gland", "name": "Acid Gland", "kind": "material", "rarity": "rare", "faction": "brood", "color": "#a6ff3d" },
-  { "id": "brood_resin", "name": "Brood Resin", "kind": "material", "rarity": "rare", "faction": "brood", "color": "#3dff9a" },
-  { "id": "brood_queen_sac", "name": "Brood Queen Sac", "kind": "component", "rarity": "exotic", "faction": "brood", "color": "#e6ff00" },
-  { "id": "alloy_ingot", "name": "Alloy Ingot", "kind": "material", "rarity": "common", "faction": "concord", "color": "#8fb6d9" },
-  { "id": "power_cell", "name": "Power Cell", "kind": "material", "rarity": "rare", "faction": "concord", "color": "#3fd0ff" },
-  { "id": "logic_core", "name": "Logic Core", "kind": "material", "rarity": "rare", "faction": "concord", "color": "#7fa0ff" },
-  { "id": "concord_prime_core", "name": "Concord Prime Core", "kind": "component", "rarity": "exotic", "faction": "concord", "color": "#ffffff" },
-  { "id": "cache_brood", "name": "Brood Encrypted Cache", "kind": "cache", "rarity": "rare", "faction": "brood", "color": "#7cff4f" },
-  { "id": "cache_concord", "name": "Concord Encrypted Cache", "kind": "cache", "rarity": "rare", "faction": "concord", "color": "#3ff0ff" }
+  {
+    "id": "credits",
+    "name": "Credits",
+    "kind": "currency",
+    "rarity": "common",
+    "faction": null,
+    "color": "#ffd34d"
+  },
+  {
+    "id": "scrap",
+    "name": "Scrap",
+    "kind": "material",
+    "rarity": "common",
+    "faction": null,
+    "color": "#9a9aa8"
+  },
+  {
+    "id": "chitin_plating",
+    "name": "Chitin Plating",
+    "kind": "material",
+    "rarity": "common",
+    "faction": "brood",
+    "color": "#5fbf3a"
+  },
+  {
+    "id": "acid_gland",
+    "name": "Acid Gland",
+    "kind": "material",
+    "rarity": "rare",
+    "faction": "brood",
+    "color": "#a6ff3d"
+  },
+  {
+    "id": "brood_resin",
+    "name": "Brood Resin",
+    "kind": "material",
+    "rarity": "rare",
+    "faction": "brood",
+    "color": "#3dff9a"
+  },
+  {
+    "id": "brood_queen_sac",
+    "name": "Brood Queen Sac",
+    "kind": "component",
+    "rarity": "exotic",
+    "faction": "brood",
+    "color": "#e6ff00"
+  },
+  {
+    "id": "alloy_ingot",
+    "name": "Alloy Ingot",
+    "kind": "material",
+    "rarity": "common",
+    "faction": "concord",
+    "color": "#8fb6d9"
+  },
+  {
+    "id": "power_cell",
+    "name": "Power Cell",
+    "kind": "material",
+    "rarity": "rare",
+    "faction": "concord",
+    "color": "#3fd0ff"
+  },
+  {
+    "id": "logic_core",
+    "name": "Logic Core",
+    "kind": "material",
+    "rarity": "rare",
+    "faction": "concord",
+    "color": "#7fa0ff"
+  },
+  {
+    "id": "concord_prime_core",
+    "name": "Concord Prime Core",
+    "kind": "component",
+    "rarity": "exotic",
+    "faction": "concord",
+    "color": "#ffffff"
+  },
+  {
+    "id": "cache_brood",
+    "name": "Brood Encrypted Cache",
+    "kind": "cache",
+    "rarity": "rare",
+    "faction": "brood",
+    "color": "#7cff4f"
+  },
+  {
+    "id": "cache_concord",
+    "name": "Concord Encrypted Cache",
+    "kind": "cache",
+    "rarity": "rare",
+    "faction": "concord",
+    "color": "#3ff0ff"
+  },
+  {
+    "id": "masterwork_shard",
+    "name": "Masterwork Shard",
+    "kind": "token",
+    "rarity": "rare",
+    "faction": null,
+    "color": "#ffb84d"
+  },
+  {
+    "id": "reroll_token",
+    "name": "Reroll Token",
+    "kind": "token",
+    "rarity": "rare",
+    "faction": null,
+    "color": "#c8a6ff"
+  }
 ]

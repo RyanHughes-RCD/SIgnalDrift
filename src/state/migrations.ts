@@ -1,21 +1,35 @@
 // Save migrations. Each entry upgrades a save from version N to N+1.
 // Add one whenever SaveState changes shape, then bump CURRENT_VERSION in types.ts.
+import type { GameData } from '../data';
 import { CURRENT_VERSION } from './types';
+import { rollPerks } from '../core/weapons';
+import { Rng } from '../core/rng';
 
-type AnySave = { version: number } & Record<string, unknown>;
+type AnySave = { version: number } & Record<string, any>;
 
-export const migrations: Record<number, (save: AnySave) => AnySave> = {
-  // 1: (save) => ({ ...save, version: 2, newField: defaultValue }),
+export const migrations: Record<number, (save: AnySave, data: GameData) => AnySave> = {
+  // v1 -> v2 (Milestone 2): weapon perks, gacha pity, Exotic Signals.
+  1: (save, data) => ({
+    ...save,
+    version: 2,
+    weapons: (save.weapons ?? []).map((w: any) => ({
+      ...w,
+      perks: data.weapons.has(w.defId) ? rollPerks(data, w.defId, new Rng(`migrate:${w.uid}`)) : [],
+    })),
+    pity: {},
+    signals: [],
+    gachaPulls: 0,
+  }),
 };
 
-export function migrate(save: AnySave): AnySave {
+export function migrate(save: AnySave, data: GameData): AnySave {
   let s = save;
   if (typeof s.version !== 'number') throw new Error('Save has no version number.');
   if (s.version > CURRENT_VERSION) throw new Error(`Save is from a newer version (${s.version}) of the game.`);
   while (s.version < CURRENT_VERSION) {
     const step = migrations[s.version];
     if (!step) throw new Error(`No migration from save version ${s.version}.`);
-    s = step(s);
+    s = step(s, data);
   }
   return s;
 }

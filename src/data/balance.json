@@ -10,10 +10,17 @@
     "returnMinutes": 15,
     "commsTimeoutMinutes": 360,
     "threatMax": 100,
-    "threatNoise": [0.8, 1.25],
+    "threatNoise": [
+      0.8,
+      1.25
+    ],
     "durabilityLossPerPhase": 3,
     "durabilityLossStrugglingPhase": 6,
-    "forcedExtraction": { "holdLossPct": 0.4, "durabilityLoss": 50, "robotCriticalChance": 0.35 },
+    "forcedExtraction": {
+      "holdLossPct": 0.4,
+      "durabilityLoss": 50,
+      "robotCriticalChance": 0.35
+    },
     "ratio": {
       "lootMultMin": 0.3,
       "lootMultMax": 2.0,
@@ -27,10 +34,22 @@
     "maxDivertsPerWindow": 1
   },
   "loot": {
-    "blueprintChanceByPhase": [0, 0.005, 0.02, 0.04],
+    "blueprintChanceByPhase": [
+      0,
+      0.005,
+      0.02,
+      0.04
+    ],
     "blueprintBonusPerThreatAbove50": 0.0005,
-    "rareComponent": { "minPhase": 4, "minThreat": 70, "chance": 0.15 },
-    "logLinesPerPhase": [1, 3]
+    "rareComponent": {
+      "minPhase": 4,
+      "minThreat": 70,
+      "chance": 0.15
+    },
+    "logLinesPerPhase": [
+      1,
+      3
+    ]
   },
   "robots": {
     "damagedPowerMult": 0.6,
@@ -39,14 +58,91 @@
     "powerPerLevel": 0.05,
     "maxLevel": 20,
     "repairCost": {
-      "damaged": { "scrap": 20, "credits": 50 },
-      "critical": { "scrap": 60, "credits": 150 }
+      "damaged": {
+        "scrap": 20,
+        "credits": 50
+      },
+      "critical": {
+        "scrap": 60,
+        "credits": 150
+      }
     }
   },
   "jumpships": {
-    "repairCostPerPoint": { "scrap": 1, "credits": 2 }
+    "repairCostPerPoint": {
+      "scrap": 1,
+      "credits": 2
+    }
   },
   "dev": {
-    "timeMultipliers": [1, 10, 60, 600]
+    "timeMultipliers": [
+      1,
+      10,
+      60,
+      600
+    ]
+  },
+  "gacha": {
+    "rates": {
+      "common": 0.6,
+      "rare": 0.3,
+      "legendary": 0.085,
+      "exotic": 0.015
+    },
+    "featuredShare": 0.5,
+    "pity": {
+      "legendaryHard": 40,
+      "exoticSoftStart": 70,
+      "exoticSoftStep": 0.05,
+      "exoticHard": 90
+    },
+    "multiPull": {
+      "count": 10,
+      "guaranteeRareOrBetter": true
+    },
+    "cachesPerPull": {
+      "factionBanner": 1,
+      "standardBanner": 2
+    },
+    "duplicates": {
+      "common": {
+        "masterwork_shard": 1
+      },
+      "rare": {
+        "masterwork_shard": 2,
+        "reroll_token": 1
+      },
+      "legendary": {
+        "masterwork_shard": 5,
+        "reroll_token": 2
+      },
+      "exotic": {
+        "masterwork_shard": 15,
+        "reroll_token": 5
+      }
+    },
+    "standardBannerName": "Open Channel",
+    "factionBannerName": "{faction} Intercept"
+  },
+  "weapons": {
+    "perkSlots": {
+      "common": 2,
+      "rare": 2,
+      "legendary": 3,
+      "exotic": 2
+    },
+    "masterwork": {
+      "maxLevel": 5,
+      "shardCostPerLevel": [
+        3,
+        6,
+        10,
+        15
+      ],
+      "powerPerLevel": 0.06
+    },
+    "rerollCost": {
+      "reroll_token": 1
+    }
   }
 }

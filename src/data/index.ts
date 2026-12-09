@@ -10,6 +10,7 @@ import locationsJson from './locations.json';
 import materialsJson from './materials.json';
 import lootTablesJson from './lootTables.json';
 import weaponsJson from './weapons.json';
+import perksJson from './perks.json';
 import chassisJson from './chassis.json';
 import jumpshipClassesJson from './jumpshipClasses.json';
 import jumpshipsJson from './jumpships.json';
@@ -28,6 +29,7 @@ export interface RawData {
   materials: unknown;
   lootTables: unknown;
   weapons: unknown;
+  perks: unknown;
   chassis: unknown;
   jumpshipClasses: unknown;
   jumpships: unknown;
@@ -45,6 +47,7 @@ export const rawData: RawData = {
   materials: materialsJson,
   lootTables: lootTablesJson,
   weapons: weaponsJson,
+  perks: perksJson,
   chassis: chassisJson,
   jumpshipClasses: jumpshipClassesJson,
   jumpships: jumpshipsJson,
@@ -64,6 +67,7 @@ export interface GameData {
   materials: ById<S.Material>;
   lootTables: ById<S.LootTable>;
   weapons: ById<S.WeaponDef>;
+  perks: ById<S.Perk>;
   chassis: ById<S.Chassis>;
   jumpshipClasses: ById<S.JumpshipClass>;
   jumpships: ById<S.JumpshipDef>;
@@ -102,6 +106,7 @@ export function buildGameData(raw: RawData): GameData {
     materials: byId('materials', parse('materials', z.array(S.Material), raw.materials)),
     lootTables: byId('lootTables', parse('lootTables', z.array(S.LootTable), raw.lootTables)),
     weapons: byId('weapons', parse('weapons', z.array(S.WeaponDef), raw.weapons)),
+    perks: byId('perks', parse('perks', z.array(S.Perk), raw.perks)),
     chassis: byId('chassis', parse('chassis', z.array(S.Chassis), raw.chassis)),
     jumpshipClasses: byId('jumpshipClasses', parse('jumpshipClasses', z.array(S.JumpshipClass), raw.jumpshipClasses)),
     jumpships: byId('jumpships', parse('jumpships', z.array(S.JumpshipDef), raw.jumpships)),
@@ -152,7 +157,19 @@ function crossCheck(d: GameData) {
   for (const w of d.weapons.values()) {
     need(d.elements, w.element, `weapons.json ${w.id}.element`, 'element');
     need(d.factions, w.faction, `weapons.json ${w.id}.faction`, 'faction');
+    need(d.perks, w.intrinsicPerk, `weapons.json ${w.id}.intrinsicPerk`, 'perk');
+    if (w.rarity === 'exotic' && !w.intrinsicPerk) errors.push(`weapons.json ${w.id}: exotic weapons need an intrinsicPerk`);
   }
+  for (const p of d.perks.values()) checkMods(p.modifiers, `perks.json ${p.id}.modifiers`);
+  for (const r of ['common', 'rare', 'legendary', 'exotic'] as const) {
+    checkCost(d.balance.gacha.duplicates[r], `balance.json gacha.duplicates.${r}`);
+    if (![...d.weapons.values()].some((w) => w.rarity === r)) errors.push(`weapons.json: the gacha needs at least one ${r} weapon`);
+  }
+  checkCost(d.balance.weapons.rerollCost, 'balance.json weapons.rerollCost');
+  const rateSum = Object.values(d.balance.gacha.rates).reduce((a, b) => a + b, 0);
+  if (Math.abs(rateSum - 1) > 1e-6) errors.push(`balance.json gacha.rates: must add up to 1 (now ${rateSum})`);
+  if (d.balance.weapons.masterwork.shardCostPerLevel.length < d.balance.weapons.masterwork.maxLevel - 1)
+    errors.push('balance.json weapons.masterwork.shardCostPerLevel: needs maxLevel - 1 entries');
   for (const c of d.chassis.values()) {
     checkMods(c.modifiers, `chassis.json ${c.id}.modifiers`);
     checkCost(c.buildCost, `chassis.json ${c.id}.buildCost`);

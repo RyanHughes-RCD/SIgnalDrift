@@ -4,6 +4,7 @@ import type { GameData } from '../data';
 import type { SaveState, Expedition, Robot } from '../state/types';
 import { Rng, newId } from './rng';
 import { MINUTE } from './clock';
+import { newWeapon } from './weapons';
 import { addToHold, emptyHold, rollTable, mergeHold, describeHold, holdLoad } from './loot';
 import { logLine } from './log';
 import { squadStats, lootMultFor, threatGainFor, damageChanceFor, isAdapted } from './squad';
@@ -304,7 +305,7 @@ export function completeReturn(data: GameData, state: SaveState, exp: Expedition
   exp.completedAt = at;
   exp.returnAt = undefined;
   mergeHold(state.materials, exp.hold.items);
-  for (const w of exp.hold.weapons) state.weapons.push({ uid: newId('wpn'), defId: w, level: 1 });
+  exp.hold.weapons.forEach((w, i) => state.weapons.push(newWeapon(data, w, new Rng(`${exp.id}:weapon${i}`))));
   log(exp, at, `Squad home. Unloaded: ${describeHold(data, exp.hold)}.`, 'good');
 
   const stats = squadStats(data, state, exp.jumpshipUid, exp.robotUids, exp.factionId);

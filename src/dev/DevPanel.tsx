@@ -7,6 +7,7 @@ import { setMultiplier, skipForward, gameNow, HOUR, formatDuration } from '../co
 import { advance, nextAutoTimer, nextCommsWindow } from '../core/simulate';
 import { todaysRotation } from '../core/expedition';
 import { simulateRuns, type SimReport } from './balanceSim';
+import { simulateGacha, unlockSignal, type GachaSimReport } from '../core/gacha';
 
 export function DevPanel() {
   const { state, data, now } = useGame();
@@ -17,6 +18,8 @@ export function DevPanel() {
   const [simRuns, setSimRuns] = useState(100);
   const [pushTo, setPushTo] = useState(data.balance.expedition.maxPhases);
   const enabledFactions = [...data.factions.values()].filter((f) => f.enabled);
+  const [gsim, setGsim] = useState<{ label: string; r: GachaSimReport } | null>(null);
+  const [gFaction, setGFaction] = useState('brood');
 
   const skipTo = (t: number | undefined, label: string) => {
     if (t === undefined) return store.notify(`No ${label} pending.`);
@@ -91,6 +94,9 @@ export function DevPanel() {
           <button class="btn sm" onClick={() => store.act((s, d) => { for (const m of d.materials.values()) if (m.kind === 'material' || m.kind === 'currency') s.materials[m.id] = (s.materials[m.id] ?? 0) + (m.kind === 'currency' ? 1000 : 100); })}>+100 materials, +1000 credits</button>
           <button class="btn sm" onClick={() => store.act((s, d) => { for (const m of d.materials.values()) if (m.kind === 'cache') s.materials[m.id] = (s.materials[m.id] ?? 0) + 10; })}>+10 caches each</button>
           <button class="btn sm" onClick={() => store.act((s, d) => { for (const m of d.materials.values()) if (m.kind === 'component') s.materials[m.id] = (s.materials[m.id] ?? 0) + 1; })}>+1 rare components</button>
+          <button class="btn sm" onClick={() => store.act((s) => { s.materials.masterwork_shard = (s.materials.masterwork_shard ?? 0) + 20; s.materials.reroll_token = (s.materials.reroll_token ?? 0) + 5; })}>+20 shards, +5 tokens</button>
+          <button class="btn sm" onClick={() => store.act((s, d) => { [...s.signals].forEach((sig) => unlockSignal(d, s, sig.uid)); })}>Unlock all Exotic Signals ({state.signals.length})</button>
+          <button class="btn sm" onClick={() => store.act((s) => { s.pity = {}; })}>Reset pity</button>
           <button class="btn sm" onClick={() => store.act((s, d) => { s.robots.forEach((r) => (r.condition = 'ok')); s.jumpships.forEach((j) => (j.durability = d.jumpships.get(j.defId)!.maxDurability)); })}>Heal all</button>
         </div>
       </Card>
@@ -110,6 +116,26 @@ export function DevPanel() {
           ))}
         </Card>
       )}
+
+      <Card class="devbox">
+        <div class="small">Gacha simulator (10,000 pulls with pity, no caches spent)</div>
+        <div class="row wrap gap" style={{ marginTop: 6 }}>
+          <select value={gFaction} onChange={(e) => setGFaction((e.target as HTMLSelectElement).value)}>
+            <option value="">{data.balance.gacha.standardBannerName} (standard)</option>
+            {enabledFactions.map((f) => <option key={f.id} value={f.id}>{f.name} banner</option>)}
+          </select>
+          <button class="btn sm" onClick={() => setGsim({ label: gFaction ? `${data.factions.get(gFaction)!.name} banner` : 'Standard banner', r: simulateGacha(data, gFaction || null, 10_000, String(Date.now())) })}>Run 10,000 pulls</button>
+        </div>
+        {gsim && (
+          <pre class="report">
+            {gsim.label} · {gsim.r.pulls} pulls{'\n'}
+            {(['common', 'rare', 'legendary', 'exotic'] as const).map((r) => `${r.padEnd(10)} ${String(gsim.r.counts[r]).padStart(5)}  ${gsim.r.pct[r].toFixed(2)}%\n`).join('')}
+            Avg pulls to Legendary+: {gsim.r.avgPullsToLegendary.toFixed(1)} (max {gsim.r.maxPullsToLegendary}){'\n'}
+            Avg pulls to Exotic: {gsim.r.avgPullsToExotic.toFixed(1)} (max {gsim.r.maxPullsToExotic}){'\n'}
+            Featured share of Legendary+: {gsim.r.featuredPctOfLegendaryPlus.toFixed(1)}%
+          </pre>
+        )}
+      </Card>
 
       <Card class="devbox">
         <div class="small">Balance simulator (uses your first jumpship and its first robots, healed each run)</div>

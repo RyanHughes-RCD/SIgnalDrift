@@ -7,6 +7,7 @@ import { Sprite } from '../components/Sprite';
 import { busyUids, launch, launchProblems, todaysRotation } from '../../core/expedition';
 import { squadStats, projectRun } from '../../core/squad';
 import { equipWeapon } from '../../core/maintenance';
+import { synergyPips } from '../../core/synergy';
 
 export function SquadBuilder({ locationId }: { locationId: string }) {
   const { state, data, now } = useGame();
@@ -32,6 +33,8 @@ export function SquadBuilder({ locationId }: { locationId: string }) {
   const problems = launchProblems(data, state, req);
   const stats = ship && robots.length ? squadStats(data, state, shipUid, robots, factionId) : null;
   const proj = stats ? projectRun(data, state, locationId, factionId, stats) : null;
+  const pips = stats ? synergyPips(data, state, shipUid, robots, factionId) : [];
+  const safePhase = proj ? proj.phases.filter((p) => p.threatTotal < proj.forcedAt).length : 0;
   const deployableWeapons = state.weapons.filter((w) => {
     const holder = state.robots.find((r) => r.weaponUid === w.uid);
     return !holder || !busy.has(holder.uid);
@@ -109,12 +112,30 @@ export function SquadBuilder({ locationId }: { locationId: string }) {
                 {wdef && <ElementTag data={data} id={wdef.element} />}
               </div>
             )}
+            {!isBusy && weapon && weapon.perks.length > 0 && (
+              <div class="tiny muted" style={{ marginTop: 4 }}>
+                {weapon.level > 1 && <span class="warn">MW{weapon.level} · </span>}
+                {weapon.perks.map((p) => data.perks.get(p)?.name).join(' · ')}
+              </div>
+            )}
           </Card>
         );
       })}
 
       {stats && proj && (
         <>
+          <h2>Synergy</h2>
+          <Card>
+            <div class="row">
+              <span class="pips">{pips.map((p) => <i key={p.id} class={p.lit ? 'on' : ''} title={p.label} />)}</span>
+              <span class="small">{pips.filter((p) => p.lit).length}/4 · projected loot tier: <strong>{safePhase === 0 ? 'none safe' : `Phase ${safePhase}`}</strong></span>
+            </div>
+            {pips.map((p) => (
+              <div class="tiny" key={p.id} style={{ marginTop: 4 }}>
+                <span class={p.lit ? 'good' : 'muted'}>{p.lit ? '●' : '○'} {p.label}:</span> <span class="muted">{p.detail}</span>
+              </div>
+            ))}
+          </Card>
           <h2>Projection</h2>
           <Card>
             <div class="row small">

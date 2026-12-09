@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { fresh } from './helpers';
+import { data, fresh } from './helpers';
 import { parseSave, exportSave } from '../src/state/save';
 import { migrate, migrations } from '../src/state/migrations';
 import { resumeClock, gameNow, setMultiplier } from '../src/core/clock';
@@ -15,10 +15,23 @@ test('import rejects junk with a readable message', () => {
   expect(() => parseSave('{"version":99}')).toThrow(/newer version/);
 });
 
+test('a v1 save migrates to v2 with perks, pity and signals', () => {
+  const v2 = fresh();
+  const v1: any = structuredClone(v2);
+  v1.version = 1;
+  delete v1.pity; delete v1.signals; delete v1.gachaPulls;
+  v1.weapons = v1.weapons.map(({ perks, ...w }: any) => w);
+  const out = parseSave(JSON.stringify(v1));
+  expect(out.version).toBe(2);
+  expect(out.pity).toEqual({});
+  expect(out.weapons.every((w) => w.perks.length >= 2)).toBe(true);
+});
+
 test('migrations run in order', () => {
-  migrations[0] = (s) => ({ ...s, version: 1, migrated: true });
-  expect(migrate({ version: 0 })).toEqual({ version: 1, migrated: true });
-  delete migrations[0];
+  const saved = migrations[1];
+  migrations[1] = (s) => ({ ...s, version: 2, migrated: true });
+  expect(migrate({ version: 1 }, data)).toEqual({ version: 2, migrated: true });
+  migrations[1] = saved;
 });
 
 test('offline time counts at 1x; multiplier changes do not jump time', () => {

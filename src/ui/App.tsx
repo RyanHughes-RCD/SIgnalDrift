@@ -10,6 +10,7 @@ import { ExpeditionScreen } from './screens/Expedition';
 import { Crew } from './screens/Crew';
 import { Inventory } from './screens/Inventory';
 import { Settings } from './screens/Settings';
+import { Decryption } from './screens/Decryption';
 import { dayKeyFor } from '../core/rotation';
 
 const TOP_MATERIALS = ['credits', 'scrap', 'cache_brood', 'cache_concord'];
@@ -36,6 +37,7 @@ export function App() {
     case 'crew': screen = <Crew />; break;
     case 'inventory': screen = <Inventory />; break;
     case 'settings': screen = <Settings />; break;
+    case 'decrypt': screen = <Decryption />; break;
   }
 
   const tab = (name: Route['name'], label: string, badge?: number) => (
@@ -71,6 +73,7 @@ export function App() {
       <nav class="nav">
         {tab('home', 'Ship', comms)}
         {tab('bridge', 'Bridge')}
+        {tab('decrypt', 'Decrypt')}
         {tab('crew', 'Crew')}
         {tab('inventory', 'Hold')}
         {tab('settings', 'Settings')}

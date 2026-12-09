@@ -70,7 +70,7 @@ export function Settings() {
         )}
       </Card>
       {DEV_TOOLS_AVAILABLE && state.settings.devTools && <DevPanel />}
-      <p class="tiny muted" style={{ marginTop: 20 }}>Signal Drift · Milestone 1 · save v{state.version}</p>
+      <p class="tiny muted" style={{ marginTop: 20 }}>Signal Drift · Milestone 2 · save v{state.version}</p>
     </div>
   );
 }

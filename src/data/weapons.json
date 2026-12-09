@@ -1,8 +1,162 @@
 [
-  { "id": "static_lance", "name": "Static Lance", "element": "arc", "rarity": "common", "family": "rifle", "baseDamage": 10, "faction": "concord" },
-  { "id": "ion_repeater", "name": "Ion Repeater", "element": "arc", "rarity": "common", "family": "smg", "baseDamage": 9, "faction": "concord" },
-  { "id": "tempest_coil", "name": "Tempest Coil", "element": "arc", "rarity": "rare", "family": "launcher", "baseDamage": 13, "faction": "concord" },
-  { "id": "spitter_carbine", "name": "Spitter Carbine", "element": "acid", "rarity": "common", "family": "rifle", "baseDamage": 10, "faction": "brood" },
-  { "id": "corrosion_lobber", "name": "Corrosion Lobber", "element": "acid", "rarity": "common", "family": "launcher", "baseDamage": 9, "faction": "brood" },
-  { "id": "hive_needler", "name": "Hive Needler", "element": "acid", "rarity": "rare", "family": "smg", "baseDamage": 13, "faction": "brood" }
+  {
+    "id": "static_lance",
+    "name": "Static Lance",
+    "element": "arc",
+    "rarity": "common",
+    "family": "rifle",
+    "baseDamage": 10,
+    "faction": "concord",
+    "intrinsicPerk": null
+  },
+  {
+    "id": "ion_repeater",
+    "name": "Ion Repeater",
+    "element": "arc",
+    "rarity": "common",
+    "family": "smg",
+    "baseDamage": 9,
+    "faction": "concord",
+    "intrinsicPerk": null
+  },
+  {
+    "id": "tempest_coil",
+    "name": "Tempest Coil",
+    "element": "arc",
+    "rarity": "rare",
+    "family": "launcher",
+    "baseDamage": 13,
+    "faction": "concord",
+    "intrinsicPerk": null
+  },
+  {
+    "id": "spitter_carbine",
+    "name": "Spitter Carbine",
+    "element": "acid",
+    "rarity": "common",
+    "family": "rifle",
+    "baseDamage": 10,
+    "faction": "brood",
+    "intrinsicPerk": null
+  },
+  {
+    "id": "corrosion_lobber",
+    "name": "Corrosion Lobber",
+    "element": "acid",
+    "rarity": "common",
+    "family": "launcher",
+    "baseDamage": 9,
+    "faction": "brood",
+    "intrinsicPerk": null
+  },
+  {
+    "id": "hive_needler",
+    "name": "Hive Needler",
+    "element": "acid",
+    "rarity": "rare",
+    "family": "smg",
+    "baseDamage": 13,
+    "faction": "brood",
+    "intrinsicPerk": null
+  },
+  {
+    "id": "arc_carbine",
+    "name": "Arc Carbine",
+    "element": "arc",
+    "rarity": "common",
+    "family": "rifle",
+    "baseDamage": 9,
+    "faction": null,
+    "intrinsicPerk": null
+  },
+  {
+    "id": "etch_pistol",
+    "name": "Etch Pistol",
+    "element": "acid",
+    "rarity": "common",
+    "family": "sidearm",
+    "baseDamage": 9,
+    "faction": null,
+    "intrinsicPerk": null
+  },
+  {
+    "id": "volt_spear",
+    "name": "Volt Spear",
+    "element": "arc",
+    "rarity": "rare",
+    "family": "rifle",
+    "baseDamage": 12,
+    "faction": null,
+    "intrinsicPerk": null
+  },
+  {
+    "id": "blister_cannon",
+    "name": "Blister Cannon",
+    "element": "acid",
+    "rarity": "rare",
+    "family": "launcher",
+    "baseDamage": 12,
+    "faction": null,
+    "intrinsicPerk": null
+  },
+  {
+    "id": "stormcaller",
+    "name": "Stormcaller",
+    "element": "arc",
+    "rarity": "legendary",
+    "family": "launcher",
+    "baseDamage": 17,
+    "faction": "concord",
+    "intrinsicPerk": null
+  },
+  {
+    "id": "meridian_rail",
+    "name": "Meridian Rail",
+    "element": "arc",
+    "rarity": "legendary",
+    "family": "rifle",
+    "baseDamage": 16,
+    "faction": null,
+    "intrinsicPerk": null
+  },
+  {
+    "id": "queens_spite",
+    "name": "Queen's Spite",
+    "element": "acid",
+    "rarity": "legendary",
+    "family": "smg",
+    "baseDamage": 17,
+    "faction": "brood",
+    "intrinsicPerk": null
+  },
+  {
+    "id": "gallowglass",
+    "name": "Gallowglass",
+    "element": "acid",
+    "rarity": "legendary",
+    "family": "sidearm",
+    "baseDamage": 16,
+    "faction": null,
+    "intrinsicPerk": null
+  },
+  {
+    "id": "skyfracture",
+    "name": "Skyfracture",
+    "element": "arc",
+    "rarity": "exotic",
+    "family": "rifle",
+    "baseDamage": 22,
+    "faction": "concord",
+    "intrinsicPerk": "chain_surge"
+  },
+  {
+    "id": "ninefold_bloom",
+    "name": "Ninefold Bloom",
+    "element": "acid",
+    "rarity": "exotic",
+    "family": "launcher",
+    "baseDamage": 22,
+    "faction": "brood",
+    "intrinsicPerk": "corrosive_bloom"
+  }
 ]

@@ -28,6 +28,7 @@ export const Modifier = z.object({
       faction: Id.optional(),
       solo: z.boolean().optional(),
       squadSizeMin: z.number().int().optional(),
+      weakness: z.boolean().optional(),
     })
     .optional(),
 });
@@ -79,6 +80,26 @@ export const Balance = z.object({
     repairCost: z.object({ damaged: Cost, critical: Cost }),
   }),
   jumpships: z.object({ repairCostPerPoint: Cost }),
+  gacha: z.object({
+    rates: z.object({ common: z.number(), rare: z.number(), legendary: z.number(), exotic: z.number() }),
+    featuredShare: z.number().min(0).max(1),
+    pity: z.object({
+      legendaryHard: z.number().int().min(1),
+      exoticSoftStart: z.number().int().min(1),
+      exoticSoftStep: z.number().min(0),
+      exoticHard: z.number().int().min(1),
+    }),
+    multiPull: z.object({ count: z.number().int().min(2), guaranteeRareOrBetter: z.boolean() }),
+    cachesPerPull: z.object({ factionBanner: z.number().int().min(1), standardBanner: z.number().int().min(1) }),
+    duplicates: z.object({ common: Cost, rare: Cost, legendary: Cost, exotic: Cost }),
+    standardBannerName: z.string(),
+    factionBannerName: z.string(),
+  }),
+  weapons: z.object({
+    perkSlots: z.object({ common: z.number().int(), rare: z.number().int(), legendary: z.number().int(), exotic: z.number().int() }),
+    masterwork: z.object({ maxLevel: z.number().int().min(1), shardCostPerLevel: z.array(z.number()), powerPerLevel: z.number() }),
+    rerollCost: Cost,
+  }),
   dev: z.object({ timeMultipliers: z.array(z.number().positive()) }),
 });
 
@@ -116,7 +137,7 @@ export const Location = z.object({
 export const Material = z.object({
   id: Id,
   name: z.string(),
-  kind: z.enum(['currency', 'material', 'component', 'cache']),
+  kind: z.enum(['currency', 'material', 'component', 'cache', 'token']),
   rarity: Rarity,
   faction: Id.nullable(),
   color: z.string(),
@@ -149,6 +170,16 @@ export const WeaponDef = z.object({
   family: z.string(),
   baseDamage: z.number().positive(),
   faction: Id.nullable(),
+  intrinsicPerk: Id.nullable(),
+});
+
+export const Perk = z.object({
+  id: Id,
+  name: z.string(),
+  description: z.string(),
+  families: z.array(z.string()).min(1),
+  intrinsic: z.boolean().optional(),
+  modifiers: z.array(Modifier),
 });
 
 export const Chassis = z.object({
@@ -219,6 +250,7 @@ export type Location = z.infer<typeof Location>;
 export type Material = z.infer<typeof Material>;
 export type LootTable = z.infer<typeof LootTable>;
 export type WeaponDef = z.infer<typeof WeaponDef>;
+export type Perk = z.infer<typeof Perk>;
 export type Chassis = z.infer<typeof Chassis>;
 export type JumpshipClass = z.infer<typeof JumpshipClass>;
 export type JumpshipDef = z.infer<typeof JumpshipDef>;
