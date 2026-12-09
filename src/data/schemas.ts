@@ -122,6 +122,8 @@ export const Balance = z.object({
     unpoweredMinEfficiency: z.number().min(0).max(1),
     // Optional hull sprites for the mothership canvas; without them the hull is drawn as shapes.
     art: z.object({ bow: z.string().regex(/^art\/[a-z0-9_\/-]+\.png$/), stern: z.string().regex(/^art\/[a-z0-9_\/-]+\.png$/) }).optional(),
+    /** Backdrop nebula: always-present base colours plus the colours of today's factions (factions.json nebula). */
+    nebula: z.object({ baseColors: z.array(z.string()), clouds: z.number().int().min(1), alpha: Range, radius: Range }),
     baseStorageCap: z.number().int().min(0),
     adjacency: z.array(
       z.object({ room: z.string(), neighbour: Id, stat: z.enum(['decodeTime', 'repairCost', 'efficiency']), mult: z.number(), label: z.string() }),
@@ -185,6 +187,8 @@ export const Faction = z.object({
   lootTable: Id,
   rareComponent: Id.nullable(),
   enabled: z.boolean(),
+  /** Nebula colours used on the mothership backdrop while this faction is in the daily rotation. */
+  nebula: z.array(z.string()).min(1),
   art: Art.optional(),
 });
 

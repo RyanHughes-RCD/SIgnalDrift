@@ -33,6 +33,7 @@ All content and numbers live in `src/data/*.json`. Edit and reload; no code chan
 | `signalChains.json` | Exotic Signal quests: one chain per exotic weapon, plus a `"*"` fallback. Each step is location + faction (or `any`) + minimum phase, optional element and no-forced-extraction rule, and the fragment text it reveals. Signal drop chances and duplicate salvage are under `signals` in `balance.json`; decode hours per Signal Decoder level are in `rooms.json` |
 | `sounds.json` | Sound and vibration hooks. Each event has a placeholder synth blip; add `"file": "audio/x.mp3"` (under `public/`) to use a real sound |
 | `logTemplates.json`, `names.json` | Flavour text. Log lines can use `{robot}`, `{weapon}`, `{ship}`, `{location}`, `{faction}`, `{phase}`; a run doesn't repeat a line until it has used every one for that outcome |
+| `factions.json` → `nebula`, `balance.json` → `ship.nebula` | Backdrop nebula: base colours plus the colours of each faction in today's rotation; cloud count, opacity and size |
 | `starter.json` | What a new game starts with, including the starting hull segments and room layout |
 
 Every file is validated at startup (`src/data/schemas.ts`). A typo shows an error naming the file and field instead of the game.
@@ -43,7 +44,7 @@ Settings → Dev tools (on by default in `npm run dev`). Build with `VITE_DEVTOO
 
 - Time multiplier 1× / 10× / 60× / 600× (applies while the app is open; offline time counts at 1×)
 - Skip to next comms window, finish all timers, +1 hour, +1 day, sync clock to real time
-- Force today's faction per location, reroll the date seed
+- Force today's faction per location, reroll the date seed, reroll the nebula shape
 - Grant materials, caches, rare components; heal all
 - Set Threat on a running expedition
 - Mothership: +1 hull segment (free)

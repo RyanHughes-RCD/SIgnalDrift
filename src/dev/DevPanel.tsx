@@ -14,6 +14,7 @@ import { busyUids } from '../core/expedition';
 import { acquireSignal, signalCandidates, chainFor } from '../core/signals';
 import { unlockSignal as unlockSig } from '../core/gacha';
 import { sfx } from '../platform/sfx';
+import { rerollNebula } from '../render/MothershipCanvas';
 import { showNotification } from '../platform/notify';
 import { SoundId } from '../data/schemas';
 
@@ -90,6 +91,7 @@ export function DevPanel() {
         ))}
         <div class="btn-row" style={{ marginTop: 8 }}>
           <button class="btn sm" onClick={() => store.act((s) => { delete s.rotation.overrides[dayKey]; })}>Clear override</button>
+          <button class="btn sm" onClick={() => { rerollNebula(); store.notify('New nebula generated (shape only; colours follow the rotation).'); }}>Reroll nebula</button>
           <button class="btn sm" onClick={() => store.act((s) => { s.rotation.seedSalt = Math.random().toString(36).slice(2, 8); })}>Reroll date seed</button>
           <button class="btn sm" onClick={() => store.act((s) => { s.rotation.seedSalt = 'signal-drift'; })}>Default seed</button>
         </div>

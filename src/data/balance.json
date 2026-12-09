@@ -227,7 +227,22 @@
         "mult": 1.1,
         "label": "+10% efficiency"
       }
-    ]
+    ],
+    "nebula": {
+      "baseColors": [
+        "#2f5bff",
+        "#7b3cff"
+      ],
+      "clouds": 34,
+      "alpha": [
+        0.16,
+        0.36
+      ],
+      "radius": [
+        14,
+        52
+      ]
+    }
   },
   "blueprints": {
     "duplicateSalvage": {
