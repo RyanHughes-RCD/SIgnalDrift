@@ -2,7 +2,7 @@ import { useState } from 'preact/hooks';
 import { useGame } from '../hooks';
 import { store } from '../../state/store';
 import { Bar, Card, Cost, ElementTag, FactionName } from '../components/bits';
-import { Sprite } from '../components/Sprite';
+import { Sprite, pickVariant } from '../components/Sprite';
 import { busyUids } from '../../core/expedition';
 import { shipEffects } from '../../core/ship';
 import { repairRobot, robotRepairCost, repairShip, shipRepairCost, canAfford, renameRobot } from '../../core/maintenance';
@@ -26,7 +26,7 @@ export function Crew() {
           <Card key={r.uid}>
             <div class="row" onClick={() => setOpen(isOpen ? null : r.uid)} style={{ cursor: 'pointer' }}>
               <span class="row gap">
-                <Sprite kind="robot" color={chassis.color} accent={wdef ? data.elements.get(wdef.element)!.color : '#333'} size={32} />
+                <Sprite kind="robot" color={chassis.color} accent={wdef ? data.elements.get(wdef.element)!.color : '#333'} size={48} art={pickVariant(chassis.art, r.uid)} />
                 <span class="col">
                   <span>{r.name}</span>
                   <span class="tiny muted">Lv{r.level} {chassis.name} · {chassis.role}</span>
@@ -80,7 +80,7 @@ export function Crew() {
         return (
           <Card key={j.uid}>
             <div class="row">
-              <span class="row gap"><Sprite kind="ship" color="#9fb3c8" accent="#4fe3ff" size={32} /> {j.name}</span>
+              <span class="row gap"><Sprite kind="ship" color="#9fb3c8" accent="#4fe3ff" size={48} art={def.art} /> {j.name}</span>
               <span class="tiny muted">{data.jumpshipClasses.get(def.class)?.name} · {def.seats} seats</span>
             </div>
             <div class="row tiny muted" style={{ marginTop: 6 }}>

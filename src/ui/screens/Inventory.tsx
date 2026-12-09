@@ -34,7 +34,7 @@ export function Inventory() {
               {mats.map((m) => (
                 <div class="row small" key={m.id} style={{ padding: '3px 0' }}>
                   <span class="row gap">
-                    {kind === 'cache' ? <Sprite kind="cache" color={m.color} accent="#111" size={16} /> : <i class="dot" style={{ background: m.color }} />}
+                    {m.art ? <Sprite kind="item" color={m.color} size={24} art={m.art} alt="" /> : kind === 'cache' ? <Sprite kind="cache" color={m.color} accent="#111" size={16} /> : <i class="dot" style={{ background: m.color }} />}
                     {m.name}
                   </span>
                   <span class={(state.materials[m.id] ?? 0) > 0 ? '' : 'muted'}>{state.materials[m.id] ?? 0}</span>
@@ -71,7 +71,7 @@ export function Inventory() {
         return (
           <Card key={w.uid} onClick={() => setOpen(open === w.uid ? null : w.uid)}>
             <div class="row">
-              <span>{d.name}{w.level > 1 && <span class="warn tiny"> MW{w.level}</span>}</span>
+              <span class="row gap">{d.art && <Sprite kind="item" color="#9fb3c8" size={32} art={d.art} />}<span>{d.name}{w.level > 1 && <span class="warn tiny"> MW{w.level}</span>}</span></span>
               <span class="row gap"><ElementTag data={data} id={d.element} /><RarityTag rarity={d.rarity} /></span>
             </div>
             <div class="row tiny muted" style={{ marginTop: 4 }}>

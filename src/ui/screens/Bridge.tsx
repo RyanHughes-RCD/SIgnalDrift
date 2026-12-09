@@ -1,6 +1,7 @@
 import { useGame } from '../hooks';
 import { go } from '../router';
 import { Card, ElementTag, FactionName } from '../components/bits';
+import { artUrl } from '../components/Sprite';
 import { todaysRotation } from '../../core/expedition';
 import { nextResetAt, rotationFor, dayKeyFor } from '../../core/rotation';
 import { shipEffects } from '../../core/ship';
@@ -34,7 +35,10 @@ export function Bridge() {
         return (
           <Card key={loc.id}>
             <div class="row">
-              <strong>{loc.name}</strong>
+              <span class="row gap">
+                {loc.art && <img class="sprite" src={artUrl(loc.art)} width={32} height={32} alt="" />}
+                <strong>{loc.name}</strong>
+              </span>
               <FactionName data={data} id={fid} />
             </div>
             <div class="tiny muted" style={{ margin: '4px 0 8px' }}>{f.theme}</div>

@@ -1,6 +1,7 @@
 [
   {
     "id": "brood",
+    "art": "art/factions/brood.png",
     "name": "The Brood",
     "theme": "Bug-like aliens, glowing green",
     "color": "#7cff4f",
@@ -12,6 +13,7 @@
   },
   {
     "id": "concord",
+    "art": "art/factions/concord.png",
     "name": "The Concord",
     "theme": "Sentient machine collective",
     "color": "#3ff0ff",

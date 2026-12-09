@@ -1,6 +1,7 @@
 [
   {
     "id": "luna_outpost",
+    "art": "art/locations/luna_outpost.png",
     "name": "Luna Outpost",
     "system": "Sol",
     "factionRoster": ["brood", "concord"],
@@ -11,6 +12,7 @@
   },
   {
     "id": "europa_rift",
+    "art": "art/locations/europa_rift.png",
     "name": "Europa Rift",
     "system": "Sol",
     "factionRoster": ["brood", "concord"],
@@ -21,6 +23,7 @@
   },
   {
     "id": "titan_foundry",
+    "art": "art/locations/titan_foundry.png",
     "name": "Titan Foundry",
     "system": "Sol",
     "factionRoster": ["brood", "concord"],
