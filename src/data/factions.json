@@ -1,0 +1,57 @@
+[
+  {
+    "id": "brood",
+    "name": "The Brood",
+    "theme": "Bug-like aliens, glowing green",
+    "color": "#7cff4f",
+    "elementMultipliers": { "arc": 1.5, "acid": 0.6 },
+    "threatBehaviour": { "type": "escalating", "perPhaseIncrease": 0.15 },
+    "lootTable": "brood",
+    "rareComponent": "brood_queen_sac",
+    "enabled": true
+  },
+  {
+    "id": "concord",
+    "name": "The Concord",
+    "theme": "Sentient machine collective",
+    "color": "#3ff0ff",
+    "elementMultipliers": { "acid": 1.5, "arc": 0.6 },
+    "threatBehaviour": { "type": "adaptive", "lookbackRuns": 3, "sameLoadoutMult": 1.4 },
+    "lootTable": "concord",
+    "rareComponent": "concord_prime_core",
+    "enabled": true
+  },
+  {
+    "id": "raiders",
+    "name": "Ashwake Raiders",
+    "theme": "Pirates who steal from everyone",
+    "color": "#ff8a3d",
+    "elementMultipliers": {},
+    "threatBehaviour": { "type": "steady" },
+    "lootTable": "salvage",
+    "rareComponent": null,
+    "enabled": false
+  },
+  {
+    "id": "choir",
+    "name": "The Choir",
+    "theme": "Dormant precursor AI",
+    "color": "#d9a8ff",
+    "elementMultipliers": {},
+    "threatBehaviour": { "type": "steady" },
+    "lootTable": "salvage",
+    "rareComponent": null,
+    "enabled": false
+  },
+  {
+    "id": "hollow",
+    "name": "The Hollow",
+    "theme": "Void threat from the Static",
+    "color": "#8a8aa8",
+    "elementMultipliers": {},
+    "threatBehaviour": { "type": "steady" },
+    "lootTable": "salvage",
+    "rareComponent": null,
+    "enabled": false
+  }
+]

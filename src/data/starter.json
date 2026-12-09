@@ -1,0 +1,10 @@
+{
+  "materials": { "credits": 500, "scrap": 100 },
+  "jumpships": ["mule_skiff"],
+  "robots": [
+    { "chassis": "striker", "weapon": "static_lance" },
+    { "chassis": "bulwark", "weapon": "spitter_carbine" },
+    { "chassis": "scavenger", "weapon": "ion_repeater" }
+  ],
+  "weapons": ["corrosion_lobber", "tempest_coil", "hive_needler"]
+}

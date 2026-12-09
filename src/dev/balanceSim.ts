@@ -1,0 +1,80 @@
+// "Simulate N runs" balance report: always pushes to the deepest phase, then extracts.
+import type { GameData } from '../data';
+import type { SaveState } from '../state/types';
+import { launch, chooseComms } from '../core/expedition';
+import { advance } from '../core/simulate';
+import { holdLoad } from '../core/loot';
+import { dayKeyFor } from '../core/rotation';
+
+export interface SimReport {
+  runs: number;
+  forcedPct: number;
+  avgPhaseReached: number;
+  avgThreat: number;
+  avgCargoUnits: number;
+  avgCredits: number;
+  avgCaches: number;
+  rareComponentRuns: number;
+  damagedRobotPct: number;
+  criticalRobotPct: number;
+}
+
+export function simulateRuns(
+  data: GameData,
+  base: SaveState,
+  opts: { locationId: string; factionId: string; jumpshipUid: string; robotUids: string[]; runs: number; pushTo?: number },
+): SimReport {
+  const pushTo = opts.pushTo ?? data.balance.expedition.maxPhases;
+  let forced = 0, phases = 0, threat = 0, cargo = 0, credits = 0, caches = 0, rare = 0, damaged = 0, critical = 0, robotRuns = 0;
+  for (let i = 0; i < opts.runs; i++) {
+    const s = structuredClone(base);
+    s.expeditions = [];
+    // Fresh, healthy squad each run so runs are independent.
+    for (const r of s.robots) r.condition = 'ok';
+    for (const j of s.jumpships) j.durability = data.jumpships.get(j.defId)!.maxDurability;
+    let now = s.lastSimulatedAt;
+    const day = dayKeyFor(now, data.balance.rotation.resetHourLocal);
+    s.rotation.overrides[day] = { ...(s.rotation.overrides[day] ?? {}), [opts.locationId]: opts.factionId };
+    s.recentLoadouts = {};
+    const exp = launch(data, s, { locationId: opts.locationId, jumpshipUid: opts.jumpshipUid, robotUids: opts.robotUids }, now, `sim${i}`);
+    for (let guard = 0; guard < 20; guard++) {
+      const e = s.expeditions.find((x) => x.id === exp.id);
+      if (!e) break;
+      const at = e.phaseEndsAt ?? e.returnAt ?? now;
+      now = Math.max(now, at);
+      advance(data, s, now);
+      const cur = s.expeditions.find((x) => x.id === exp.id);
+      if (cur?.status === 'awaitingComms') chooseComms(data, s, cur.id, cur.phase < pushTo ? 'push' : 'extract', now);
+    }
+    const rep = s.reports.find((x) => x.id === exp.id)!;
+    if (rep.extractReason === 'forced') forced++;
+    phases += rep.phase;
+    threat += rep.threat;
+    cargo += holdLoad(data, rep.hold);
+    credits += rep.hold.items.credits ?? 0;
+    for (const [id, q] of Object.entries(rep.hold.items)) {
+      const m = data.materials.get(id);
+      if (m?.kind === 'cache') caches += q;
+      if (m?.kind === 'component' && q > 0) rare++;
+    }
+    for (const uid of opts.robotUids) {
+      const r = s.robots.find((x) => x.uid === uid)!;
+      robotRuns++;
+      if (r.condition === 'damaged') damaged++;
+      if (r.condition === 'critical') critical++;
+    }
+  }
+  const n = opts.runs;
+  return {
+    runs: n,
+    forcedPct: (forced / n) * 100,
+    avgPhaseReached: phases / n,
+    avgThreat: threat / n,
+    avgCargoUnits: cargo / n,
+    avgCredits: credits / n,
+    avgCaches: caches / n,
+    rareComponentRuns: rare,
+    damagedRobotPct: (damaged / robotRuns) * 100,
+    criticalRobotPct: (critical / robotRuns) * 100,
+  };
+}

@@ -1,0 +1,198 @@
+// Loads every data file, validates it against its schema and cross-checks every id reference.
+// A mistake in a JSON file throws a DataError naming the file and the field.
+import { z } from 'zod';
+import * as S from './schemas';
+
+import balanceJson from './balance.json';
+import elementsJson from './elements.json';
+import factionsJson from './factions.json';
+import locationsJson from './locations.json';
+import materialsJson from './materials.json';
+import lootTablesJson from './lootTables.json';
+import weaponsJson from './weapons.json';
+import chassisJson from './chassis.json';
+import jumpshipClassesJson from './jumpshipClasses.json';
+import jumpshipsJson from './jumpships.json';
+import eventsJson from './events.json';
+import logTemplatesJson from './logTemplates.json';
+import namesJson from './names.json';
+import starterJson from './starter.json';
+
+export class DataError extends Error {}
+
+export interface RawData {
+  balance: unknown;
+  elements: unknown;
+  factions: unknown;
+  locations: unknown;
+  materials: unknown;
+  lootTables: unknown;
+  weapons: unknown;
+  chassis: unknown;
+  jumpshipClasses: unknown;
+  jumpships: unknown;
+  events: unknown;
+  logTemplates: unknown;
+  names: unknown;
+  starter: unknown;
+}
+
+export const rawData: RawData = {
+  balance: balanceJson,
+  elements: elementsJson,
+  factions: factionsJson,
+  locations: locationsJson,
+  materials: materialsJson,
+  lootTables: lootTablesJson,
+  weapons: weaponsJson,
+  chassis: chassisJson,
+  jumpshipClasses: jumpshipClassesJson,
+  jumpships: jumpshipsJson,
+  events: eventsJson,
+  logTemplates: logTemplatesJson,
+  names: namesJson,
+  starter: starterJson,
+};
+
+type ById<T> = Map<string, T>;
+
+export interface GameData {
+  balance: S.Balance;
+  elements: ById<S.Element>;
+  factions: ById<S.Faction>;
+  locations: ById<S.Location>;
+  materials: ById<S.Material>;
+  lootTables: ById<S.LootTable>;
+  weapons: ById<S.WeaponDef>;
+  chassis: ById<S.Chassis>;
+  jumpshipClasses: ById<S.JumpshipClass>;
+  jumpships: ById<S.JumpshipDef>;
+  events: S.DivertEvent[];
+  logTemplates: S.LogTemplate[];
+  names: S.NameParts;
+  starter: S.Starter;
+}
+
+function parse<T>(file: string, schema: z.ZodType<T>, value: unknown): T {
+  const result = schema.safeParse(value);
+  if (!result.success) {
+    const issues = result.error.issues
+      .map((i) => `  ${file}.json → ${i.path.join('.') || '(root)'}: ${i.message}`)
+      .join('\n');
+    throw new DataError(`Invalid data file ${file}.json:\n${issues}`);
+  }
+  return result.data;
+}
+
+function byId<T extends { id: string }>(file: string, items: T[]): ById<T> {
+  const map = new Map<string, T>();
+  for (const item of items) {
+    if (map.has(item.id)) throw new DataError(`${file}.json: duplicate id "${item.id}"`);
+    map.set(item.id, item);
+  }
+  return map;
+}
+
+export function buildGameData(raw: RawData): GameData {
+  const d: GameData = {
+    balance: parse('balance', S.Balance, raw.balance),
+    elements: byId('elements', parse('elements', z.array(S.Element), raw.elements)),
+    factions: byId('factions', parse('factions', z.array(S.Faction), raw.factions)),
+    locations: byId('locations', parse('locations', z.array(S.Location), raw.locations)),
+    materials: byId('materials', parse('materials', z.array(S.Material), raw.materials)),
+    lootTables: byId('lootTables', parse('lootTables', z.array(S.LootTable), raw.lootTables)),
+    weapons: byId('weapons', parse('weapons', z.array(S.WeaponDef), raw.weapons)),
+    chassis: byId('chassis', parse('chassis', z.array(S.Chassis), raw.chassis)),
+    jumpshipClasses: byId('jumpshipClasses', parse('jumpshipClasses', z.array(S.JumpshipClass), raw.jumpshipClasses)),
+    jumpships: byId('jumpships', parse('jumpships', z.array(S.JumpshipDef), raw.jumpships)),
+    events: parse('events', z.array(S.DivertEvent), raw.events),
+    logTemplates: parse('logTemplates', z.array(S.LogTemplate), raw.logTemplates),
+    names: parse('names', S.NameParts, raw.names),
+    starter: parse('starter', S.Starter, raw.starter),
+  };
+  crossCheck(d);
+  return d;
+}
+
+function crossCheck(d: GameData) {
+  const errors: string[] = [];
+  const need = (map: Map<string, unknown>, id: string | null | undefined, where: string, what: string) => {
+    if (id != null && !map.has(id)) errors.push(`${where}: unknown ${what} "${id}"`);
+  };
+  const checkCost = (cost: Record<string, number> | null, where: string) => {
+    if (cost) for (const k of Object.keys(cost)) need(d.materials, k, where, 'material');
+  };
+  const checkMods = (mods: S.Modifier[], where: string) => {
+    for (const m of mods) {
+      need(d.elements, m.when?.element, where, 'element');
+      need(d.factions, m.when?.faction, where, 'faction');
+    }
+  };
+  const phases = d.balance.expedition.maxPhases;
+
+  for (const f of d.factions.values()) {
+    need(d.lootTables, f.lootTable, `factions.json ${f.id}.lootTable`, 'loot table');
+    need(d.materials, f.rareComponent, `factions.json ${f.id}.rareComponent`, 'material');
+    for (const el of Object.keys(f.elementMultipliers)) need(d.elements, el, `factions.json ${f.id}.elementMultipliers`, 'element');
+  }
+  for (const l of d.locations.values()) {
+    for (const f of l.factionRoster) need(d.factions, f, `locations.json ${l.id}.factionRoster`, 'faction');
+    if (l.phaseDifficulty.length < phases)
+      errors.push(`locations.json ${l.id}.phaseDifficulty: needs ${phases} entries (maxPhases)`);
+  }
+  for (const m of d.materials.values()) need(d.factions, m.faction, `materials.json ${m.id}.faction`, 'faction');
+  for (const t of d.lootTables.values()) {
+    t.entries.forEach((e, i) => {
+      const where = `lootTables.json ${t.id}.entries[${i}]`;
+      if (e.drop.kind === 'material') need(d.materials, e.drop.id, where, 'material');
+      else need(d.weapons, e.drop.id, where, 'weapon');
+      if (e.phaseWeights.length < phases) errors.push(`${where}.phaseWeights: needs ${phases} entries (maxPhases)`);
+    });
+  }
+  for (const w of d.weapons.values()) {
+    need(d.elements, w.element, `weapons.json ${w.id}.element`, 'element');
+    need(d.factions, w.faction, `weapons.json ${w.id}.faction`, 'faction');
+  }
+  for (const c of d.chassis.values()) {
+    checkMods(c.modifiers, `chassis.json ${c.id}.modifiers`);
+    checkCost(c.buildCost, `chassis.json ${c.id}.buildCost`);
+  }
+  for (const c of d.jumpshipClasses.values()) checkMods(c.modifiers, `jumpshipClasses.json ${c.id}.modifiers`);
+  for (const j of d.jumpships.values()) {
+    need(d.jumpshipClasses, j.class, `jumpships.json ${j.id}.class`, 'class');
+    checkMods(j.affinity, `jumpships.json ${j.id}.affinity`);
+    checkCost(j.buildCost, `jumpships.json ${j.id}.buildCost`);
+  }
+  for (const e of d.events) {
+    e.outcomes.forEach((o, i) => {
+      if (o.loot && o.loot.table !== '@faction') need(d.lootTables, o.loot.table, `events.json ${e.id}.outcomes[${i}].loot.table`, 'loot table');
+    });
+  }
+  for (const t of d.logTemplates) if (t.faction !== 'any') need(d.factions, t.faction, `logTemplates.json ${t.id}.faction`, 'faction');
+  checkCost(d.balance.robots.repairCost.damaged, 'balance.json robots.repairCost.damaged');
+  checkCost(d.balance.robots.repairCost.critical, 'balance.json robots.repairCost.critical');
+  checkCost(d.balance.jumpships.repairCostPerPoint, 'balance.json jumpships.repairCostPerPoint');
+  checkCost(d.starter.materials, 'starter.json materials');
+  for (const j of d.starter.jumpships) need(d.jumpships, j, 'starter.json jumpships', 'jumpship');
+  for (const r of d.starter.robots) {
+    need(d.chassis, r.chassis, 'starter.json robots', 'chassis');
+    need(d.weapons, r.weapon, 'starter.json robots', 'weapon');
+  }
+  for (const w of d.starter.weapons) need(d.weapons, w, 'starter.json weapons', 'weapon');
+
+  const enabled = [...d.factions.values()].filter((f) => f.enabled);
+  if (enabled.length === 0) errors.push('factions.json: at least one faction must be enabled');
+  for (const l of d.locations.values()) {
+    if (!l.factionRoster.some((id) => d.factions.get(id)?.enabled))
+      errors.push(`locations.json ${l.id}: no enabled faction in its roster`);
+  }
+
+  if (errors.length) throw new DataError(`Data cross-check failed:\n  ${errors.join('\n  ')}`);
+}
+
+let cached: GameData | null = null;
+/** The validated game data. Throws a DataError on the first call if any file is invalid. */
+export function gameData(): GameData {
+  if (!cached) cached = buildGameData(rawData);
+  return cached;
+}

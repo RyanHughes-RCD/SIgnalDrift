@@ -1,0 +1,160 @@
+import { useState } from 'preact/hooks';
+import { useGame } from '../hooks';
+import { go } from '../router';
+import { store } from '../../state/store';
+import { Card, ElementTag, FactionName, Bar } from '../components/bits';
+import { Sprite } from '../components/Sprite';
+import { busyUids, launch, launchProblems, todaysRotation } from '../../core/expedition';
+import { squadStats, projectRun } from '../../core/squad';
+import { equipWeapon } from '../../core/maintenance';
+
+export function SquadBuilder({ locationId }: { locationId: string }) {
+  const { state, data, now } = useGame();
+  const busy = busyUids(state);
+  const idleShips = state.jumpships.filter((j) => !busy.has(j.uid));
+  const [shipUid, setShipUid] = useState<string>(idleShips.find((s) => s.durability > 0)?.uid ?? idleShips[0]?.uid ?? '');
+  const [picked, setPicked] = useState<string[]>([]);
+  const loc = data.locations.get(locationId)!;
+  const { rotation } = todaysRotation(data, state, now);
+  const factionId = rotation[locationId];
+  const ship = state.jumpships.find((j) => j.uid === shipUid);
+  const shipDef = ship ? data.jumpships.get(ship.defId) : undefined;
+  const seats = shipDef?.seats ?? 0;
+  const robots = picked.filter((u) => state.robots.some((r) => r.uid === u));
+
+  const toggle = (uid: string) => {
+    if (robots.includes(uid)) setPicked(robots.filter((u) => u !== uid));
+    else if (robots.length < seats) setPicked([...robots, uid]);
+    else store.notify(`${ship?.name} has ${seats} seats.`);
+  };
+
+  const req = { locationId, jumpshipUid: shipUid, robotUids: robots };
+  const problems = launchProblems(data, state, req);
+  const stats = ship && robots.length ? squadStats(data, state, shipUid, robots, factionId) : null;
+  const proj = stats ? projectRun(data, state, locationId, factionId, stats) : null;
+  const deployableWeapons = state.weapons.filter((w) => {
+    const holder = state.robots.find((r) => r.weaponUid === w.uid);
+    return !holder || !busy.has(holder.uid);
+  });
+
+  return (
+    <div>
+      <button class="btn sm" onClick={() => go({ name: 'bridge' })}>← Bridge</button>
+      <h1 style={{ marginTop: 10 }}>
+        {loc.name} · <FactionName data={data} id={factionId} />
+      </h1>
+
+      <h2>Jumpship</h2>
+      {state.jumpships.map((j) => {
+        const def = data.jumpships.get(j.defId)!;
+        const cls = data.jumpshipClasses.get(def.class)!;
+        const isBusy = busy.has(j.uid);
+        return (
+          <Card key={j.uid} onClick={isBusy ? undefined : () => setShipUid(j.uid)} class={j.uid === shipUid ? 'alert' : ''}>
+            <div class="row">
+              <span class="row gap"><Sprite kind="ship" color="#9fb3c8" accent="#4fe3ff" dim={isBusy} /> {j.name}</span>
+              <span class="tiny muted">{cls.name} · {def.seats} seats · cargo {def.cargo}</span>
+            </div>
+            <div class="row tiny muted" style={{ marginTop: 4 }}>
+              <span>{isBusy ? 'Deployed' : `Durability ${Math.round(j.durability)}/${def.maxDurability}`}</span>
+            </div>
+            {!isBusy && <Bar value={j.durability} max={def.maxDurability} kind="dur" />}
+          </Card>
+        );
+      })}
+
+      <h2>Crew ({robots.length}/{seats})</h2>
+      {state.robots.map((r) => {
+        const chassis = data.chassis.get(r.chassisId)!;
+        const isBusy = busy.has(r.uid);
+        const on = robots.includes(r.uid);
+        const weapon = state.weapons.find((w) => w.uid === r.weaponUid);
+        const wdef = weapon ? data.weapons.get(weapon.defId) : undefined;
+        const mult = wdef ? data.factions.get(factionId)!.elementMultipliers[wdef.element] ?? 1 : 1;
+        return (
+          <Card key={r.uid} class={on ? 'alert' : ''}>
+            <div class="row" onClick={() => !isBusy && r.condition !== 'critical' && toggle(r.uid)} style={{ cursor: 'pointer' }}>
+              <span class="row gap">
+                <Sprite kind="robot" color={chassis.color} accent={wdef ? data.elements.get(wdef.element)!.color : '#333'} dim={isBusy} />
+                <span class="col">
+                  <span>{r.name} <span class="tiny muted">Lv{r.level} {chassis.name}</span></span>
+                  <span class="tiny">
+                    {isBusy ? <span class="muted">Deployed</span> : r.condition === 'ok' ? <span class="good">Ready</span> : <span class="bad">{r.condition}</span>}
+                    {mult > 1 && <span class="good"> · weakness ×{mult}</span>}
+                    {mult < 1 && <span class="bad"> · resisted ×{mult}</span>}
+                  </span>
+                </span>
+              </span>
+              <span class={`btn sm ${on ? 'on' : ''}`}>{on ? 'Assigned' : isBusy ? '—' : 'Assign'}</span>
+            </div>
+            {!isBusy && (
+              <div class="row small" style={{ marginTop: 8 }}>
+                <span class="muted tiny">Weapon</span>
+                <select
+                  style={{ flex: 1, minWidth: 0 }}
+                  value={r.weaponUid ?? ''}
+                  onChange={(e) => store.act((s) => equipWeapon(s, r.uid, (e.target as HTMLSelectElement).value || null))}
+                >
+                  <option value="">Unarmed</option>
+                  {deployableWeapons.map((w) => {
+                    const d = data.weapons.get(w.defId)!;
+                    const holder = state.robots.find((x) => x.weaponUid === w.uid);
+                    return (
+                      <option key={w.uid} value={w.uid}>
+                        {d.name} ({data.elements.get(d.element)?.name} {d.baseDamage}){holder && holder.uid !== r.uid ? ` · ${holder.name}` : ''}
+                      </option>
+                    );
+                  })}
+                </select>
+                {wdef && <ElementTag data={data} id={wdef.element} />}
+              </div>
+            )}
+          </Card>
+        );
+      })}
+
+      {stats && proj && (
+        <>
+          <h2>Projection</h2>
+          <Card>
+            <div class="row small">
+              <span>Squad power <strong>{Math.round(stats.power)}</strong></span>
+              <span>Cargo {stats.cargo}</span>
+              <span>Phase {Math.round(proj.phaseMinutes)} min</span>
+            </div>
+            {proj.adapted && <p class="bad tiny">The Concord has seen this loadout recently. Threat gain ×{(data.factions.get(factionId)!.threatBehaviour as { sameLoadoutMult: number }).sameLoadoutMult}.</p>}
+            <table class="grid" style={{ marginTop: 8 }}>
+              <thead><tr><th>Phase</th><th>Power ratio</th><th>Loot ×</th><th>Threat +</th><th>Threat total</th><th>Damage</th></tr></thead>
+              <tbody>
+                {proj.phases.map((p) => (
+                  <tr key={p.phase}>
+                    <td>{p.phase}</td>
+                    <td class={p.ratio >= 1 ? 'good' : 'bad'}>{p.ratio.toFixed(2)}</td>
+                    <td>{p.lootMult.toFixed(2)}</td>
+                    <td>{Math.round(p.threatGain)}</td>
+                    <td class={p.threatTotal >= proj.forcedAt ? 'bad' : p.threatTotal >= proj.forcedAt * 0.75 ? 'warn' : ''}>{Math.round(p.threatTotal)}</td>
+                    <td>{Math.round(p.damageChance * 100)}%</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p class="tiny muted">Forced extraction at Threat {proj.forcedAt}. Values are averages; each phase rolls ±20%.</p>
+          </Card>
+        </>
+      )}
+
+      {problems.length > 0 && robots.length > 0 && <p class="bad small">{problems.join(' ')}</p>}
+      <button
+        class="btn primary"
+        style={{ width: '100%', marginTop: 8 }}
+        disabled={problems.length > 0}
+        onClick={() => {
+          let id = '';
+          if (store.act((s, d, t) => { id = launch(d, s, req, t).id; })) go({ name: 'expedition', id });
+        }}
+      >
+        Launch expedition
+      </button>
+    </div>
+  );
+}

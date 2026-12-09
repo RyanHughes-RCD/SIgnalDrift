@@ -1,0 +1,6 @@
+[
+  { "id": "scout", "name": "Scout", "modifiers": [{ "stat": "phaseTime", "op": "mult", "value": 0.8 }] },
+  { "id": "gunship", "name": "Gunship", "modifiers": [{ "stat": "threatTolerance", "op": "add", "value": 10 }] },
+  { "id": "hauler", "name": "Hauler", "modifiers": [{ "stat": "cargo", "op": "mult", "value": 1.5 }] },
+  { "id": "stealth", "name": "Stealth", "modifiers": [{ "stat": "threatGain", "op": "mult", "value": 0.85 }] }
+]

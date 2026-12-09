@@ -1,0 +1,25 @@
+// Minimal in-memory router.
+export type Route =
+  | { name: 'home' }
+  | { name: 'bridge' }
+  | { name: 'squad'; locationId: string }
+  | { name: 'expedition'; id: string }
+  | { name: 'crew' }
+  | { name: 'inventory' }
+  | { name: 'settings' };
+
+let current: Route = { name: 'home' };
+const listeners = new Set<() => void>();
+
+export function route() {
+  return current;
+}
+export function go(r: Route) {
+  current = r;
+  window.scrollTo(0, 0);
+  listeners.forEach((l) => l());
+}
+export function onRoute(fn: () => void) {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+}

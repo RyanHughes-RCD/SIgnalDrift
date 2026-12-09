@@ -1,0 +1,23 @@
+[
+  {
+    "id": "striker", "name": "Striker", "role": "Damage", "basePower": 10, "cargo": 10,
+    "modifiers": [],
+    "buildCost": { "scrap": 80, "credits": 300 },
+    "color": "#ff5e7a"
+  },
+  {
+    "id": "bulwark", "name": "Bulwark", "role": "Reduces Threat gain", "basePower": 7, "cargo": 10,
+    "modifiers": [
+      { "stat": "threatGain", "op": "mult", "value": 0.85 },
+      { "stat": "damageChance", "op": "mult", "value": 0.7 }
+    ],
+    "buildCost": { "scrap": 100, "credits": 250 },
+    "color": "#ffb84d"
+  },
+  {
+    "id": "scavenger", "name": "Scavenger", "role": "Loot bonus", "basePower": 6, "cargo": 20,
+    "modifiers": [{ "stat": "loot", "op": "mult", "value": 1.15 }],
+    "buildCost": { "scrap": 60, "credits": 250 },
+    "color": "#7dd3a8"
+  }
+]

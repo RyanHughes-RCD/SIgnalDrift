@@ -1,0 +1,10 @@
+{
+  "name": "Signal Drift",
+  "short_name": "Signal Drift",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#05070d",
+  "theme_color": "#05070d",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

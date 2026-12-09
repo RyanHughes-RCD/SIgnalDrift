@@ -1,0 +1,142 @@
+// Developer tools: time control, rotation control, grants, Threat, balance simulator.
+import { useState } from 'preact/hooks';
+import { useGame } from '../ui/hooks';
+import { store } from '../state/store';
+import { Card } from '../ui/components/bits';
+import { setMultiplier, skipForward, gameNow, HOUR, formatDuration } from '../core/clock';
+import { advance, nextAutoTimer, nextCommsWindow } from '../core/simulate';
+import { todaysRotation } from '../core/expedition';
+import { simulateRuns, type SimReport } from './balanceSim';
+
+export function DevPanel() {
+  const { state, data, now } = useGame();
+  const { dayKey, rotation } = todaysRotation(data, state, now);
+  const [sim, setSim] = useState<{ label: string; r: SimReport } | null>(null);
+  const [simLoc, setSimLoc] = useState([...data.locations.keys()][0]);
+  const [simFaction, setSimFaction] = useState('brood');
+  const [simRuns, setSimRuns] = useState(100);
+  const [pushTo, setPushTo] = useState(data.balance.expedition.maxPhases);
+  const enabledFactions = [...data.factions.values()].filter((f) => f.enabled);
+
+  const skipTo = (t: number | undefined, label: string) => {
+    if (t === undefined) return store.notify(`No ${label} pending.`);
+    store.act((s) => { s.clock = skipForward(s.clock, t - now + 1); });
+  };
+  const finishAll = () =>
+    store.act((s, d) => {
+      // Jump to each phase end / return in turn. Comms windows still wait for your orders.
+      for (let i = 0; i < 50; i++) {
+        const t = nextAutoTimer(s);
+        if (t === undefined) break;
+        const cur = gameNow(s.clock);
+        if (t > cur) s.clock = skipForward(s.clock, t - cur + 1);
+        advance(d, s, gameNow(s.clock));
+      }
+    });
+
+  const runSim = () => {
+    const ship = state.jumpships[0];
+    const seats = data.jumpships.get(ship.defId)!.seats;
+    const robots = state.robots.slice(0, seats).map((r) => r.uid);
+    const r = simulateRuns(data, state, { locationId: simLoc, factionId: simFaction, jumpshipUid: ship.uid, robotUids: robots, runs: simRuns, pushTo });
+    setSim({ label: `${simRuns} runs · ${data.locations.get(simLoc)!.name} vs ${data.factions.get(simFaction)!.name} · push to phase ${pushTo} · ${ship.name} + ${state.robots.slice(0, seats).map((x) => x.name).join(', ')}`, r });
+  };
+
+  return (
+    <>
+      <h2 style={{ color: 'var(--warn)' }}>Dev tools</h2>
+      <Card class="devbox">
+        <div class="small">Time multiplier (now {state.clock.multiplier}×)</div>
+        <div class="btn-row" style={{ marginTop: 6 }}>
+          {data.balance.dev.timeMultipliers.map((m) => (
+            <button key={m} class={`btn sm ${state.clock.multiplier === m ? 'on' : ''}`} onClick={() => store.act((s) => { s.clock = setMultiplier(s.clock, m); })}>{m}×</button>
+          ))}
+        </div>
+        <div class="btn-row" style={{ marginTop: 8 }}>
+          <button class="btn sm" onClick={() => skipTo(nextCommsWindow(state), 'phase')}>Skip to next comms window</button>
+          <button class="btn sm" onClick={finishAll}>Finish all timers</button>
+          <button class="btn sm" onClick={() => store.act((s) => { s.clock = skipForward(s.clock, HOUR); })}>+1 hour</button>
+          <button class="btn sm" onClick={() => store.act((s) => { s.clock = skipForward(s.clock, 24 * HOUR); })}>+1 day</button>
+          <button class="btn sm" onClick={() => store.act((s) => { s.clock = { multiplier: s.clock.multiplier, anchorReal: Date.now(), anchorGame: Date.now() }; })}>Sync to real time</button>
+        </div>
+        <div class="tiny muted" style={{ marginTop: 6 }}>Game clock is {formatDuration(Math.abs(now - Date.now()))} {now >= Date.now() ? 'ahead of' : 'behind'} real time.</div>
+      </Card>
+
+      <Card class="devbox">
+        <div class="small">Rotation for {dayKey}</div>
+        {[...data.locations.values()].map((loc) => (
+          <div class="row small" key={loc.id} style={{ marginTop: 6 }}>
+            <span>{loc.name}</span>
+            <select
+              value={rotation[loc.id]}
+              onChange={(e) => store.act((s) => {
+                s.rotation.overrides[dayKey] = { ...(s.rotation.overrides[dayKey] ?? {}), [loc.id]: (e.target as HTMLSelectElement).value };
+              })}
+            >
+              {loc.factionRoster.map((f) => <option key={f} value={f}>{data.factions.get(f)!.name}{data.factions.get(f)!.enabled ? '' : ' (disabled)'}</option>)}
+            </select>
+          </div>
+        ))}
+        <div class="btn-row" style={{ marginTop: 8 }}>
+          <button class="btn sm" onClick={() => store.act((s) => { delete s.rotation.overrides[dayKey]; })}>Clear override</button>
+          <button class="btn sm" onClick={() => store.act((s) => { s.rotation.seedSalt = Math.random().toString(36).slice(2, 8); })}>Reroll date seed</button>
+          <button class="btn sm" onClick={() => store.act((s) => { s.rotation.seedSalt = 'signal-drift'; })}>Default seed</button>
+        </div>
+        <div class="tiny muted" style={{ marginTop: 4 }}>Seed salt: {state.rotation.seedSalt}</div>
+      </Card>
+
+      <Card class="devbox">
+        <div class="small">Grant</div>
+        <div class="btn-row" style={{ marginTop: 6 }}>
+          <button class="btn sm" onClick={() => store.act((s, d) => { for (const m of d.materials.values()) if (m.kind === 'material' || m.kind === 'currency') s.materials[m.id] = (s.materials[m.id] ?? 0) + (m.kind === 'currency' ? 1000 : 100); })}>+100 materials, +1000 credits</button>
+          <button class="btn sm" onClick={() => store.act((s, d) => { for (const m of d.materials.values()) if (m.kind === 'cache') s.materials[m.id] = (s.materials[m.id] ?? 0) + 10; })}>+10 caches each</button>
+          <button class="btn sm" onClick={() => store.act((s, d) => { for (const m of d.materials.values()) if (m.kind === 'component') s.materials[m.id] = (s.materials[m.id] ?? 0) + 1; })}>+1 rare components</button>
+          <button class="btn sm" onClick={() => store.act((s, d) => { s.robots.forEach((r) => (r.condition = 'ok')); s.jumpships.forEach((j) => (j.durability = d.jumpships.get(j.defId)!.maxDurability)); })}>Heal all</button>
+        </div>
+      </Card>
+
+      {state.expeditions.length > 0 && (
+        <Card class="devbox">
+          <div class="small">Set Threat</div>
+          {state.expeditions.map((e) => (
+            <div class="row small" key={e.id} style={{ marginTop: 6 }}>
+              <span>{data.locations.get(e.locationId)!.name} ({Math.round(e.threat)})</span>
+              <span class="btn-row">
+                {[0, 50, 80, 99].map((v) => (
+                  <button key={v} class="btn sm" onClick={() => store.act((s) => { const x = s.expeditions.find((y) => y.id === e.id); if (x) x.threat = v; })}>{v}</button>
+                ))}
+              </span>
+            </div>
+          ))}
+        </Card>
+      )}
+
+      <Card class="devbox">
+        <div class="small">Balance simulator (uses your first jumpship and its first robots, healed each run)</div>
+        <div class="row wrap gap" style={{ marginTop: 6 }}>
+          <select value={simLoc} onChange={(e) => setSimLoc((e.target as HTMLSelectElement).value)}>
+            {[...data.locations.values()].map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
+          </select>
+          <select value={simFaction} onChange={(e) => setSimFaction((e.target as HTMLSelectElement).value)}>
+            {enabledFactions.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
+          </select>
+          <select value={pushTo} onChange={(e) => setPushTo(Number((e.target as HTMLSelectElement).value))}>
+            {Array.from({ length: data.balance.expedition.maxPhases }, (_, i) => <option key={i} value={i + 1}>push to {i + 1}</option>)}
+          </select>
+          <input type="number" value={simRuns} min={10} max={10000} style={{ width: 80 }} onChange={(e) => setSimRuns(Number((e.target as HTMLInputElement).value))} />
+          <button class="btn sm" onClick={runSim}>Run</button>
+        </div>
+        {sim && (
+          <pre class="report">
+            {sim.label + '\n'}
+            Forced extraction: {sim.r.forcedPct.toFixed(1)}%{'\n'}
+            Avg phase reached: {sim.r.avgPhaseReached.toFixed(2)} · avg final Threat {sim.r.avgThreat.toFixed(1)}{'\n'}
+            Avg cargo units: {sim.r.avgCargoUnits.toFixed(1)} · credits {sim.r.avgCredits.toFixed(0)} · caches {sim.r.avgCaches.toFixed(2)}{'\n'}
+            Runs with a rare component: {sim.r.rareComponentRuns}{'\n'}
+            Robots damaged: {sim.r.damagedRobotPct.toFixed(1)}% · critical: {sim.r.criticalRobotPct.toFixed(1)}%
+          </pre>
+        )}
+      </Card>
+    </>
+  );
+}

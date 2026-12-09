@@ -1,0 +1,230 @@
+// zod schemas for every data file. Types used across the game are inferred from these,
+// so the JSON files and the code can never drift apart silently.
+import { z } from 'zod';
+
+export const Id = z.string().min(1);
+export const Rarity = z.enum(['common', 'rare', 'legendary', 'exotic']);
+const Range = z.tuple([z.number(), z.number()]);
+const Cost = z.record(z.string(), z.number().nonnegative());
+
+export const ModifierStat = z.enum([
+  'power',
+  'threatGain',
+  'loot',
+  'cargo',
+  'phaseTime',
+  'threatTolerance',
+  'commsWindows',
+  'damageChance',
+]);
+
+export const Modifier = z.object({
+  stat: ModifierStat,
+  op: z.enum(['mult', 'add']),
+  value: z.number(),
+  when: z
+    .object({
+      element: Id.optional(),
+      faction: Id.optional(),
+      solo: z.boolean().optional(),
+      squadSizeMin: z.number().int().optional(),
+    })
+    .optional(),
+});
+
+export const Balance = z.object({
+  rotation: z.object({
+    resetHourLocal: z.number().int().min(0).max(23),
+    epoch: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    maxConsecutiveDays: z.number().int().min(1),
+    coverageWindowDays: z.number().int().min(1),
+  }),
+  expedition: z.object({
+    maxPhases: z.number().int().min(1),
+    returnMinutes: z.number().positive(),
+    commsTimeoutMinutes: z.number().positive(),
+    threatMax: z.number().positive(),
+    threatNoise: Range,
+    durabilityLossPerPhase: z.number().nonnegative(),
+    durabilityLossStrugglingPhase: z.number().nonnegative(),
+    forcedExtraction: z.object({
+      holdLossPct: z.number().min(0).max(1),
+      durabilityLoss: z.number().nonnegative(),
+      robotCriticalChance: z.number().min(0).max(1),
+    }),
+    ratio: z.object({
+      lootMultMin: z.number(),
+      lootMultMax: z.number(),
+      threatMultMin: z.number(),
+      threatMultMax: z.number(),
+      damageChanceBelowRatio1: z.number(),
+      damageChanceCap: z.number(),
+      dominantAt: z.number(),
+      strugglingBelow: z.number(),
+    }),
+    maxDivertsPerWindow: z.number().int().min(0),
+  }),
+  loot: z.object({
+    blueprintChanceByPhase: z.array(z.number()),
+    blueprintBonusPerThreatAbove50: z.number(),
+    rareComponent: z.object({ minPhase: z.number(), minThreat: z.number(), chance: z.number() }),
+    logLinesPerPhase: Range,
+  }),
+  robots: z.object({
+    damagedPowerMult: z.number(),
+    xpPerPhase: z.number(),
+    xpPerLevel: z.number().positive(),
+    powerPerLevel: z.number(),
+    maxLevel: z.number().int(),
+    repairCost: z.object({ damaged: Cost, critical: Cost }),
+  }),
+  jumpships: z.object({ repairCostPerPoint: Cost }),
+  dev: z.object({ timeMultipliers: z.array(z.number().positive()) }),
+});
+
+export const Element = z.object({ id: Id, name: z.string(), color: z.string() });
+
+export const ThreatBehaviour = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('steady') }),
+  z.object({ type: z.literal('escalating'), perPhaseIncrease: z.number() }),
+  z.object({ type: z.literal('adaptive'), lookbackRuns: z.number().int().min(1), sameLoadoutMult: z.number() }),
+]);
+
+export const Faction = z.object({
+  id: Id,
+  name: z.string(),
+  theme: z.string(),
+  color: z.string(),
+  elementMultipliers: z.record(z.string(), z.number()),
+  threatBehaviour: ThreatBehaviour,
+  lootTable: Id,
+  rareComponent: Id.nullable(),
+  enabled: z.boolean(),
+});
+
+export const Location = z.object({
+  id: Id,
+  name: z.string(),
+  system: z.string(),
+  factionRoster: z.array(Id).min(1),
+  phaseMinutes: z.number().positive(),
+  phaseDifficulty: z.array(z.number().positive()).min(1),
+  baseThreatPerPhase: z.number().nonnegative(),
+  planet: z.object({ color: z.string(), size: z.number() }),
+});
+
+export const Material = z.object({
+  id: Id,
+  name: z.string(),
+  kind: z.enum(['currency', 'material', 'component', 'cache']),
+  rarity: Rarity,
+  faction: Id.nullable(),
+  color: z.string(),
+});
+
+export const LootDrop = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('material'), id: Id }),
+  z.object({ kind: z.literal('weapon'), id: Id }),
+]);
+
+export const LootTable = z.object({
+  id: Id,
+  rolls: Range,
+  entries: z
+    .array(
+      z.object({
+        drop: LootDrop,
+        phaseWeights: z.array(z.number().nonnegative()).min(1),
+        qty: Range,
+      }),
+    )
+    .min(1),
+});
+
+export const WeaponDef = z.object({
+  id: Id,
+  name: z.string(),
+  element: Id,
+  rarity: Rarity,
+  family: z.string(),
+  baseDamage: z.number().positive(),
+  faction: Id.nullable(),
+});
+
+export const Chassis = z.object({
+  id: Id,
+  name: z.string(),
+  role: z.string(),
+  basePower: z.number().positive(),
+  cargo: z.number().nonnegative(),
+  modifiers: z.array(Modifier),
+  buildCost: Cost,
+  color: z.string(),
+});
+
+export const JumpshipClass = z.object({ id: Id, name: z.string(), modifiers: z.array(Modifier) });
+
+export const JumpshipDef = z.object({
+  id: Id,
+  name: z.string(),
+  class: Id,
+  seats: z.number().int().min(1).max(3),
+  cargo: z.number().nonnegative(),
+  maxDurability: z.number().positive(),
+  affinity: z.array(Modifier),
+  buildCost: Cost.nullable(),
+});
+
+export const DivertEvent = z.object({
+  id: Id,
+  name: z.string(),
+  weight: z.number().positive(),
+  text: z.string(),
+  outcomes: z
+    .array(
+      z.object({
+        chance: z.number().min(0).max(1),
+        text: z.string(),
+        threat: z.number().optional(),
+        loot: z.object({ table: z.string(), rolls: z.number().int().min(0) }).optional(),
+        robotDamageChance: z.number().min(0).max(1).optional(),
+      }),
+    )
+    .min(1),
+});
+
+export const LogOutcome = z.enum(['dominant', 'even', 'struggling', 'extract', 'forced', 'timeout']);
+export const LogTemplate = z.object({
+  id: Id,
+  faction: z.string(),
+  outcome: LogOutcome,
+  text: z.string(),
+});
+
+export const NameParts = z.object({ prefixes: z.array(z.string()).min(1), numbers: Range });
+
+export const Starter = z.object({
+  materials: Cost,
+  jumpships: z.array(Id),
+  robots: z.array(z.object({ chassis: Id, weapon: Id.nullable() })),
+  weapons: z.array(Id),
+});
+
+export type Modifier = z.infer<typeof Modifier>;
+export type ModifierStat = z.infer<typeof ModifierStat>;
+export type Balance = z.infer<typeof Balance>;
+export type Element = z.infer<typeof Element>;
+export type Faction = z.infer<typeof Faction>;
+export type Location = z.infer<typeof Location>;
+export type Material = z.infer<typeof Material>;
+export type LootTable = z.infer<typeof LootTable>;
+export type WeaponDef = z.infer<typeof WeaponDef>;
+export type Chassis = z.infer<typeof Chassis>;
+export type JumpshipClass = z.infer<typeof JumpshipClass>;
+export type JumpshipDef = z.infer<typeof JumpshipDef>;
+export type DivertEvent = z.infer<typeof DivertEvent>;
+export type LogOutcome = z.infer<typeof LogOutcome>;
+export type LogTemplate = z.infer<typeof LogTemplate>;
+export type NameParts = z.infer<typeof NameParts>;
+export type Starter = z.infer<typeof Starter>;
+export type Rarity = z.infer<typeof Rarity>;

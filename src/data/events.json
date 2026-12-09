@@ -1,0 +1,32 @@
+[
+  {
+    "id": "salvage_cache",
+    "name": "Salvage Cache",
+    "weight": 3,
+    "text": "Sensors ping a drifting supply pod off the main route.",
+    "outcomes": [
+      { "chance": 0.8, "text": "The pod cracks open. Spare parts and credits spill into the hold.", "threat": 5, "loot": { "table": "salvage", "rolls": 2 } },
+      { "chance": 0.2, "text": "Booby-trapped. The pod detonates and lights up every scanner nearby.", "threat": 12 }
+    ]
+  },
+  {
+    "id": "ambush",
+    "name": "Ambush",
+    "weight": 2,
+    "text": "A patrol cuts across your vector. Engage or be engaged.",
+    "outcomes": [
+      { "chance": 0.6, "text": "The squad turns the ambush around and strips the wreckage.", "threat": 10, "loot": { "table": "@faction", "rolls": 1 }, "robotDamageChance": 0.15 },
+      { "chance": 0.4, "text": "The patrol had backup. The squad limps clear under fire.", "threat": 18, "robotDamageChance": 0.3 }
+    ]
+  },
+  {
+    "id": "distress_beacon",
+    "name": "Distress Beacon",
+    "weight": 2,
+    "text": "A weak distress call repeats on an old frequency.",
+    "outcomes": [
+      { "chance": 0.5, "text": "Survivors trade what they carried for a ride out.", "threat": 3, "loot": { "table": "@faction", "rolls": 2 } },
+      { "chance": 0.5, "text": "A decoy. Hostiles converge on the beacon.", "threat": 15 }
+    ]
+  }
+]

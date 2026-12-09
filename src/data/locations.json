@@ -1,0 +1,32 @@
+[
+  {
+    "id": "luna_outpost",
+    "name": "Luna Outpost",
+    "system": "Sol",
+    "factionRoster": ["brood", "concord"],
+    "phaseMinutes": 45,
+    "phaseDifficulty": [100, 150, 220, 310],
+    "baseThreatPerPhase": 16,
+    "planet": { "color": "#b8b8c8", "size": 40 }
+  },
+  {
+    "id": "europa_rift",
+    "name": "Europa Rift",
+    "system": "Sol",
+    "factionRoster": ["brood", "concord"],
+    "phaseMinutes": 45,
+    "phaseDifficulty": [120, 180, 260, 360],
+    "baseThreatPerPhase": 18,
+    "planet": { "color": "#c9a27a", "size": 56 }
+  },
+  {
+    "id": "titan_foundry",
+    "name": "Titan Foundry",
+    "system": "Sol",
+    "factionRoster": ["brood", "concord"],
+    "phaseMinutes": 45,
+    "phaseDifficulty": [140, 210, 300, 420],
+    "baseThreatPerPhase": 20,
+    "planet": { "color": "#e0a640", "size": 64 }
+  }
+]
