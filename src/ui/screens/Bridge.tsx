@@ -1,3 +1,5 @@
+import { QuestTracker } from './Signals';
+import { currentStep } from '../../core/signals';
 import { useGame } from '../hooks';
 import { go } from '../router';
 import { Card, ElementTag, FactionName } from '../components/bits';
@@ -27,8 +29,13 @@ export function Bridge() {
         Today's rotation ({dayKey}). Reroll in {formatDuration(reset - now)}.
         {overridden && <span class="warn"> Dev override active.</span>}
       </p>
+      <QuestTracker />
       {[...data.locations.values()].map((loc) => {
         const fid = rotation[loc.id];
+        const signalHere = state.signals.some((sig) => {
+          const st = currentStep(data, sig);
+          return st && (st.location === 'any' || st.location === loc.id) && (st.faction === 'any' || st.faction === fid);
+        });
         const f = data.factions.get(fid)!;
         const weak = Object.entries(f.elementMultipliers).filter(([, m]) => m > 1);
         const res = Object.entries(f.elementMultipliers).filter(([, m]) => m < 1);
@@ -38,6 +45,7 @@ export function Bridge() {
               <span class="row gap">
                 {loc.art && <img class="sprite" src={artUrl(loc.art)} width={32} height={32} alt="" />}
                 <strong>{loc.name}</strong>
+                {signalHere && <span class="tag" style={{ color: 'var(--exotic)' }}>◆ signal step</span>}
               </span>
               <FactionName data={data} id={fid} />
             </div>

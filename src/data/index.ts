@@ -15,6 +15,8 @@ import roomsJson from './rooms.json';
 import blueprintsJson from './blueprints.json';
 import chassisJson from './chassis.json';
 import traitsJson from './traits.json';
+import signalChainsJson from './signalChains.json';
+import soundsJson from './sounds.json';
 import jumpshipClassesJson from './jumpshipClasses.json';
 import jumpshipsJson from './jumpships.json';
 import eventsJson from './events.json';
@@ -37,6 +39,8 @@ export interface RawData {
   blueprints: unknown;
   chassis: unknown;
   traits: unknown;
+  signalChains: unknown;
+  sounds: unknown;
   jumpshipClasses: unknown;
   jumpships: unknown;
   events: unknown;
@@ -58,6 +62,8 @@ export const rawData: RawData = {
   blueprints: blueprintsJson,
   chassis: chassisJson,
   traits: traitsJson,
+  signalChains: signalChainsJson,
+  sounds: soundsJson,
   jumpshipClasses: jumpshipClassesJson,
   jumpships: jumpshipsJson,
   events: eventsJson,
@@ -81,6 +87,9 @@ export interface GameData {
   blueprints: ById<S.Blueprint>;
   chassis: ById<S.Chassis>;
   traits: ById<S.Trait>;
+  /** Keyed by exotic weapon id; "*" is the fallback chain. */
+  signalChains: Map<string, S.SignalChain>;
+  sounds: Record<S.SoundId, S.SoundDef>;
   jumpshipClasses: ById<S.JumpshipClass>;
   jumpships: ById<S.JumpshipDef>;
   events: S.DivertEvent[];
@@ -123,6 +132,8 @@ export function buildGameData(raw: RawData): GameData {
     blueprints: byId('blueprints', parse('blueprints', z.array(S.Blueprint), raw.blueprints)),
     chassis: byId('chassis', parse('chassis', z.array(S.Chassis), raw.chassis)),
     traits: byId('traits', parse('traits', z.array(S.Trait), raw.traits)),
+    sounds: parse('sounds', z.object(Object.fromEntries(S.SoundId.options.map((id) => [id, S.SoundDef])) as Record<S.SoundId, typeof S.SoundDef>), raw.sounds),
+    signalChains: new Map(parse('signalChains', z.array(S.SignalChain), raw.signalChains).map((c) => [c.weapon, c])),
     jumpshipClasses: byId('jumpshipClasses', parse('jumpshipClasses', z.array(S.JumpshipClass), raw.jumpshipClasses)),
     jumpships: byId('jumpships', parse('jumpships', z.array(S.JumpshipDef), raw.jumpships)),
     events: parse('events', z.array(S.DivertEvent), raw.events),
@@ -195,12 +206,25 @@ function crossCheck(d: GameData) {
     if (t.earn.type === 'runsWithElement') need(d.elements, t.earn.element, `traits.json ${t.id}.earn.element`, 'element');
   }
   checkCost(d.balance.robots.memoryCoreInstallCost, 'balance.json robots.memoryCoreInstallCost');
+  checkCost(d.balance.signals.duplicateSalvage, 'balance.json signals.duplicateSalvage');
+  if (!d.signalChains.has('*')) errors.push('signalChains.json: needs a fallback chain with "weapon": "*"');
+  for (const c of d.signalChains.values()) {
+    const where = `signalChains.json ${c.weapon}`;
+    if (c.weapon !== '*' && d.weapons.get(c.weapon)?.rarity !== 'exotic') errors.push(`${where}: "${c.weapon}" is not an exotic weapon`);
+    c.steps.forEach((st, i) => {
+      if (st.location !== 'any') need(d.locations, st.location, `${where}.steps[${i}].location`, 'location');
+      if (st.faction !== 'any') need(d.factions, st.faction, `${where}.steps[${i}].faction`, 'faction');
+      need(d.elements, st.element, `${where}.steps[${i}].element`, 'element');
+      if (st.minPhase > d.balance.expedition.maxPhases) errors.push(`${where}.steps[${i}].minPhase is deeper than maxPhases`);
+    });
+  }
   for (const c of d.jumpshipClasses.values()) checkMods(c.modifiers, `jumpshipClasses.json ${c.id}.modifiers`);
   for (const j of d.jumpships.values()) {
     need(d.jumpshipClasses, j.class, `jumpships.json ${j.id}.class`, 'class');
     checkMods(j.affinity, `jumpships.json ${j.id}.affinity`);
   }
   for (const e of d.events) {
+    (e.factions ?? []).forEach((f) => need(d.factions, f, `events.json ${e.id}.factions`, 'faction'));
     e.outcomes.forEach((o, i) => {
       if (o.loot && o.loot.table !== '@faction') need(d.lootTables, o.loot.table, `events.json ${e.id}.outcomes[${i}].loot.table`, 'loot table');
     });

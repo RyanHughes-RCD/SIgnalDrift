@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest';
+import { CURRENT_VERSION } from '../src/state/types';
 import { data, fresh, T0, withRooms } from './helpers';
 import { acquireBlueprint, blueprintChance, commission, deposit, progress, rollBlueprint, startConstruction, startDecode, cancelConstruction } from '../src/core/hangar';
 import { advance } from '../src/core/simulate';
@@ -99,7 +100,7 @@ test('a v3 save migrates forward with blueprints and constructions', () => {
   delete v3.blueprints;
   delete v3.constructions;
   const out = parseSave(JSON.stringify(v3));
-  expect(out.version).toBe(5);
+  expect(out.version).toBe(CURRENT_VERSION);
   expect(out.blueprints.map((b) => b.blueprintId)).toEqual(['bp_mule_skiff']);
   expect(out.constructions).toEqual([]);
 });

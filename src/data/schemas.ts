@@ -128,6 +128,14 @@ export const Balance = z.object({
     ),
   }),
   blueprints: z.object({ duplicateSalvage: Cost }),
+  signals: z.object({
+    /** Chance per phase (index = phase - 1) that a phase drops an Exotic Signal. */
+    dropChanceByPhase: z.array(z.number().min(0).max(1)),
+    /** What a signal for an exotic you already own or track turns into. */
+    duplicateSalvage: Cost,
+  }),
+  /** Local notifications (only while the app is still running in the background). */
+  notifications: z.object({ criticalWarningHours: z.number().nonnegative() }),
   dev: z.object({ timeMultipliers: z.array(z.number().positive()) }),
 });
 
@@ -152,6 +160,7 @@ export const RoomDef = z.object({
     storageBonus: PerLevel.optional(),
     decodeHours: PerLevel.optional(),
     workshopSlots: PerLevel.optional(),
+    signalDecodeHours: PerLevel.optional(),
   }),
   art: Art.optional(),
 });
@@ -305,6 +314,10 @@ export const DivertEvent = z.object({
   id: Id,
   name: z.string(),
   weight: z.number().positive(),
+  /** Only offered against these factions (omit = any). */
+  factions: z.array(Id).optional(),
+  /** Only offered at this phase or deeper. */
+  minPhase: z.number().int().min(1).optional(),
   text: z.string(),
   outcomes: z
     .array(
@@ -314,6 +327,10 @@ export const DivertEvent = z.object({
         threat: z.number().optional(),
         loot: z.object({ table: z.string(), rolls: z.number().int().min(0) }).optional(),
         robotDamageChance: z.number().min(0).max(1).optional(),
+        /** Jumpship durability lost. */
+        durability: z.number().optional(),
+        /** Chance the outcome recovers an Exotic Signal. */
+        signalChance: z.number().min(0).max(1).optional(),
       }),
     )
     .min(1),
@@ -326,6 +343,47 @@ export const LogTemplate = z.object({
   outcome: LogOutcome,
   text: z.string(),
 });
+
+/** One breadcrumb step: an expedition condition checked when the squad gets home. */
+export const SignalStep = z.object({
+  /** Location id, or "any". */
+  location: z.string(),
+  /** Faction id, or "any". */
+  faction: z.string(),
+  minPhase: z.number().int().min(1),
+  /** At least one robot must carry a weapon of this element. */
+  element: Id.optional(),
+  /** The run must not end in forced extraction. */
+  noForced: z.boolean().optional(),
+  /** Fragment text revealed when the step is completed. */
+  fragment: z.string(),
+});
+
+export const SignalChain = z.object({
+  /** Exotic weapon id, or "*" for the chain used by any exotic without its own. */
+  weapon: z.string(),
+  name: z.string(),
+  intro: z.string(),
+  steps: z.array(SignalStep).min(1),
+});
+
+/** A sound hook. `file` (under public/) wins when present; otherwise a tiny synth blip plays as a placeholder. */
+export const SoundDef = z.object({
+  file: z.string().optional(),
+  synth: z.object({
+    wave: z.enum(['sine', 'square', 'sawtooth', 'triangle']),
+    /** Frequencies in Hz; 0 is a rest. */
+    notes: z.array(z.number().nonnegative()).min(1),
+    noteMs: z.number().positive(),
+    gain: z.number().min(0).max(1),
+  }),
+  /** Vibration pattern in ms (Android). */
+  vibrate: z.array(z.number().int().nonnegative()).optional(),
+});
+export const SoundId = z.enum([
+  'tap', 'launch', 'commsOpen', 'returnHome', 'forced', 'pullCommon', 'pullRare', 'pullLegendary', 'pullExotic',
+  'traitEarned', 'robotDestroyed', 'signalStep', 'signalUnlocked', 'jobDone', 'error',
+]);
 
 export const NameParts = z.object({ prefixes: z.array(z.string()).min(1), numbers: Range });
 
@@ -352,6 +410,10 @@ export type RoomDef = z.infer<typeof RoomDef>;
 export type Blueprint = z.infer<typeof Blueprint>;
 export type Chassis = z.infer<typeof Chassis>;
 export type Trait = z.infer<typeof Trait>;
+export type SignalStep = z.infer<typeof SignalStep>;
+export type SignalChain = z.infer<typeof SignalChain>;
+export type SoundDef = z.infer<typeof SoundDef>;
+export type SoundId = z.infer<typeof SoundId>;
 export type TraitEarn = z.infer<typeof TraitEarn>;
 export type JumpshipClass = z.infer<typeof JumpshipClass>;
 export type JumpshipDef = z.infer<typeof JumpshipDef>;

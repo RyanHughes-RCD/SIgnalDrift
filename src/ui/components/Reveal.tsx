@@ -5,6 +5,7 @@ import type { PullResult } from '../../core/gacha';
 import { RARITIES } from '../../core/gacha';
 import { Sprite } from './Sprite';
 import { ElementTag, RarityTag } from './bits';
+import { sfx } from '../../platform/sfx';
 
 const RARITY_COLOR: Record<string, string> = { common: '#9a9aa8', rare: '#4f9dff', legendary: '#c77dff', exotic: '#ffd34d' };
 
@@ -13,6 +14,10 @@ export function Reveal({ data, results, cacheColor, cacheArt, reduceMotion, onCl
   const hasExotic = best === 'exotic';
   const [stage, setStage] = useState<'charge' | 'exotic' | 'shown'>(reduceMotion ? 'shown' : 'charge');
   const [count, setCount] = useState(reduceMotion ? results.length : 0);
+
+  useEffect(() => {
+    if (stage === 'shown') sfx(({ common: 'pullCommon', rare: 'pullRare', legendary: 'pullLegendary', exotic: 'pullExotic' } as const)[best]);
+  }, [stage === 'shown']);
 
   useEffect(() => {
     if (stage === 'charge') {

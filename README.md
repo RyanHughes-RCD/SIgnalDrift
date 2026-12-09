@@ -29,8 +29,10 @@ All content and numbers live in `src/data/*.json`. Edit and reload; no code chan
 | `perks.json` | Weapon perks (any modifier, with conditions such as faction, weakness, solo) and exotic intrinsics |
 | `materials.json`, `weapons.json`, `chassis.json`, `jumpships.json`, `jumpshipClasses.json` | Items, robots, ships |
 | `traits.json` | Earned robot traits: how each is earned (`earn`) and what it does (`modifiers`). Robot repair/build times, the 24h critical window, trait slots and Memory Core install cost are under `robots` in `balance.json`; workshop slots per Engineering Bay level are in `rooms.json` |
-| `events.json` | Divert events and their outcomes |
-| `logTemplates.json`, `names.json` | Flavour text |
+| `events.json` | Divert events and their outcomes. Optional `factions` and `minPhase` filters; outcomes can change Threat (negative lowers it), damage robots, hurt or repair the hull (`durability`), roll loot, or roll an Exotic Signal (`signalChance`) |
+| `signalChains.json` | Exotic Signal quests: one chain per exotic weapon, plus a `"*"` fallback. Each step is location + faction (or `any`) + minimum phase, optional element and no-forced-extraction rule, and the fragment text it reveals. Signal drop chances and duplicate salvage are under `signals` in `balance.json`; decode hours per Signal Decoder level are in `rooms.json` |
+| `sounds.json` | Sound and vibration hooks. Each event has a placeholder synth blip; add `"file": "audio/x.mp3"` (under `public/`) to use a real sound |
+| `logTemplates.json`, `names.json` | Flavour text. Log lines can use `{robot}`, `{weapon}`, `{ship}`, `{location}`, `{faction}`, `{phase}`; a run doesn't repeat a line until it has used every one for that outcome |
 | `starter.json` | What a new game starts with, including the starting hull segments and room layout |
 
 Every file is validated at startup (`src/data/schemas.ts`). A typo shows an error naming the file and field instead of the game.
@@ -48,4 +50,10 @@ Settings → Dev tools (on by default in `npm run dev`). Build with `VITE_DEVTOO
 - Hangar: force a blueprint drop (per blueprint), fill all constructions; "Finish all timers" also completes decodes
 - Gacha: +shards/tokens, unlock all Exotic Signals, reset pity, and a 10,000-pull simulator (rarity split, average and max pulls to Legendary/Exotic, featured share)
 - Robots: make an idle robot critical (starts its 24h countdown), destroy counting-down robots now (leaves Memory Cores), finish workshop jobs, give every robot a trait
+- Signals: grant an Exotic Signal, decode all signals now, complete the current step of every signal, play every sound, send a test notification
 - Balance simulator: N runs at a location/faction, pushing to a chosen phase, with forced-extraction rate and loot averages
+
+## Install and notifications
+
+- The production build registers a service worker (`public/sw.js`), so the game works offline and Android Chrome offers "Install app". Settings → App shows an Install button when the browser allows it.
+- Notifications (Settings → App) cover comms windows, returns, finished decodes and workshop jobs, signal progress, and robots close to being lost. Without a push server they only fire while the app is still running (open or in the background); a fully closed app can't notify.

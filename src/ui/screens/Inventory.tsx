@@ -1,4 +1,5 @@
 import { useState } from 'preact/hooks';
+import { QuestTracker } from './Signals';
 import { useGame } from '../hooks';
 import { Card, ElementTag, RarityTag } from '../components/bits';
 import { Sprite } from '../components/Sprite';
@@ -44,17 +45,7 @@ export function Inventory() {
           </div>
         );
       })}
-      {state.signals.length > 0 && (
-        <>
-          <h2>Exotic Signals ({state.signals.length})</h2>
-          {state.signals.map((sig) => (
-            <Card key={sig.uid}>
-              <div class="row"><span style={{ color: 'var(--exotic)' }}>Encrypted signal</span><RarityTag rarity="exotic" /></div>
-              <div class="tiny muted" style={{ marginTop: 4 }}>Decodes into {data.weapons.get(sig.weaponDefId)?.name}. Needs the Signal Decoder room (coming with the mothership rooms and quest chain).</div>
-            </Card>
-          ))}
-        </>
-      )}
+      <QuestTracker />
       <h2>Weapons ({state.weapons.length})</h2>
       <div class="row gap" style={{ marginBottom: 8 }}>
         <select value={el} onChange={(e) => setEl((e.target as HTMLSelectElement).value)}>

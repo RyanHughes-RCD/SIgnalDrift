@@ -5,8 +5,20 @@
     "weight": 3,
     "text": "Sensors ping a drifting supply pod off the main route.",
     "outcomes": [
-      { "chance": 0.8, "text": "The pod cracks open. Spare parts and credits spill into the hold.", "threat": 5, "loot": { "table": "salvage", "rolls": 2 } },
-      { "chance": 0.2, "text": "Booby-trapped. The pod detonates and lights up every scanner nearby.", "threat": 12 }
+      {
+        "chance": 0.8,
+        "text": "The pod cracks open. Spare parts and credits spill into the hold.",
+        "threat": 5,
+        "loot": {
+          "table": "salvage",
+          "rolls": 2
+        }
+      },
+      {
+        "chance": 0.2,
+        "text": "Booby-trapped. The pod detonates and lights up every scanner nearby.",
+        "threat": 12
+      }
     ]
   },
   {
@@ -15,8 +27,22 @@
     "weight": 2,
     "text": "A patrol cuts across your vector. Engage or be engaged.",
     "outcomes": [
-      { "chance": 0.6, "text": "The squad turns the ambush around and strips the wreckage.", "threat": 10, "loot": { "table": "@faction", "rolls": 1 }, "robotDamageChance": 0.15 },
-      { "chance": 0.4, "text": "The patrol had backup. The squad limps clear under fire.", "threat": 18, "robotDamageChance": 0.3 }
+      {
+        "chance": 0.6,
+        "text": "The squad turns the ambush around and strips the wreckage.",
+        "threat": 10,
+        "loot": {
+          "table": "@faction",
+          "rolls": 1
+        },
+        "robotDamageChance": 0.15
+      },
+      {
+        "chance": 0.4,
+        "text": "The patrol had backup. The squad limps clear under fire.",
+        "threat": 18,
+        "robotDamageChance": 0.3
+      }
     ]
   },
   {
@@ -25,8 +51,113 @@
     "weight": 2,
     "text": "A weak distress call repeats on an old frequency.",
     "outcomes": [
-      { "chance": 0.5, "text": "Survivors trade what they carried for a ride out.", "threat": 3, "loot": { "table": "@faction", "rolls": 2 } },
-      { "chance": 0.5, "text": "A decoy. Hostiles converge on the beacon.", "threat": 15 }
+      {
+        "chance": 0.5,
+        "text": "Survivors trade what they carried for a ride out.",
+        "threat": 3,
+        "loot": {
+          "table": "@faction",
+          "rolls": 2
+        }
+      },
+      {
+        "chance": 0.5,
+        "text": "A decoy. Hostiles converge on the beacon.",
+        "threat": 15
+      }
+    ]
+  },
+  {
+    "id": "brood_nest",
+    "name": "Brood Nest",
+    "weight": 2,
+    "factions": [
+      "brood"
+    ],
+    "minPhase": 2,
+    "text": "Thermal scans show a nest pulsing under the rock. Something valuable is being digested in there.",
+    "outcomes": [
+      {
+        "chance": 0.55,
+        "text": "The squad burns a path in and out before the nest wakes. The hold is sticky but full.",
+        "threat": 14,
+        "loot": {
+          "table": "@faction",
+          "rolls": 3
+        }
+      },
+      {
+        "chance": 0.45,
+        "text": "The nest wakes. Acid rains on the hull as the squad pulls back.",
+        "threat": 20,
+        "robotDamageChance": 0.25,
+        "durability": 10
+      }
+    ]
+  },
+  {
+    "id": "concord_relay",
+    "name": "Concord Relay",
+    "weight": 2,
+    "factions": [
+      "concord"
+    ],
+    "text": "An unguarded Concord relay tower. Its logic cores are humming with patrol routes.",
+    "outcomes": [
+      {
+        "chance": 0.6,
+        "text": "The squad spoofs the relay. Patrols reroute away from you.",
+        "threat": -10
+      },
+      {
+        "chance": 0.4,
+        "text": "The relay flags the intrusion and broadcasts your silhouette sector-wide.",
+        "threat": 16
+      }
+    ]
+  },
+  {
+    "id": "derelict_jumpship",
+    "name": "Derelict Jumpship",
+    "weight": 2,
+    "text": "A jumpship hull tumbles past, running lights long dead.",
+    "outcomes": [
+      {
+        "chance": 0.7,
+        "text": "The squad strips its plating and patches the jumpship on the way back.",
+        "threat": 6,
+        "durability": -15,
+        "loot": {
+          "table": "salvage",
+          "rolls": 1
+        }
+      },
+      {
+        "chance": 0.3,
+        "text": "Its reactor was not as dead as it looked. The blast scorches your hull.",
+        "threat": 8,
+        "durability": 20
+      }
+    ]
+  },
+  {
+    "id": "static_echo",
+    "name": "Static Echo",
+    "weight": 1,
+    "minPhase": 3,
+    "text": "Every channel fills with the same impossible static, layered nine times over.",
+    "outcomes": [
+      {
+        "chance": 0.5,
+        "text": "The squad records the echo. Under the noise, a structured signal.",
+        "threat": 10,
+        "signalChance": 0.25
+      },
+      {
+        "chance": 0.5,
+        "text": "The static resolves into a scream. Every hostile in range turns to look.",
+        "threat": 18
+      }
     ]
   }
 ]

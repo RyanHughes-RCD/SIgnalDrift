@@ -133,3 +133,28 @@ pre.report { white-space: pre-wrap; font-size: 11px; background: var(--panel-2);
 .reveal-card .wname { color: var(--text); font-weight: 700; font-size: 13px; margin: 4px 0; }
 @keyframes pop { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 .reduce-motion .reveal-cache, .reduce-motion .reveal-card, .reduce-motion .flash { animation: none !important; }
+
+/* ---- Milestone 6: juice ---- */
+.screen-enter { animation: screen-in .22s ease-out; }
+@keyframes screen-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.btn, .nav button { transition: transform .08s ease, filter .12s ease; }
+.btn:active:not(:disabled), .nav button:active { transform: scale(.95); filter: brightness(1.25); }
+.card.tap { transition: transform .1s ease; }
+.card.tap:active { transform: scale(.985); }
+.card.alert { animation: alert-glow 1.6s ease-in-out infinite alternate; }
+@keyframes alert-glow { from { box-shadow: 0 0 0 1px var(--event) inset; } to { box-shadow: 0 0 0 1px var(--event) inset, 0 0 14px 1px color-mix(in srgb, var(--event) 45%, transparent); } }
+.bar > span { transition: width .4s ease; }
+.bar.threat.hot > span { animation: threat-hot .7s ease-in-out infinite alternate; }
+@keyframes threat-hot { to { filter: brightness(1.6); } }
+.log div.fresh { animation: log-in .5s ease-out; }
+@keyframes log-in { from { background: rgba(79,227,255,.18); transform: translateX(-6px); opacity: 0; } to { background: transparent; transform: none; opacity: 1; } }
+.toast { animation: toast-in .25s ease-out; }
+@keyframes toast-in { from { transform: translate(-50%, 12px); opacity: 0; } }
+.nav .badge { animation: badge-bob 1.2s ease-in-out infinite; }
+@keyframes badge-bob { 50% { transform: translateY(-2px); } }
+.signal-card { border-color: color-mix(in srgb, var(--exotic) 55%, var(--line)); background: linear-gradient(160deg, rgba(255,211,77,.06), transparent 60%), var(--panel); }
+ol.steps { margin: 8px 0; padding-left: 20px; }
+ol.steps li { margin: 6px 0; }
+ol.steps li.current { color: var(--text); }
+ol.steps li.locked { opacity: .6; }
+body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after { animation: none !important; transition: none !important; }

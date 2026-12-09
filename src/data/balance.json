@@ -234,5 +234,20 @@
       "scrap": 50,
       "credits": 300
     }
+  },
+  "signals": {
+    "dropChanceByPhase": [
+      0,
+      0,
+      0.004,
+      0.01
+    ],
+    "duplicateSalvage": {
+      "masterwork_shard": 10,
+      "credits": 500
+    }
+  },
+  "notifications": {
+    "criticalWarningHours": 2
   }
 }
