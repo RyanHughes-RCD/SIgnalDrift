@@ -309,7 +309,7 @@ export function MothershipCanvas(props: CanvasProps) {
           ctx.fillStyle = '#1a2337';
           for (let k = 8; k < CELL - 4; k += 10) ctx.fillRect(cx + k, cy + CELL / 2, 4, 1);
           ctx.fillStyle = sel ? '#4fe3ff' : '#3a4a68';
-          ctx.font = '16px ui-monospace, monospace';
+          ctx.font = "18px 'Pixeloid Sans', ui-monospace, monospace";
           ctx.textAlign = 'center';
           ctx.fillText('+', cx + CELL / 2, cy + CELL / 2 + 5);
           if (sel) {
@@ -357,7 +357,7 @@ export function MothershipCanvas(props: CanvasProps) {
         ctx.fillRect(rx + 6, ry + 1, Math.min(18, rw / 4), 2);
         ctx.globalAlpha = 1;
 
-        ctx.font = '10px ui-monospace, monospace';
+        ctx.font = "9px 'Pixeloid Sans', ui-monospace, monospace";
         ctx.textAlign = 'center';
         // Name stencilled on a small plate at the bottom
         const lines = wrapText(ctx, def.name, rw - 12);
@@ -378,7 +378,7 @@ export function MothershipCanvas(props: CanvasProps) {
         const drawsPower = (def.power[room.level - 1] ?? 0) > 0;
         if (st && drawsPower && p.fx.powerEfficiency < 1) {
           ctx.fillStyle = (Math.floor(t / 400) % 2 || !moving) ? '#ffc24d' : '#7a5a10';
-          ctx.font = '12px ui-monospace, monospace';
+          ctx.font = "9px 'Pixeloid Sans', ui-monospace, monospace";
           ctx.textAlign = 'left';
           ctx.fillText('⚡', rx + 5, ry + rh - band - 6);
         }

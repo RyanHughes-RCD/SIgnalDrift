@@ -57,3 +57,7 @@ Settings → Dev tools (on by default in `npm run dev`). Build with `VITE_DEVTOO
 
 - The production build registers a service worker (`public/sw.js`), so the game works offline and Android Chrome offers "Install app". Settings → App shows an Install button when the browser allows it.
 - Notifications (Settings → App) cover comms windows, returns, finished decodes and workshop jobs, signal progress, and robots close to being lost. Without a push server they only fire while the app is still running (open or in the background); a fully closed app can't notify.
+
+## Credits
+
+- Font: [Pixeloid](https://ggbot.net/fonts/) by GGBotNet, SIL Open Font License 1.1 (`public/fonts/OFL.txt`).

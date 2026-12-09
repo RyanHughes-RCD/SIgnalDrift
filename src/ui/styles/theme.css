@@ -1,3 +1,9 @@
+/* Pixeloid by GGBotNet (SIL Open Font License, see public/fonts/OFL.txt). Its pixel grid is 9px per em,
+   so sizes are kept to multiples of 4.5px (9, 13.5, 18) where possible to stay crisp. */
+@font-face { font-family: 'Pixeloid Sans'; src: url('/fonts/PixeloidSans.ttf') format('truetype'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Pixeloid Sans'; src: url('/fonts/PixeloidSansBold.ttf') format('truetype'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'Pixeloid Mono'; src: url('/fonts/PixeloidMono.ttf') format('truetype'); font-display: swap; }
+
 :root {
   --bg: #05070d;
   --panel: #0c1220;
@@ -18,7 +24,11 @@
   --legendary: #c77dff;
   --exotic: #ffd34d;
   --radius: 10px;
-  font-family: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace;
+  font-family: 'Pixeloid Sans', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 13.5px;
+  -webkit-font-smoothing: none;
+  -moz-osx-font-smoothing: grayscale;
+  font-synthesis: none;
   color: var(--text);
   background: var(--bg);
   -webkit-tap-highlight-color: transparent;
@@ -30,20 +40,20 @@ button, select, input { font: inherit; color: inherit; }
 #app { max-width: 520px; margin: 0 auto; min-height: 100%; display: flex; flex-direction: column; position: relative; }
 
 .topbar { position: sticky; top: 0; z-index: 5; background: rgba(5,7,13,.92); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); padding: calc(env(safe-area-inset-top) + 6px) 10px 6px; }
-.resources { display: flex; gap: 10px; flex-wrap: wrap; font-size: 12px; }
+.resources { display: flex; gap: 10px; flex-wrap: wrap; font-size: 13.5px; }
 .res { display: inline-flex; align-items: center; gap: 4px; }
 .dot { width: 8px; height: 8px; display: inline-block; border-radius: 2px; }
-.clockline { font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; margin-top: 4px; }
+.clockline { font-size: 9px; color: var(--muted); display: flex; justify-content: space-between; margin-top: 4px; }
 .speed { color: var(--warn); }
 
 main { flex: 1; padding: 12px 10px 90px; }
 .nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 520px; display: grid; grid-template-columns: repeat(5, 1fr); background: var(--panel); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); z-index: 5; }
-.nav button { background: none; border: 0; padding: 10px 0 8px; font-size: 11px; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.nav button { background: none; border: 0; padding: 10px 0 8px; font-size: 9px; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 3px; }
 .nav button.on { color: var(--accent); }
-.nav .badge { background: var(--event); color: #000; border-radius: 8px; padding: 0 5px; font-size: 10px; }
+.nav .badge { background: var(--event); color: #000; border-radius: 8px; padding: 0 5px; font-size: 9px; }
 
-h1 { font-size: 18px; margin: 4px 0 12px; letter-spacing: .04em; }
-h2 { font-size: 14px; margin: 18px 0 8px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+h1 { font-size: 18px; font-weight: 700; margin: 4px 0 12px; letter-spacing: .04em; }
+h2 { font-size: 13.5px; font-weight: 400; margin: 18px 0 8px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
 .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; margin-bottom: 10px; }
 .card.tap { cursor: pointer; }
 .card.tap:active { background: var(--panel-2); }
@@ -51,8 +61,8 @@ h2 { font-size: 14px; margin: 18px 0 8px; color: var(--muted); text-transform: u
 .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .col { display: flex; flex-direction: column; gap: 4px; }
 .muted { color: var(--muted); }
-.small { font-size: 12px; }
-.tiny { font-size: 11px; }
+.small { font-size: 13.5px; }
+.tiny { font-size: 9px; line-height: 1.5; }
 .good { color: var(--good); }
 .bad { color: var(--bad); }
 .warn { color: var(--warn); }
@@ -66,7 +76,7 @@ h2 { font-size: 14px; margin: 18px 0 8px; color: var(--muted); text-transform: u
 .btn.primary { background: var(--accent); color: #001018; border-color: var(--accent); font-weight: 700; }
 .btn.danger { border-color: var(--bad); color: var(--bad); }
 .btn.event { border-color: var(--event); color: var(--event); }
-.btn.sm { padding: 5px 8px; font-size: 12px; }
+.btn.sm { padding: 5px 8px; font-size: 9px; }
 .btn.on { border-color: var(--accent); color: var(--accent); }
 .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
 .btn-row .btn { flex: 1; }
@@ -77,22 +87,22 @@ select, input[type=text], input[type=number] { background: var(--panel-2); borde
 .bar.threat > span { background: linear-gradient(90deg, var(--warn), var(--bad)); }
 .bar.dur > span { background: var(--good); }
 
-.tag { display: inline-block; font-size: 10px; padding: 1px 6px; border-radius: 4px; border: 1px solid currentColor; text-transform: uppercase; letter-spacing: .05em; }
+.tag { display: inline-block; font-size: 9px; padding: 1px 6px; border-radius: 4px; border: 1px solid currentColor; text-transform: uppercase; letter-spacing: .05em; }
 .rarity-common { color: var(--muted); }
 .rarity-rare { color: var(--rare); }
 .rarity-legendary { color: var(--legendary); }
 .rarity-exotic { color: var(--exotic); }
 
-table.grid { width: 100%; border-collapse: collapse; font-size: 12px; }
+table.grid { width: 100%; border-collapse: collapse; font-size: 9px; }
 table.grid th, table.grid td { text-align: right; padding: 4px 4px; border-bottom: 1px solid var(--line); }
 table.grid th:first-child, table.grid td:first-child { text-align: left; }
 table.grid th { color: var(--muted); font-weight: normal; }
 
-.log { font-size: 12px; line-height: 1.45; }
+.log { font-size: 9px; line-height: 1.6; }
 .log div { padding: 3px 0; border-bottom: 1px dashed #18233a; display: flow-root; }
 .log .t { color: var(--muted); margin-right: 6px; }
 
-.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: 80px; background: var(--panel-2); border: 1px solid var(--bad); color: var(--text); padding: 10px 14px; border-radius: 8px; z-index: 20; max-width: 90%; font-size: 13px; }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: 80px; background: var(--panel-2); border: 1px solid var(--bad); color: var(--text); padding: 10px 14px; border-radius: 8px; z-index: 20; max-width: 90%; font-size: 13.5px; }
 .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.7); z-index: 30; display: flex; align-items: center; justify-content: center; padding: 20px; }
 .modal { background: var(--panel); border: 1px solid var(--accent); border-radius: var(--radius); padding: 16px; max-width: 420px; width: 100%; }
 
@@ -110,13 +120,13 @@ table.grid th { color: var(--muted); font-weight: normal; }
 .pips i.on { background: var(--accent); border-color: var(--accent); }
 .devbox { border-color: var(--warn); }
 .devbox h2 { color: var(--warn); }
-pre.report { white-space: pre-wrap; font-size: 11px; background: var(--panel-2); padding: 8px; border-radius: 6px; }
+pre.report { white-space: pre-wrap; font-family: 'Pixeloid Mono', ui-monospace, monospace; font-size: 9px; background: var(--panel-2); padding: 8px; border-radius: 6px; }
 
 /* ---- Milestone 2: decryption ---- */
 .nav { grid-template-columns: repeat(6, 1fr); }
 .tabs { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 10px; }
 .tabs .btn { white-space: nowrap; }
-.perk { font-size: 12px; padding: 6px 0; border-top: 1px dashed #18233a; }
+.perk { font-size: 9px; padding: 6px 0; border-top: 1px dashed #18233a; }
 .perk .name { font-weight: 700; }
 .perk.intrinsic .name { color: var(--exotic); }
 
@@ -133,7 +143,7 @@ pre.report { white-space: pre-wrap; font-size: 11px; background: var(--panel-2);
 .reveal-card.rarity-rare { border-color: var(--rare); box-shadow: 0 0 12px rgba(79,157,255,.35); }
 .reveal-card.rarity-legendary { border-color: var(--legendary); box-shadow: 0 0 16px rgba(199,125,255,.5); }
 .reveal-card.rarity-exotic { border-color: var(--exotic); box-shadow: 0 0 24px rgba(255,211,77,.7); }
-.reveal-card .wname { color: var(--text); font-weight: 700; font-size: 13px; margin: 4px 0; }
+.reveal-card .wname { color: var(--text); font-weight: 700; font-size: 13.5px; margin: 4px 0; }
 @keyframes pop { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 .reduce-motion .reveal-cache, .reduce-motion .reveal-card, .reduce-motion .flash { animation: none !important; }
 
