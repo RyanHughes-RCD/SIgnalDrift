@@ -78,7 +78,7 @@ export function SquadBuilder({ locationId }: { locationId: string }) {
           <Card key={r.uid} class={on ? 'alert' : ''}>
             <div class="row" onClick={() => !isBusy && r.condition !== 'critical' && toggle(r.uid)} style={{ cursor: 'pointer' }}>
               <span class="row gap">
-                <Sprite kind="robot" color={chassis.color} accent={wdef ? data.elements.get(wdef.element)!.color : '#333'} dim={isBusy} size={32} art={pickVariant(chassis.art, r.uid)} />
+                <Sprite kind="robot" color={chassis.color} accent={wdef ? data.elements.get(wdef.element)!.color : '#333'} dim={isBusy} size={32} art={pickVariant(chassis.art, r.uid)} condition={r.condition} />
                 <span class="col">
                   <span>{r.name} <span class="tiny muted">Lv{r.level} {chassis.name}</span></span>
                   <span class="tiny">

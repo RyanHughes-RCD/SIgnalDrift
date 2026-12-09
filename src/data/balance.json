@@ -78,7 +78,8 @@
     "memoryCoreInstallCost": {
       "credits": 300,
       "alloy_ingot": 5
-    }
+    },
+    "memoryCoreArt": "art/robots/memory_core.png"
   },
   "jumpships": {
     "repairCostPerPoint": {

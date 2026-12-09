@@ -1,6 +1,7 @@
 [
   {
     "id": "acid_scarred",
+    "art": "art/traits/acid_scarred.png",
     "name": "Acid-Scarred",
     "description": "Survived a Brood run at Threat 80+. Shrugs off acid, but swarms rattle it.",
     "color": "#9be564",
@@ -32,6 +33,7 @@
   },
   {
     "id": "packrat",
+    "art": "art/traits/packrat.png",
     "name": "Packrat",
     "description": "Came home with a full hold 3 times. Carries more, fights a little worse.",
     "color": "#e8c170",
@@ -55,6 +57,7 @@
   },
   {
     "id": "lone_signal",
+    "art": "art/traits/lone_signal.png",
     "name": "Lone Signal",
     "description": "The only robot to come home intact. Stronger alone, weaker in a squad.",
     "color": "#c58cff",
@@ -84,6 +87,7 @@
   },
   {
     "id": "arc_tuned",
+    "art": "art/traits/arc_tuned.png",
     "name": "Arc-Tuned",
     "description": "10 runs carrying an Arc weapon. More Arc damage.",
     "color": "#bfe3ff",

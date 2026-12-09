@@ -2,6 +2,8 @@
 // so the JSON files and the code can never drift apart silently.
 import { z } from 'zod';
 
+export const Art = z.string().regex(/^art\/[a-z0-9_\/-]+\.png$/);
+
 export const Id = z.string().min(1);
 export const Rarity = z.enum(['common', 'rare', 'legendary', 'exotic']);
 const Range = z.tuple([z.number(), z.number()]);
@@ -86,6 +88,7 @@ export const Balance = z.object({
     maxTraits: z.number().int().min(1),
     maxHistory: z.number().int().min(1),
     memoryCoreInstallCost: Cost,
+    memoryCoreArt: Art.optional(),
   }),
   jumpships: z.object({ repairCostPerPoint: Cost }),
   gacha: z.object({
@@ -129,7 +132,6 @@ export const Balance = z.object({
 });
 
 // Path to a sprite under public/, e.g. "art/weapons/static_lance.png". Optional: without it the placeholder is drawn.
-export const Art = z.string().regex(/^art\/[a-z0-9_\/-]+\.png$/);
 
 const PerLevel = z.array(z.number());
 export const RoomDef = z.object({
