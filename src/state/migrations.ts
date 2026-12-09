@@ -37,6 +37,26 @@ export const migrations: Record<number, (save: AnySave, data: GameData) => AnySa
       constructions: [],
     };
   },
+  // v4 -> v5 (Milestone 5): robot traits and lineage, critical timers, Memory Cores, Engineering Bay jobs.
+  4: (save, data) => {
+    const now = save.lastSimulatedAt ?? 0;
+    const hours = data.balance.robots.criticalDestroyHours;
+    const busy = new Set((save.expeditions ?? []).flatMap((e: any) => e.robotUids ?? []));
+    return {
+      ...save,
+      version: 5,
+      robots: (save.robots ?? []).map((r: any) => ({
+        ...r,
+        traits: [],
+        pendingTraits: [],
+        lineage: [],
+        // Critical robots already at home get the full 24 hours from the moment of the update.
+        ...(r.condition === 'critical' && !busy.has(r.uid) ? { destroyAt: now + hours * 3_600_000 } : {}),
+      })),
+      memoryCores: [],
+      workshop: [],
+    };
+  },
 };
 
 export function migrate(save: AnySave, data: GameData): AnySave {

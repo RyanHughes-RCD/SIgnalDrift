@@ -1,0 +1,107 @@
+[
+  {
+    "id": "acid_scarred",
+    "name": "Acid-Scarred",
+    "description": "Survived a Brood run at Threat 80+. Shrugs off acid, but swarms rattle it.",
+    "color": "#9be564",
+    "enabled": true,
+    "earn": {
+      "type": "survivedThreat",
+      "faction": "brood",
+      "threatMin": 80,
+      "count": 1
+    },
+    "modifiers": [
+      {
+        "stat": "damageChance",
+        "op": "mult",
+        "value": 0.6,
+        "when": {
+          "faction": "brood"
+        }
+      },
+      {
+        "stat": "threatTolerance",
+        "op": "add",
+        "value": -5,
+        "when": {
+          "faction": "brood"
+        }
+      }
+    ]
+  },
+  {
+    "id": "packrat",
+    "name": "Packrat",
+    "description": "Came home with a full hold 3 times. Carries more, fights a little worse.",
+    "color": "#e8c170",
+    "enabled": true,
+    "earn": {
+      "type": "fullHoldExtracts",
+      "count": 3
+    },
+    "modifiers": [
+      {
+        "stat": "cargo",
+        "op": "add",
+        "value": 6
+      },
+      {
+        "stat": "power",
+        "op": "mult",
+        "value": 0.95
+      }
+    ]
+  },
+  {
+    "id": "lone_signal",
+    "name": "Lone Signal",
+    "description": "The only robot to come home intact. Stronger alone, weaker in a squad.",
+    "color": "#c58cff",
+    "enabled": true,
+    "earn": {
+      "type": "lastStanding",
+      "count": 1
+    },
+    "modifiers": [
+      {
+        "stat": "power",
+        "op": "mult",
+        "value": 1.3,
+        "when": {
+          "solo": true
+        }
+      },
+      {
+        "stat": "power",
+        "op": "mult",
+        "value": 0.9,
+        "when": {
+          "squadSizeMin": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "arc_tuned",
+    "name": "Arc-Tuned",
+    "description": "10 runs carrying an Arc weapon. More Arc damage.",
+    "color": "#bfe3ff",
+    "enabled": true,
+    "earn": {
+      "type": "runsWithElement",
+      "element": "arc",
+      "count": 10
+    },
+    "modifiers": [
+      {
+        "stat": "power",
+        "op": "mult",
+        "value": 1.2,
+        "when": {
+          "element": "arc"
+        }
+      }
+    ]
+  }
+]

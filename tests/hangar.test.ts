@@ -92,14 +92,14 @@ test('blueprints come home in the hold', () => {
   expect(r.blueprintRuns).toBeLessThan(120);
 });
 
-test('a v3 save migrates to v4 with blueprints and constructions', () => {
+test('a v3 save migrates forward with blueprints and constructions', () => {
   const v4: any = fresh();
   const v3: any = structuredClone(v4);
   v3.version = 3;
   delete v3.blueprints;
   delete v3.constructions;
   const out = parseSave(JSON.stringify(v3));
-  expect(out.version).toBe(4);
+  expect(out.version).toBe(5);
   expect(out.blueprints.map((b) => b.blueprintId)).toEqual(['bp_mule_skiff']);
   expect(out.constructions).toEqual([]);
 });

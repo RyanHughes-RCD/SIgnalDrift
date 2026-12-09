@@ -2,7 +2,7 @@
 // Bump CURRENT_VERSION and add a migration in migrations.ts whenever this shape changes.
 import { z } from 'zod';
 
-export const CURRENT_VERSION = 4;
+export const CURRENT_VERSION = 5;
 
 const Counts = z.record(z.string(), z.number());
 
@@ -16,6 +16,8 @@ export const ExoticSignal = z.object({ uid: z.string(), weaponDefId: z.string(),
 
 export const RobotCondition = z.enum(['ok', 'damaged', 'critical']);
 
+export const HistoryEntry = z.object({ expeditionId: z.string(), at: z.number(), locationId: z.string(), factionId: z.string(), lines: z.array(z.string()) });
+
 export const Robot = z.object({
   uid: z.string(),
   name: z.string(),
@@ -24,9 +26,43 @@ export const Robot = z.object({
   xp: z.number(),
   weaponUid: z.string().nullable(),
   condition: RobotCondition,
-  history: z.array(z.object({ expeditionId: z.string(), at: z.number(), locationId: z.string(), factionId: z.string(), lines: z.array(z.string()) })),
+  history: z.array(HistoryEntry),
   counters: Counts,
+  traits: z.array(z.string()),
+  /** Traits earned while all trait slots were full; the player can swap one in or dismiss it. */
+  pendingTraits: z.array(z.string()),
+  /** Game time a critical robot is destroyed unless a repair has started. */
+  destroyAt: z.number().optional(),
+  /** Names of the robots whose Memory Cores this one carries, oldest first. */
+  lineage: z.array(z.string()),
 });
+
+/** What a destroyed robot leaves behind. */
+export const MemoryCore = z.object({
+  uid: z.string(),
+  robotName: z.string(),
+  chassisId: z.string(),
+  level: z.number().int(),
+  traits: z.array(z.string()),
+  history: z.array(HistoryEntry),
+  lineage: z.array(z.string()),
+  destroyedAt: z.number(),
+});
+
+/** A timed Engineering Bay job. */
+export const WorkshopJob = z.discriminatedUnion('kind', [
+  z.object({ uid: z.string(), kind: z.literal('repair'), robotUid: z.string(), startedAt: z.number(), endsAt: z.number() }),
+  z.object({
+    uid: z.string(),
+    kind: z.literal('build'),
+    chassisId: z.string(),
+    /** Memory Core installed into the new chassis, with the one trait it carries forward. */
+    core: MemoryCore.optional(),
+    coreTrait: z.string().optional(),
+    startedAt: z.number(),
+    endsAt: z.number(),
+  }),
+]);
 
 export const JumpshipInstance = z.object({ uid: z.string(), defId: z.string(), name: z.string(), durability: z.number() });
 
@@ -71,7 +107,7 @@ export const BlueprintEntry = z.object({
 export const Construction = z.object({ uid: z.string(), blueprintId: z.string(), deposited: Counts, startedAt: z.number() });
 
 export const SaveState = z.object({
-  version: z.literal(4),
+  version: z.literal(5),
   createdAt: z.number(),
   clock: z.object({ multiplier: z.number().positive(), anchorReal: z.number(), anchorGame: z.number() }),
   lastSeen: z.object({ real: z.number(), game: z.number() }),
@@ -91,6 +127,8 @@ export const SaveState = z.object({
   ship: z.object({ segments: z.number().int(), rooms: z.array(RoomInstance) }),
   blueprints: z.array(BlueprintEntry),
   constructions: z.array(Construction),
+  memoryCores: z.array(MemoryCore),
+  workshop: z.array(WorkshopJob),
 });
 
 export type LogEntry = z.infer<typeof LogEntry>;
@@ -101,6 +139,9 @@ export type RoomInstance = z.infer<typeof RoomInstance>;
 export type BlueprintEntry = z.infer<typeof BlueprintEntry>;
 export type Construction = z.infer<typeof Construction>;
 export type Robot = z.infer<typeof Robot>;
+export type MemoryCore = z.infer<typeof MemoryCore>;
+export type WorkshopJob = z.infer<typeof WorkshopJob>;
+export type HistoryEntry = z.infer<typeof HistoryEntry>;
 export type RobotCondition = z.infer<typeof RobotCondition>;
 export type JumpshipInstance = z.infer<typeof JumpshipInstance>;
 export type Hold = z.infer<typeof Hold>;

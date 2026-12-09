@@ -82,10 +82,13 @@ export function SquadBuilder({ locationId }: { locationId: string }) {
                 <span class="col">
                   <span>{r.name} <span class="tiny muted">Lv{r.level} {chassis.name}</span></span>
                   <span class="tiny">
-                    {isBusy ? <span class="muted">Deployed</span> : r.condition === 'ok' ? <span class="good">Ready</span> : <span class="bad">{r.condition}</span>}
+                    {isBusy ? <span class="muted">{state.workshop.some((j) => j.kind === 'repair' && j.robotUid === r.uid) ? 'In repair' : 'Deployed'}</span> : r.condition === 'ok' ? <span class="good">Ready</span> : <span class="bad">{r.condition}</span>}
                     {mult > 1 && <span class="good"> · weakness ×{mult}</span>}
                     {mult < 1 && <span class="bad"> · resisted ×{mult}</span>}
                   </span>
+                  {r.traits.length > 0 && (
+                    <span class="tiny">{r.traits.map((t) => <span key={t} class="tag" style={{ color: data.traits.get(t)?.color, marginRight: 4 }}>{data.traits.get(t)?.name}</span>)}</span>
+                  )}
                 </span>
               </span>
               <span class={`btn sm ${on ? 'on' : ''}`}>{on ? 'Assigned' : isBusy ? '—' : 'Assign'}</span>

@@ -66,6 +66,18 @@
         "scrap": 60,
         "credits": 150
       }
+    },
+    "repairMinutes": {
+      "damaged": 20,
+      "critical": 90
+    },
+    "buildMinutes": 45,
+    "criticalDestroyHours": 24,
+    "maxTraits": 3,
+    "maxHistory": 30,
+    "memoryCoreInstallCost": {
+      "credits": 300,
+      "alloy_ingot": 5
     }
   },
   "jumpships": {
@@ -149,7 +161,10 @@
   "ship": {
     "segmentCols": 2,
     "segmentRows": 3,
-    "art": { "bow": "art/ship/bow.png", "stern": "art/ship/stern.png" },
+    "art": {
+      "bow": "art/ship/bow.png",
+      "stern": "art/ship/stern.png"
+    },
     "maxSegments": 8,
     "extensionCosts": [
       {

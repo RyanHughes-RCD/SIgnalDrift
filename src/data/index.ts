@@ -14,6 +14,7 @@ import perksJson from './perks.json';
 import roomsJson from './rooms.json';
 import blueprintsJson from './blueprints.json';
 import chassisJson from './chassis.json';
+import traitsJson from './traits.json';
 import jumpshipClassesJson from './jumpshipClasses.json';
 import jumpshipsJson from './jumpships.json';
 import eventsJson from './events.json';
@@ -35,6 +36,7 @@ export interface RawData {
   rooms: unknown;
   blueprints: unknown;
   chassis: unknown;
+  traits: unknown;
   jumpshipClasses: unknown;
   jumpships: unknown;
   events: unknown;
@@ -55,6 +57,7 @@ export const rawData: RawData = {
   rooms: roomsJson,
   blueprints: blueprintsJson,
   chassis: chassisJson,
+  traits: traitsJson,
   jumpshipClasses: jumpshipClassesJson,
   jumpships: jumpshipsJson,
   events: eventsJson,
@@ -77,6 +80,7 @@ export interface GameData {
   rooms: ById<S.RoomDef>;
   blueprints: ById<S.Blueprint>;
   chassis: ById<S.Chassis>;
+  traits: ById<S.Trait>;
   jumpshipClasses: ById<S.JumpshipClass>;
   jumpships: ById<S.JumpshipDef>;
   events: S.DivertEvent[];
@@ -118,6 +122,7 @@ export function buildGameData(raw: RawData): GameData {
     rooms: byId('rooms', parse('rooms', z.array(S.RoomDef), raw.rooms)),
     blueprints: byId('blueprints', parse('blueprints', z.array(S.Blueprint), raw.blueprints)),
     chassis: byId('chassis', parse('chassis', z.array(S.Chassis), raw.chassis)),
+    traits: byId('traits', parse('traits', z.array(S.Trait), raw.traits)),
     jumpshipClasses: byId('jumpshipClasses', parse('jumpshipClasses', z.array(S.JumpshipClass), raw.jumpshipClasses)),
     jumpships: byId('jumpships', parse('jumpships', z.array(S.JumpshipDef), raw.jumpships)),
     events: parse('events', z.array(S.DivertEvent), raw.events),
@@ -184,6 +189,12 @@ function crossCheck(d: GameData) {
     checkMods(c.modifiers, `chassis.json ${c.id}.modifiers`);
     checkCost(c.buildCost, `chassis.json ${c.id}.buildCost`);
   }
+  for (const t of d.traits.values()) {
+    checkMods(t.modifiers, `traits.json ${t.id}.modifiers`);
+    if (t.earn.type === 'survivedThreat') need(d.factions, t.earn.faction, `traits.json ${t.id}.earn.faction`, 'faction');
+    if (t.earn.type === 'runsWithElement') need(d.elements, t.earn.element, `traits.json ${t.id}.earn.element`, 'element');
+  }
+  checkCost(d.balance.robots.memoryCoreInstallCost, 'balance.json robots.memoryCoreInstallCost');
   for (const c of d.jumpshipClasses.values()) checkMods(c.modifiers, `jumpshipClasses.json ${c.id}.modifiers`);
   for (const j of d.jumpships.values()) {
     need(d.jumpshipClasses, j.class, `jumpships.json ${j.id}.class`, 'class');

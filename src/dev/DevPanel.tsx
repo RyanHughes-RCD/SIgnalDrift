@@ -9,6 +9,8 @@ import { todaysRotation } from '../core/expedition';
 import { simulateRuns, type SimReport } from './balanceSim';
 import { simulateGacha, unlockSignal, type GachaSimReport } from '../core/gacha';
 import { acquireBlueprint, remaining } from '../core/hangar';
+import { destroyRobot, grantTrait, startCriticalTimer } from '../core/engineering';
+import { busyUids } from '../core/expedition';
 
 export function DevPanel() {
   const { state, data, now } = useGame();
@@ -103,8 +105,31 @@ export function DevPanel() {
             <button key={b.id} class="btn sm" onClick={() => store.act((s, d, t) => { const r = acquireBlueprint(d, s, b.id, t); store.notify(`${d.jumpships.get(b.jumpship)!.name} blueprint: ${r}`); })}>Force blueprint: {data.jumpships.get(b.jumpship)!.name}</button>
           ))}
           <button class="btn sm" onClick={() => store.act((s, d) => { for (const c of s.constructions) Object.entries(remaining(d, c)).forEach(([id, n]) => (c.deposited[id] = (c.deposited[id] ?? 0) + n)); })}>Fill all constructions</button>
-          <button class="btn sm" onClick={() => store.act((s, d) => { s.robots.forEach((r) => (r.condition = 'ok')); s.jumpships.forEach((j) => (j.durability = d.jumpships.get(j.defId)!.maxDurability)); })}>Heal all</button>
+          <button class="btn sm" onClick={() => store.act((s, d) => { s.robots.forEach((r) => { r.condition = 'ok'; r.destroyAt = undefined; }); s.jumpships.forEach((j) => (j.durability = d.jumpships.get(j.defId)!.maxDurability)); })}>Heal all</button>
         </div>
+      </Card>
+
+      <Card class="devbox">
+        <div class="small">Robots (Milestone 5)</div>
+        <div class="btn-row" style={{ marginTop: 6 }}>
+          <button class="btn sm" onClick={() => store.act((s, d, t) => {
+            const busy = busyUids(s);
+            const r = s.robots.find((x) => !busy.has(x.uid) && x.condition !== 'critical');
+            if (!r) throw new Error('No idle healthy robot.');
+            r.condition = 'critical';
+            startCriticalTimer(d, r, t);
+          })}>Make an idle robot critical</button>
+          <button class="btn sm" onClick={() => store.act((s, _d, t) => {
+            const doomed = s.robots.filter((r) => r.destroyAt !== undefined && !s.workshop.some((j) => j.kind === 'repair' && j.robotUid === r.uid));
+            if (!doomed.length) throw new Error('No robot is counting down.');
+            doomed.forEach((r) => destroyRobot(s, r.uid, t));
+          })}>Destroy counting-down robots now</button>
+          <button class="btn sm" onClick={() => store.act((s, _d, t) => { s.workshop.forEach((j) => (j.endsAt = Math.min(j.endsAt, t))); })}>Finish workshop jobs</button>
+          {[...data.traits.values()].map((tr) => (
+            <button key={tr.id} class="btn sm" onClick={() => store.act((s, d) => { s.robots.forEach((r) => grantTrait(d, r, tr.id)); })}>Give all: {tr.name}</button>
+          ))}
+        </div>
+        <div class="tiny muted" style={{ marginTop: 4 }}>"Finish all timers" also completes workshop jobs, but never runs a 24h countdown out. Use +1 day or the button above for that.</div>
       </Card>
 
       {state.expeditions.length > 0 && (

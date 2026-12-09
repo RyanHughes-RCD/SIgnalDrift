@@ -3,6 +3,7 @@
 import type { GameData } from '../data';
 import type { SaveState } from '../state/types';
 import { activeExpeditions, nextEventAt, processEvent } from './expedition';
+import { nextEngineeringEvent, processEngineeringEvent } from './engineering';
 import { finishDecode } from './hangar';
 
 const MAX_EVENTS = 10_000;
@@ -17,6 +18,13 @@ export function advance(data: GameData, state: SaveState, now: number): number {
     }
     for (const b of state.blueprints) {
       if (b.status === 'decoding' && b.decodeEndsAt !== undefined && b.decodeEndsAt <= now && (!next || b.decodeEndsAt < next.at)) next = { at: b.decodeEndsAt, id: b.uid };
+    }
+    const deployed = new Set(activeExpeditions(state).flatMap((e) => e.robotUids));
+    const eng = nextEngineeringEvent(state, deployed);
+    if (eng && eng.at <= now && (!next || eng.at < next.at)) {
+      processEngineeringEvent(data, state, eng);
+      processed++;
+      continue;
     }
     if (!next) break;
     const exp = state.expeditions.find((e) => e.id === next!.id);
@@ -36,6 +44,8 @@ export function nextAutoTimer(state: SaveState): number | undefined {
     if (at !== undefined && (t === undefined || at < t)) t = at;
   }
   for (const b of state.blueprints) if (b.status === 'decoding' && b.decodeEndsAt !== undefined && (t === undefined || b.decodeEndsAt < t)) t = b.decodeEndsAt;
+  // Workshop jobs count; a critical robot's destruction deliberately doesn't, so "finish all timers" never kills a robot.
+  for (const j of state.workshop) if (t === undefined || j.endsAt < t) t = j.endsAt;
   return t;
 }
 

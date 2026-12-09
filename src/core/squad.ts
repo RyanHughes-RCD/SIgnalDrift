@@ -4,6 +4,7 @@ import type { Modifier } from '../data/schemas';
 import type { SaveState, Robot } from '../state/types';
 import { applyMods, matches, type ModContext } from './modifiers';
 import { weaponPowerMult } from './weapons';
+import { traitMods } from './engineering';
 
 export interface RobotPower {
   uid: string;
@@ -64,14 +65,15 @@ export function squadStats(
     const elementMult = element ? (faction.elementMultipliers[element] ?? 1) : 1;
     const perkMods = (weapon?.inst.perks ?? []).flatMap((id) => data.perks.get(id)?.modifiers ?? []);
     const ctx: ModContext = { element: element ?? undefined, faction: factionId, squadSize, weakness: elementMult > 1 };
-    for (const m of [...chassis.modifiers, ...perkMods]) {
+    const robotMods = [...chassis.modifiers, ...perkMods, ...traitMods(data, r)];
+    for (const m of robotMods) {
       if (m.stat !== 'power' && matches(m, ctx)) allMods.push({ ...m, when: undefined });
     }
     const levelMult = 1 + balance.robots.powerPerLevel * (r.level - 1);
     const conditionMult = r.condition === 'ok' ? 1 : balance.robots.damagedPowerMult;
     const masterworkMult = weapon ? weaponPowerMult(data, weapon.inst) : 1;
     const raw = chassis.basePower * levelMult * (weapon?.def.baseDamage ?? UNARMED_DAMAGE) * masterworkMult * elementMult * conditionMult;
-    const power = applyMods(raw, [...chassis.modifiers, ...perkMods, ...shipMods], 'power', ctx);
+    const power = applyMods(raw, [...robotMods, ...shipMods], 'power', ctx);
     return { uid: r.uid, name: r.name, element, elementMult, power };
   });
 

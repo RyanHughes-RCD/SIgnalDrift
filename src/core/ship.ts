@@ -151,6 +151,10 @@ export interface ShipEffects {
   /** Caches per pull on the standard banner, or null when there's no Decryption Bay. */
   standardCachesPerPull: number | null;
   robotRepairMult: number | null;
+  /** Parallel Engineering Bay jobs (0 without the room). */
+  workshopSlots: number;
+  /** Multiplier on Engineering job time, or null without the room. */
+  workshopTimeMult: number | null;
   shipRepairMult: number | null;
   storageCap: number;
   decodeHours: number | null;
@@ -220,6 +224,9 @@ export function shipEffects(data: GameData, state: SaveState): ShipEffects {
     previewDays: bridge ? lvl(bridge.def.effects.previewDays, bridge.room.level) : 0,
     standardCachesPerPull,
     robotRepairMult: engMult,
+    // Engineering Bay jobs: parallel slots, and time scales with the room's power efficiency.
+    workshopSlots: eng ? lvl(eng.def.effects.workshopSlots ?? [1], eng.room.level) : 0,
+    workshopTimeMult: eng ? 1 / Math.max(Math.min(eng.efficiency, 1.5), 0.01) : null,
     // Ship repairs need a Hangar; an adjacent Engineering Bay discounts them too.
     shipRepairMult: hangar ? (eng && eng.repairCostMult < 1 ? eng.repairCostMult : 1) : null,
     storageCap,

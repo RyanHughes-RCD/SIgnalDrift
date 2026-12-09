@@ -78,6 +78,14 @@ export const Balance = z.object({
     powerPerLevel: z.number(),
     maxLevel: z.number().int(),
     repairCost: z.object({ damaged: Cost, critical: Cost }),
+    /** Minutes in the Engineering Bay, before the room's efficiency. */
+    repairMinutes: z.object({ damaged: z.number().positive(), critical: z.number().positive() }),
+    buildMinutes: z.number().positive(),
+    /** A critical robot is destroyed this long after it gets home unless a repair has started. */
+    criticalDestroyHours: z.number().positive(),
+    maxTraits: z.number().int().min(1),
+    maxHistory: z.number().int().min(1),
+    memoryCoreInstallCost: Cost,
   }),
   jumpships: z.object({ repairCostPerPoint: Cost }),
   gacha: z.object({
@@ -141,6 +149,7 @@ export const RoomDef = z.object({
     dockingBays: PerLevel.optional(),
     storageBonus: PerLevel.optional(),
     decodeHours: PerLevel.optional(),
+    workshopSlots: PerLevel.optional(),
   }),
   art: Art.optional(),
 });
@@ -241,6 +250,29 @@ export const Chassis = z.object({
   art: z.array(Art).optional(),
 });
 
+/** How a robot earns a trait. Checked when it gets home from a run. */
+export const TraitEarn = z.discriminatedUnion('type', [
+  // Came home not critical from a run against this faction that reached this Threat.
+  z.object({ type: z.literal('survivedThreat'), faction: Id, threatMin: z.number(), count: z.number().int().min(1) }),
+  // Came home with the hold at cargo capacity.
+  z.object({ type: z.literal('fullHoldExtracts'), count: z.number().int().min(1) }),
+  // The only robot in a squad of 2+ that did not come home critical.
+  z.object({ type: z.literal('lastStanding'), count: z.number().int().min(1) }),
+  // Runs finished carrying a weapon of this element.
+  z.object({ type: z.literal('runsWithElement'), element: Id, count: z.number().int().min(1) }),
+]);
+
+export const Trait = z.object({
+  id: Id,
+  name: z.string(),
+  description: z.string(),
+  color: z.string(),
+  enabled: z.boolean(),
+  earn: TraitEarn,
+  modifiers: z.array(Modifier),
+  art: Art.optional(),
+});
+
 export const JumpshipClass = z.object({ id: Id, name: z.string(), modifiers: z.array(Modifier) });
 
 export const JumpshipDef = z.object({
@@ -317,6 +349,8 @@ export type Perk = z.infer<typeof Perk>;
 export type RoomDef = z.infer<typeof RoomDef>;
 export type Blueprint = z.infer<typeof Blueprint>;
 export type Chassis = z.infer<typeof Chassis>;
+export type Trait = z.infer<typeof Trait>;
+export type TraitEarn = z.infer<typeof TraitEarn>;
 export type JumpshipClass = z.infer<typeof JumpshipClass>;
 export type JumpshipDef = z.infer<typeof JumpshipDef>;
 export type DivertEvent = z.infer<typeof DivertEvent>;

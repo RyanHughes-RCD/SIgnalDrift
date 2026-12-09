@@ -95,7 +95,7 @@
     "unique": true,
     "enabled": true,
     "color": "#ffb84d",
-    "description": "Repair robots. Upgrades cut repair costs.",
+    "description": "Build and repair robots, install Memory Cores. Each level adds a workshop slot and cuts repair costs.",
     "costs": [
       {
         "scrap": 120,
@@ -124,6 +124,11 @@
         1,
         0.85,
         0.7
+      ],
+      "workshopSlots": [
+        1,
+        2,
+        3
       ]
     }
   },

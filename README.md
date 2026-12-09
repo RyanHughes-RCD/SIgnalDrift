@@ -28,6 +28,7 @@ All content and numbers live in `src/data/*.json`. Edit and reload; no code chan
 | `blueprints.json` | Jumpship blueprints: which ship, rarity, drop weight, minimum phase, whether it must be decoded, construction cost |
 | `perks.json` | Weapon perks (any modifier, with conditions such as faction, weakness, solo) and exotic intrinsics |
 | `materials.json`, `weapons.json`, `chassis.json`, `jumpships.json`, `jumpshipClasses.json` | Items, robots, ships |
+| `traits.json` | Earned robot traits: how each is earned (`earn`) and what it does (`modifiers`). Robot repair/build times, the 24h critical window, trait slots and Memory Core install cost are under `robots` in `balance.json`; workshop slots per Engineering Bay level are in `rooms.json` |
 | `events.json` | Divert events and their outcomes |
 | `logTemplates.json`, `names.json` | Flavour text |
 | `starter.json` | What a new game starts with, including the starting hull segments and room layout |
@@ -46,4 +47,5 @@ Settings → Dev tools (on by default in `npm run dev`). Build with `VITE_DEVTOO
 - Mothership: +1 hull segment (free)
 - Hangar: force a blueprint drop (per blueprint), fill all constructions; "Finish all timers" also completes decodes
 - Gacha: +shards/tokens, unlock all Exotic Signals, reset pity, and a 10,000-pull simulator (rarity split, average and max pulls to Legendary/Exotic, featured share)
+- Robots: make an idle robot critical (starts its 24h countdown), destroy counting-down robots now (leaves Memory Cores), finish workshop jobs, give every robot a trait
 - Balance simulator: N runs at a location/faction, pushing to a chosen phase, with forced-extraction rate and loot averages
