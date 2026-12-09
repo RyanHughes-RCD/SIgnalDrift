@@ -25,7 +25,7 @@ function sprite(path: string | undefined): HTMLImageElement | null {
 }
 
 
-// ---- Space backdrop: pixel nebula in blue, purple and green, drawn once at low resolution ----
+// ---- Space backdrop: soft nebula in blue, purple and green, drawn once at low resolution and smoothed when scaled up ----
 const NEB_W = 120;
 const NEB_H = 240;
 const NEBULA_COLORS = ['#2f5bff', '#2bb3ff', '#7b3cff', '#b03cff', '#1fd18a', '#3cff9e'];
@@ -47,21 +47,12 @@ function makeNebula(): HTMLCanvasElement {
     for (const dy of [-NEB_H, 0, NEB_H]) {
       const grd = g.createRadialGradient(x, y + dy, 0, x, y + dy, r);
       grd.addColorStop(0, col + Math.round(a * 255).toString(16).padStart(2, '0'));
+      grd.addColorStop(0.5, col + Math.round(a * 0.45 * 255).toString(16).padStart(2, '0'));
       grd.addColorStop(1, col + '00');
       g.fillStyle = grd;
       g.fillRect(x - r, y + dy - r, r * 2, r * 2);
     }
   }
-  // Dither: knock out a sparse pixel pattern so the upscaled clouds read as pixel art, not a blur.
-  const img = g.getImageData(0, 0, NEB_W, NEB_H);
-  for (let i = 0; i < img.data.length; i += 4) {
-    const px = (i / 4) % NEB_W;
-    const py = Math.floor(i / 4 / NEB_W);
-    const a = img.data[i + 3];
-    const threshold = ((px * 7 + py * 13) % 16) * 2;
-    img.data[i + 3] = a < threshold ? 0 : Math.round(a / 24) * 24;
-  }
-  g.putImageData(img, 0, 0);
   return c;
 }
 
@@ -171,7 +162,13 @@ export function MothershipCanvas(props: CanvasProps) {
         const scale = Math.max(W / NEB_W, 3);
         const th = NEB_H * scale;
         const off = (nebY * th) % th;
+        // Smooth scaling (and a blur where supported) keeps the cloud edges soft; pixel art elsewhere stays crisp.
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.filter = 'blur(6px)';
         for (let yy = off - th; yy < H; yy += th) ctx.drawImage(nebula, 0, Math.round(yy), Math.round(NEB_W * scale), Math.round(th));
+        ctx.filter = 'none';
+        ctx.imageSmoothingEnabled = false;
       }
       const planetImg = sprite(p.planetArt);
       if (p.planetColor || planetImg) {
