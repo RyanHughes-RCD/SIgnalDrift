@@ -8,7 +8,7 @@ import { newId, type Rng } from './rng';
 import { decoderBusy } from './hangar';
 import { shipEffects } from './ship';
 import { unlockSignal } from './gacha';
-import { rotationFor, dayKeyFor, dayIndex, dayKeyFromIndex } from './rotation';
+import { rotationForState, dayKeyFor, dayIndex, dayKeyFromIndex } from './rotation';
 
 export function chainFor(data: GameData, weaponDefId: string): SignalChain {
   return data.signalChains.get(weaponDefId) ?? data.signalChains.get('*')!;
@@ -30,7 +30,7 @@ export function describeStep(data: GameData, st: SignalStep): string {
 
 /** Which locations satisfy a step's location + faction on a given day. */
 export function stepLocationsOn(data: GameData, state: SaveState, st: SignalStep, dayKey: string): string[] {
-  const rot = rotationFor(data, state.rotation.seedSalt, state.rotation.overrides, dayKey);
+  const rot = rotationForState(data, state, dayKey);
   return Object.entries(rot)
     .filter(([loc, fac]) => (st.location === 'any' || st.location === loc) && (st.faction === 'any' || st.faction === fac))
     .map(([loc]) => loc);

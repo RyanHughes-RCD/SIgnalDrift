@@ -7,6 +7,8 @@
   },
   "expedition": {
     "maxPhases": 4,
+    "encounterMinutes": 5,
+    "revealOnReturnFrom": "rare",
     "returnMinutes": 15,
     "commsTimeoutMinutes": 360,
     "threatMax": 100,
@@ -45,11 +47,7 @@
       "minPhase": 4,
       "minThreat": 0,
       "chance": 0.11
-    },
-    "logLinesPerPhase": [
-      1,
-      3
-    ]
+    }
   },
   "robots": {
     "damagedPowerMult": 0.6,
@@ -267,5 +265,154 @@
   "notifications": {
     "criticalWarningHours": 2
   },
-  "backupReminderDays": 7
+  "backupReminderDays": 7,
+  "incursion": {
+    "enabled": true,
+    "weekStartsOn": 1,
+    "locations": 3,
+    "modifiers": [
+      {
+        "stat": "power",
+        "op": "mult",
+        "value": 0.8
+      },
+      {
+        "stat": "loot",
+        "op": "mult",
+        "value": 1.5
+      },
+      {
+        "stat": "threatGain",
+        "op": "mult",
+        "value": 1.1
+      }
+    ],
+    "banner": {
+      "name": "Incursion: {faction}",
+      "cachesPerPull": 2,
+      "featuredShare": 0.85,
+      "legendaryHard": 25
+    }
+  },
+  "starMap": {
+    "startSystem": "Sol",
+    "links": {
+      "Sol": [
+        "Cindra"
+      ],
+      "Cindra": [
+        "Sol"
+      ]
+    },
+    "jumpCost": {
+      "credits": 600,
+      "power_cell": 4
+    }
+  },
+  "static": {
+    "enabled": true,
+    "faction": "hollow",
+    "spreadEveryDays": 3,
+    "activePulses": 3,
+    "clearMinPhase": 3,
+    "modifiers": [
+      {
+        "stat": "power",
+        "op": "mult",
+        "value": 0.8
+      },
+      {
+        "stat": "loot",
+        "op": "mult",
+        "value": 1.4
+      },
+      {
+        "stat": "threatGain",
+        "op": "mult",
+        "value": 1.1
+      }
+    ],
+    "rewards": [
+      {
+        "label": "Static-hardened plating",
+        "modifiers": [
+          {
+            "stat": "threatTolerance",
+            "op": "add",
+            "value": 3
+          }
+        ]
+      },
+      {
+        "label": "Void-tuned targeting",
+        "modifiers": [
+          {
+            "stat": "power",
+            "op": "mult",
+            "value": 1.03
+          }
+        ]
+      },
+      {
+        "label": "Scavenged Hollow lattice",
+        "modifiers": [
+          {
+            "stat": "loot",
+            "op": "mult",
+            "value": 1.04
+          }
+        ]
+      },
+      {
+        "label": "Dampened signatures",
+        "modifiers": [
+          {
+            "stat": "threatGain",
+            "op": "mult",
+            "value": 0.97
+          }
+        ]
+      },
+      {
+        "label": "Quieter drives",
+        "modifiers": [
+          {
+            "stat": "phaseTime",
+            "op": "mult",
+            "value": 0.97
+          }
+        ]
+      },
+      {
+        "label": "Sealed bulkheads",
+        "modifiers": [
+          {
+            "stat": "damageChance",
+            "op": "mult",
+            "value": 0.95
+          }
+        ]
+      },
+      {
+        "label": "Static-hardened plating II",
+        "modifiers": [
+          {
+            "stat": "threatTolerance",
+            "op": "add",
+            "value": 3
+          }
+        ]
+      },
+      {
+        "label": "Void-tuned targeting II",
+        "modifiers": [
+          {
+            "stat": "power",
+            "op": "mult",
+            "value": 1.03
+          }
+        ]
+      }
+    ]
+  }
 }

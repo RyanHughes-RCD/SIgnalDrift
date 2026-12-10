@@ -4,13 +4,14 @@ import { go } from '../router';
 import { store } from '../../state/store';
 import { Card, ElementTag, FactionName, Bar } from '../components/bits';
 import { Sprite, pickVariant } from '../components/Sprite';
-import { busyUids, launch, launchProblems, todaysRotation } from '../../core/expedition';
+import { busyUids, isIncursion, launch, launchProblems, todaysRotation } from '../../core/expedition';
 import { squadStats, projectRun } from '../../core/squad';
 import { equipWeapon } from '../../core/maintenance';
 import { synergyPips } from '../../core/synergy';
 import { chainFor, currentStep } from '../../core/signals';
 import { sfx } from '../../platform/sfx';
 import type { SaveState } from '../../state/types';
+import { isContested } from '../../core/starMap';
 
 /** The most recent squad sent here (or anywhere, if none), trimmed to what is free to launch now. */
 function lastSquad(state: SaveState, busy: Set<string>, locationId: string, reportId?: string) {
@@ -45,7 +46,9 @@ export function SquadBuilder({ locationId, again }: { locationId: string; again?
 
   const req = { locationId, jumpshipUid: shipUid, robotUids: robots };
   const problems = launchProblems(data, state, req);
-  const stats = ship && robots.length ? squadStats(data, state, shipUid, robots, factionId) : null;
+  const incursion = isIncursion(data, state, factionId, now);
+  const contested = isContested(data, state, locationId, now);
+  const stats = ship && robots.length ? squadStats(data, state, shipUid, robots, factionId, { incursion, contested }) : null;
   const proj = stats ? projectRun(data, state, locationId, factionId, stats) : null;
   const pips = stats ? synergyPips(data, state, shipUid, robots, factionId) : [];
   const signalSteps = state.signals.flatMap((sig) => {
@@ -66,6 +69,8 @@ export function SquadBuilder({ locationId, again }: { locationId: string; again?
       <h1 style={{ marginTop: 10 }}>
         {loc.name} · <FactionName data={data} id={factionId} />
       </h1>
+      {contested && <p class="small warn">The Static holds this sector: tougher, richer. Reach phase {data.balance.static.clearMinPhase} and extract cleanly to clear it.</p>}
+      {incursion && <p class="small warn">Incursion week: tougher fights, richer holds. Projections include it.</p>}
 
       {last && (
         <button class="btn sm" style={{ marginBottom: 6 }} onClick={() => { if (last.shipUid) setShipUid(last.shipUid); setPicked(last.robots); }}>

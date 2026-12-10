@@ -5,6 +5,8 @@ import type { SaveState, Robot } from '../state/types';
 import { applyMods, matches, type ModContext } from './modifiers';
 import { weaponPowerMult } from './weapons';
 import { traitMods } from './engineering';
+import { contestedMods, staticRewardMods } from './starMap';
+import { trophyMods } from './trophies';
 
 export interface RobotPower {
   uid: string;
@@ -42,6 +44,8 @@ export function squadStats(
   jumpshipUid: string,
   robotUids: string[],
   factionId: string,
+  /** The squad is fighting this week's Incursion faction: apply balance.incursion.modifiers. */
+  opts: { incursion?: boolean; contested?: boolean } = {},
 ): SquadStats {
   const ship = state.jumpships.find((j) => j.uid === jumpshipUid);
   if (!ship) throw new Error(`Unknown jumpship ${jumpshipUid}`);
@@ -52,7 +56,15 @@ export function squadStats(
   const squadSize = robots.length;
   const { balance } = data;
 
-  const shipMods: Modifier[] = [...cls.modifiers, ...shipDef.affinity];
+  // Fleet-wide: Trophy Deck bonuses and Static-clearing upgrades. Per run: Incursion and contested-node modifiers.
+  const shipMods: Modifier[] = [
+    ...cls.modifiers,
+    ...shipDef.affinity,
+    ...trophyMods(data, state),
+    ...staticRewardMods(data, state),
+    ...(opts.incursion ? data.balance.incursion.modifiers : []),
+    ...(opts.contested ? contestedMods(data, state) : []),
+  ];
   // Squad-wide (non-power) modifiers. Robot-sourced ones are resolved against that robot's context first.
   const allMods: Modifier[] = [...shipMods];
   let cargoBase = shipDef.cargo;

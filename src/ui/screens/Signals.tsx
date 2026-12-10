@@ -132,6 +132,17 @@ export function Signals() {
           </Card>
         );
       })}
+      <h2>Choir Archive ({state.lore.length}/{data.lore.size})</h2>
+      {state.lore.length === 0 && <Card><div class="small muted">Nothing yet. The Choir sometimes sings into your comms during runs against them.</div></Card>}
+      {state.lore.map((id) => {
+        const l = data.lore.get(id);
+        return l ? (
+          <Card key={id}>
+            <strong class="small" style={{ color: 'var(--exotic)' }}>{l.title}</strong>
+            <div class="tiny" style={{ marginTop: 4 }}><i>{l.text}</i></div>
+          </Card>
+        ) : null;
+      })}
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import { data, fresh, T0 } from './helpers';
-import { launch, chooseComms, launchProblems } from '../src/core/expedition';
+import { launch, chooseComms, launchProblems, nextEncounterAt } from '../src/core/expedition';
+import { findChips } from '../src/core/loot';
 import { advance } from '../src/core/simulate';
 import { MINUTE, HOUR } from '../src/core/clock';
 
@@ -78,8 +79,10 @@ test('threat at the limit forces extraction and loses part of the hold', () => {
   advance(data, s, T0 + 45 * MINUTE);
   chooseComms(data, s, 'e1', 'push', T0 + 45 * MINUTE);
   s.expeditions[0].threat = 99.9;
-  advance(data, s, T0 + 90 * MINUTE);
+  // Threat is checked every encounter, so the squad is pulled out at the first one.
+  advance(data, s, T0 + 50 * MINUTE);
   const e = s.expeditions[0];
+  expect(e.status).toBe('returning');
   expect(e.extractReason).toBe('forced');
   expect(e.lostOnForced).toBeDefined();
   expect(s.jumpships[0].durability).toBeLessThan(60);
@@ -92,4 +95,36 @@ test('divert is limited to one per comms window', () => {
   chooseComms(data, s, 'e1', 'divert', T0 + 46 * MINUTE);
   const e = s.expeditions[0];
   if (e.status === 'awaitingComms') expect(() => chooseComms(data, s, 'e1', 'divert', T0 + 47 * MINUTE)).toThrow();
+});
+
+test('a phase is a series of 5-minute encounters, each logged with its finds', () => {
+  const { s, req } = setup();
+  launch(data, s, req, T0, 'e1');
+  const n = 45 / data.balance.expedition.encounterMinutes;
+  expect(s.expeditions[0].encountersInPhase).toBe(n);
+  expect(nextEncounterAt(s.expeditions[0])).toBe(T0 + 5 * MINUTE);
+  const before = s.expeditions[0].log.length;
+  advance(data, s, T0 + 5 * MINUTE);
+  expect(s.expeditions[0].encounter).toBe(1);
+  expect(s.expeditions[0].log.length).toBeGreaterThan(before);
+  advance(data, s, T0 + 20 * MINUTE);
+  expect(s.expeditions[0].encounter).toBe(4);
+  expect(s.expeditions[0].threat).toBeGreaterThan(0);
+  advance(data, s, T0 + 45 * MINUTE);
+  const e = s.expeditions[0];
+  expect(e.status).toBe('awaitingComms');
+  // One encounter line per encounter, and everything found is in the log.
+  const encounterLines = e.log.filter((l) => l.at > T0 && l.at < T0 + 45 * MINUTE);
+  expect(encounterLines.length).toBeGreaterThanOrEqual(n - 1);
+  const logged: Record<string, number> = {};
+  for (const l of e.log) for (const [id, q] of Object.entries(l.finds?.items ?? {})) logged[id] = (logged[id] ?? 0) + q;
+  expect(logged).toEqual(e.hold.items);
+});
+
+test('rare finds show as "?" until the squad is home', () => {
+  const find = { items: { scrap: 4, cache_brood: 1 }, weapons: ['hive_needler', 'spitter_carbine'], blueprints: ['bp_gnat_scout'], signals: [] };
+  const out = findChips(data, find, false);
+  expect(out.filter((c) => !c.hidden).map((c) => c.label)).toEqual(['4 Scrap', 'Spitter Carbine']);
+  expect(out.filter((c) => c.hidden)).toHaveLength(3);
+  expect(findChips(data, find, true).every((c) => !c.hidden)).toBe(true);
 });

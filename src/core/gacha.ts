@@ -7,6 +7,7 @@ import { Rng, newId } from './rng';
 import { newWeapon } from './weapons';
 import { todaysRotation } from './expedition';
 import { shipEffects } from './ship';
+import { incursionFor } from './rotation';
 
 export const RARITIES: Rarity[] = ['common', 'rare', 'legendary', 'exotic'];
 
@@ -18,6 +19,9 @@ export interface Banner {
   cachesPerPull: number;
   /** Cache material ids this banner accepts. */
   accepts: string[];
+  /** Premium banners (the Incursion) can raise the featured share and lower legendary pity. */
+  featuredShare?: number;
+  legendaryHard?: number;
 }
 
 function cacheIdFor(data: GameData, factionId: string) {
@@ -34,6 +38,15 @@ export function activeBanners(data: GameData, state: SaveState, now: number): Ba
     const cache = cacheIdFor(data, fid);
     if (!cache) continue;
     banners.push({ id: fid, name: g.factionBannerName.replace('{faction}', f.name.replace(/^The /, '')), factionId: fid, cachesPerPull: g.cachesPerPull.factionBanner, accepts: [cache] });
+  }
+  // The week's Incursion gets a premium banner on its faction's caches.
+  const { dayKey } = todaysRotation(data, state, now);
+  const inc = incursionFor(data, state.rotation.seedSalt, dayKey);
+  const incCache = inc && cacheIdFor(data, inc.factionId);
+  if (inc && incCache && factions.includes(inc.factionId)) {
+    const b = data.balance.incursion.banner;
+    const f = data.factions.get(inc.factionId)!;
+    banners.unshift({ id: 'incursion', name: b.name.replace('{faction}', f.name.replace(/^The /, '')), factionId: inc.factionId, cachesPerPull: b.cachesPerPull, accepts: [incCache], featuredShare: b.featuredShare, legendaryHard: b.legendaryHard });
   }
   banners.push({
     id: 'standard',
@@ -59,12 +72,12 @@ export function exoticChance(data: GameData, pity: PityState): number {
   return Math.min(1, rates.exotic + soft);
 }
 
-export function rollRarity(data: GameData, pity: PityState, rng: Rng): Rarity {
-  const { rates, pity: p } = data.balance.gacha;
+export function rollRarity(data: GameData, pity: PityState, rng: Rng, legendaryHard = data.balance.gacha.pity.legendaryHard): Rarity {
+  const { rates } = data.balance.gacha;
   const ex = exoticChance(data, pity);
   const r = rng.next();
   if (r < ex) return 'exotic';
-  if (pity.sinceLegendary + 1 >= p.legendaryHard) return 'legendary';
+  if (pity.sinceLegendary + 1 >= legendaryHard) return 'legendary';
   // Remaining probability is shared by the other rarities in their base proportions.
   const scale = (1 - ex) / (1 - rates.exotic);
   if (r < ex + rates.legendary * scale) return 'legendary';
@@ -80,11 +93,11 @@ export function advancePity(pity: PityState, rarity: Rarity): PityState {
   };
 }
 
-export function pickWeapon(data: GameData, banner: Pick<Banner, 'factionId'>, rarity: Rarity, rng: Rng): { defId: string; featured: boolean } {
+export function pickWeapon(data: GameData, banner: Pick<Banner, 'factionId' | 'featuredShare'>, rarity: Rarity, rng: Rng): { defId: string; featured: boolean } {
   const all = [...data.weapons.values()].filter((w) => w.rarity === rarity);
   const featured = banner.factionId ? all.filter((w) => w.faction === banner.factionId) : [];
   const rest = all.filter((w) => !featured.includes(w));
-  if (featured.length && (!rest.length || rng.chance(data.balance.gacha.featuredShare))) return { defId: rng.pick(featured).id, featured: true };
+  if (featured.length && (!rest.length || rng.chance(banner.featuredShare ?? data.balance.gacha.featuredShare))) return { defId: rng.pick(featured).id, featured: true };
   return { defId: rng.pick(rest).id, featured: false };
 }
 
@@ -133,7 +146,7 @@ export function pull(data: GameData, state: SaveState, bannerId: string, count: 
   let pity = state.pity[banner.id] ?? emptyPity();
   for (let i = 0; i < count; i++) {
     const rng = new Rng(`gacha:${state.createdAt}:${state.gachaPulls++}`);
-    let rarity = rollRarity(data, pity, rng);
+    let rarity = rollRarity(data, pity, rng, banner.legendaryHard);
     if (i === count - 1 && count >= g.multiPull.count && g.multiPull.guaranteeRareOrBetter && rarity === 'common' && rolls.every((r) => r.rarity === 'common')) {
       rarity = 'rare';
     }

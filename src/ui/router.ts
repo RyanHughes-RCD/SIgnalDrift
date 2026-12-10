@@ -10,6 +10,7 @@ export type Route =
   | { name: 'hangar' }
   | { name: 'signals' }
   | { name: 'logbook' }
+  | { name: 'trophies' }
   | { name: 'settings' };
 
 let current: Route = { name: 'home' };

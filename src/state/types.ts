@@ -6,7 +6,15 @@ export const CURRENT_VERSION = 6;
 
 const Counts = z.record(z.string(), z.number());
 
-export const LogEntry = z.object({ at: z.number(), text: z.string(), tone: z.enum(['info', 'good', 'bad', 'event']).optional(), art: z.string().optional() });
+/** What one log line found. Rare finds show as "?" until the squad is home. */
+export const LogFinds = z.object({ items: Counts, weapons: z.array(z.string()), blueprints: z.array(z.string()), signals: z.array(z.string()) });
+export const LogEntry = z.object({
+  at: z.number(),
+  text: z.string(),
+  tone: z.enum(['info', 'good', 'bad', 'event']).optional(),
+  art: z.string().optional(),
+  finds: LogFinds.optional(),
+});
 
 export const WeaponInstance = z.object({ uid: z.string(), defId: z.string(), level: z.number().int(), perks: z.array(z.string()) });
 
@@ -97,6 +105,11 @@ export const Expedition = z.object({
   phase: z.number().int(),
   status: ExpeditionStatus,
   phaseEndsAt: z.number().optional(),
+  /** Encounters: the current phase started at phaseStartedAt and is split into encountersInPhase equal steps. */
+  phaseStartedAt: z.number().optional(),
+  encountersInPhase: z.number().int().optional(),
+  /** Encounters already resolved in the current phase. */
+  encounter: z.number().int().optional(),
   commsDeadline: z.number().optional(),
   returnAt: z.number().optional(),
   completedAt: z.number().optional(),
@@ -106,6 +119,12 @@ export const Expedition = z.object({
   extractReason: ExtractReason.optional(),
   divertsThisWindow: z.number().int(),
   adapted: z.boolean(),
+  /** Materials Raiders stole from the hold on the way out. */
+  stolen: Counts.optional(),
+  /** Launched against this week's Incursion faction. */
+  incursion: z.boolean().optional(),
+  /** Launched at a Static-contested node. */
+  contested: z.boolean().optional(),
   /** Log templates already used on this run, so lines don't repeat. */
   usedTemplates: z.array(z.string()).optional(),
   lostOnForced: Hold.optional(),
@@ -150,13 +169,26 @@ export const SaveState = z.object({
   pity: z.record(z.string(), PityState),
   signals: z.array(ExoticSignal),
   gachaPulls: z.number().int(),
-  ship: z.object({ segments: z.number().int(), rooms: z.array(RoomInstance) }),
+  ship: z.object({
+    segments: z.number().int(),
+    rooms: z.array(RoomInstance),
+    /** Exotic weapon ids on display in the Trophy Deck. Defaulted, so older saves load without a migration. */
+    trophies: z.array(z.string()).default([]),
+  }),
   blueprints: z.array(BlueprintEntry),
   constructions: z.array(Construction),
   memoryCores: z.array(MemoryCore),
   workshop: z.array(WorkshopJob),
   /** Lifetime counters for the Logbook (core/stats.ts). Defaulted, so older saves load without a migration. */
   stats: Counts.default({}),
+  /** Star map: where the mothership is, and when each Static node was last cleared (dayKey). Defaulted. */
+  starMap: z.object({ system: z.string().optional(), clearedAt: z.record(z.string(), z.string()), cleared: z.number().int() }).default({ clearedAt: {}, cleared: 0 }),
+  /** Lore fragment ids recovered (lore.json), in order found. Defaulted, so older saves load without a migration. */
+  lore: z.array(z.string()).default([]),
+  /** Daily contracts done today and this week's track (core/contracts.ts). Defaulted, so older saves load without a migration. */
+  contracts: z
+    .object({ dayKey: z.string(), done: z.array(z.string()), weekKey: z.string(), points: z.number(), claimed: z.array(z.number().int()) })
+    .default({ dayKey: '', done: [], weekKey: '', points: 0, claimed: [] }),
 });
 
 export type LogEntry = z.infer<typeof LogEntry>;

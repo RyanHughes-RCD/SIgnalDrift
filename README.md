@@ -27,6 +27,7 @@ All content and numbers live in `src/data/*.json`. Edit and reload; no code chan
 | `rooms.json` | Room sizes, build/upgrade costs per level, power draw/supply per level, per-level effects (docking bays, storage, repair discount, banner cost, preview days, decode time) |
 | `blueprints.json` | Jumpship blueprints: which ship, rarity, drop weight, minimum phase, whether it must be decoded, construction cost |
 | `weapons.json` → `fx`, `flavor` | Exotic particle effects (style, colours, density, speed; drawn in `src/render/exoticFx.ts`) and lore lines |
+| `balance.json` → `expedition.encounterMinutes`, `revealOnReturnFrom` | Each phase is split into encounters this long (each logs a line and its share of the phase loot and Threat). Finds of this rarity or rarer, plus blueprints and signals, show as "?" until the squad is home |
 | `perks.json` | Weapon perks (any modifier, with conditions such as faction, faction tag, weakness, solo) and exotic intrinsics. `families` limits which weapon families can roll a perk |
 | `materials.json`, `weapons.json`, `chassis.json`, `jumpships.json`, `jumpshipClasses.json` | Items, robots, ships |
 | `traits.json` | Earned robot traits: how each is earned (`earn`) and what it does (`modifiers`). Robot repair/build times, the 24h critical window, trait slots and Memory Core install cost are under `robots` in `balance.json`; workshop slots per Engineering Bay level are in `rooms.json` |
