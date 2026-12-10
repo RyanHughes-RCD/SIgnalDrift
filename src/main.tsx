@@ -2,10 +2,12 @@ import { render } from 'preact';
 import './ui/styles/theme.css';
 import { store } from './state/store';
 import { App } from './ui/App';
+import { initPlatform } from './platform';
 
 const root = document.getElementById('app')!;
 try {
   store.init();
+  initPlatform();
   render(<App />, root);
 } catch (e) {
   // Most likely a data-file mistake: show it plainly so it can be fixed.

@@ -1,6 +1,7 @@
 import type { ComponentChildren } from 'preact';
 import type { GameData } from '../../data';
 import { formatDuration } from '../../core/clock';
+import { artUrl } from './Sprite';
 
 export function Bar({ value, max, kind = '', marker }: { value: number; max: number; kind?: string; marker?: number }) {
   const pct = Math.max(0, Math.min(100, (value / max) * 100));
@@ -19,13 +20,23 @@ export function Timer({ until, now }: { until?: number; now: number }) {
 
 export function FactionName({ data, id }: { data: GameData; id: string }) {
   const f = data.factions.get(id);
-  return <span style={{ color: f?.color }}>{f?.name ?? id}</span>;
+  return (
+    <span class="row gap" style={{ color: f?.color, display: 'inline-flex', gap: 4 }}>
+      {f?.art && <img class="sprite" src={artUrl(f.art)} width={16} height={16} alt="" />}
+      {f?.name ?? id}
+    </span>
+  );
 }
 
 export function ElementTag({ data, id }: { data: GameData; id: string | null | undefined }) {
   if (!id) return <span class="muted tiny">unarmed</span>;
   const el = data.elements.get(id);
-  return <span class="tag" style={{ color: el?.color }}>{el?.name ?? id}</span>;
+  return (
+    <span class="tag" style={{ color: el?.color }}>
+      {el?.art && <img class="sprite" src={artUrl(el.art)} width={12} height={12} alt="" style={{ verticalAlign: '-2px', marginRight: 2 }} />}
+      {el?.name ?? id}
+    </span>
+  );
 }
 
 export function RarityTag({ rarity }: { rarity: string }) {

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { data, fresh, T0 } from './helpers';
+import { data, fresh, T0, withRooms } from './helpers';
 import { simulateGacha, rollRarity, emptyPity, activeBanners, pull, affordablePulls, exoticChance } from '../src/core/gacha';
 import { Rng } from '../src/core/rng';
 import { rollPerks, masterwork, rerollPerk, shardWeapon } from '../src/core/weapons';
@@ -28,7 +28,10 @@ test('hard pity: legendary on pull 40 and exotic on pull 90', () => {
 
 test('banners follow the rotation; faction caches pay 1, standard pays 2', () => {
   const s = fresh();
-  s.rotation.overrides['2026-12-09'] = { luna_outpost: 'brood', europa_rift: 'brood', titan_foundry: 'concord' };
+  const rot: Record<string, string> = {};
+  for (const l of data.locations.values()) rot[l.id] = l.factionRoster.includes('brood') ? 'brood' : 'concord';
+  rot.titan_foundry = 'concord';
+  s.rotation.overrides['2026-12-09'] = rot;
   s.materials.cache_brood = 3;
   const banners = activeBanners(data, s, T0);
   expect(banners.map((b) => b.id).sort()).toEqual(['brood', 'concord', 'standard']);
@@ -37,8 +40,15 @@ test('banners follow the rotation; faction caches pay 1, standard pays 2', () =>
   expect(affordablePulls(s, banners.find((b) => b.id === 'concord')!)).toBe(0);
 });
 
+test('decrypting needs a Weapon Decryption Bay', () => {
+  const s = withRooms([]);
+  s.materials.cache_brood = 5;
+  s.rotation.overrides['2026-12-09'] = { luna_outpost: 'brood' };
+  expect(() => pull(data, s, 'brood', 1, T0)).toThrow(/Decryption Bay/);
+});
+
 test('a 10-pull spends caches, guarantees a rare, tracks pity and keeps duplicates', () => {
-  const s = fresh();
+  const s = withRooms([{ room: 'decryption_bay', x: 0, y: 3 }, { room: 'reactor', x: 1, y: 3 }]);
   s.rotation.overrides['2026-12-09'] = { luna_outpost: 'brood' };
   s.materials.cache_brood = 30;
   const weaponsBefore = s.weapons.length;

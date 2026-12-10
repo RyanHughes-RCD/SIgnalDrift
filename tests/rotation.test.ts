@@ -29,7 +29,7 @@ test('no faction holds a location more than 2 days in a row, and every faction a
     }
     for (let w = 0; w + 7 <= days.length; w += 7) {
       const seen = new Set(days.slice(w, w + 7).flatMap((d) => Object.values(d)));
-      expect(seen.has('brood') && seen.has('concord'), `${salt} week ${w / 7}`).toBe(true);
+      for (const f of data.factions.values()) if (f.enabled) expect(seen.has(f.id), `${salt} week ${w / 7} ${f.id}`).toBe(true);
     }
   }
 });
@@ -45,4 +45,11 @@ test('day rolls over at 06:00 local', () => {
 test('dev override wins over the generated rotation', () => {
   const rot = rotationFor(data, 'a', { '2026-12-09': { luna_outpost: 'concord' } }, '2026-12-09');
   expect(rot.luna_outpost).toBe('concord');
+});
+
+test('every location only gets factions from its own roster', () => {
+  for (let i = 0; i < 60; i++) {
+    const rot = generatedRotation(data, 'roster', dayKeyFromIndex(i, epoch));
+    for (const loc of locs) expect(data.locations.get(loc)!.factionRoster).toContain(rot[loc]);
+  }
 });
