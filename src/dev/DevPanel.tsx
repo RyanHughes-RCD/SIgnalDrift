@@ -14,6 +14,8 @@ import { busyUids } from '../core/expedition';
 import { acquireSignal, signalCandidates, chainFor } from '../core/signals';
 import { unlockSignal as unlockSig } from '../core/gacha';
 import { sfx } from '../platform/sfx';
+import { newWeapon } from '../core/weapons';
+import { Rng } from '../core/rng';
 import { rerollNebula } from '../render/MothershipCanvas';
 import { showNotification } from '../platform/notify';
 import { SoundId } from '../data/schemas';
@@ -124,6 +126,10 @@ export function DevPanel() {
             if (!pool.length) throw new Error('You already have or track every exotic.');
             acquireSignal(d, s, pool[0], t);
           })}>Grant an Exotic Signal</button>
+          <button class="btn sm" onClick={() => store.act((s, d, t) => {
+            const rng = new Rng(`dev-exotics:${t}`);
+            for (const w of d.weapons.values()) if (w.rarity === 'exotic' && !s.weapons.some((x) => x.defId === w.id)) s.weapons.push(newWeapon(d, w.id, rng));
+          })}>Grant every exotic weapon</button>
           <button class="btn sm" onClick={() => store.act((s) => {
             for (const sig of s.signals) {
               if (sig.status === 'encrypted' || sig.status === 'decoding') { sig.status = 'active'; sig.step = 0; sig.decodeEndsAt = undefined; }

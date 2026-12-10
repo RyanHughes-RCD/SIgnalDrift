@@ -64,7 +64,7 @@ export function squadStats(
     const element = weapon?.def.element ?? null;
     const elementMult = element ? (faction.elementMultipliers[element] ?? 1) : 1;
     const perkMods = (weapon?.inst.perks ?? []).flatMap((id) => data.perks.get(id)?.modifiers ?? []);
-    const ctx: ModContext = { element: element ?? undefined, faction: factionId, squadSize, weakness: elementMult > 1 };
+    const ctx: ModContext = { element: element ?? undefined, faction: factionId, factionTags: faction.tags, squadSize, weakness: elementMult > 1 };
     const robotMods = [...chassis.modifiers, ...perkMods, ...traitMods(data, r)];
     for (const m of robotMods) {
       if (m.stat !== 'power' && matches(m, ctx)) allMods.push({ ...m, when: undefined });
@@ -77,7 +77,7 @@ export function squadStats(
     return { uid: r.uid, name: r.name, element, elementMult, power };
   });
 
-  const ctx = { faction: factionId, squadSize };
+  const ctx: ModContext = { faction: factionId, factionTags: faction.tags, squadSize };
   const loadoutKey = [
     ship.defId,
     ...robots.map((r) => `${r.chassisId}:${robotWeapon(state, data, r)?.def.id ?? 'none'}`).sort(),

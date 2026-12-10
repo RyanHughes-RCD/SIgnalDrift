@@ -28,7 +28,7 @@ export function synergyPips(data: GameData, state: SaveState, jumpshipUid: strin
   const ctxs = robots.map((r) => {
     const w = robotWeapon(state, data, r);
     const element = w?.def.element;
-    return { robot: r, weapon: w, ctx: { element, faction: factionId, squadSize, weakness: element ? (faction.elementMultipliers[element] ?? 1) > 1 : false } };
+    return { robot: r, weapon: w, ctx: { element, faction: factionId, factionTags: faction.tags, squadSize, weakness: element ? (faction.elementMultipliers[element] ?? 1) > 1 : false } };
   });
   const armed = ctxs.filter((c) => c.weapon);
 

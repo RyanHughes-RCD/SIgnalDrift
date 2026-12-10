@@ -364,5 +364,203 @@
     "faction": "any",
     "outcome": "timeout",
     "text": "The squad waited for orders that never came, then went home."
+  },
+  {
+    "id": "d_raiders_1",
+    "faction": "raiders",
+    "outcome": "dominant",
+    "text": "{robot} shot the fuel lines and watched the Raider skiffs scatter."
+  },
+  {
+    "id": "d_raiders_2",
+    "faction": "raiders",
+    "outcome": "dominant",
+    "text": "{robot} boarded a gunboat and took the captain's hat."
+  },
+  {
+    "id": "d_raiders_3",
+    "faction": "raiders",
+    "outcome": "dominant",
+    "text": "The Raiders ran. {robot} kept their loot."
+  },
+  {
+    "id": "e_raiders_1",
+    "faction": "raiders",
+    "outcome": "even",
+    "text": "{robot} traded fire with a Raider crew across a junk field."
+  },
+  {
+    "id": "e_raiders_2",
+    "faction": "raiders",
+    "outcome": "even",
+    "text": "A Raider tried to grapple the jumpship. {robot} cut the line."
+  },
+  {
+    "id": "e_raiders_3",
+    "faction": "raiders",
+    "outcome": "even",
+    "text": "{robot} found a booby-trapped crate and politely declined."
+  },
+  {
+    "id": "s_raiders_1",
+    "faction": "raiders",
+    "outcome": "struggling",
+    "text": "Raider flak shredded {robot}'s armour plating."
+  },
+  {
+    "id": "s_raiders_2",
+    "faction": "raiders",
+    "outcome": "struggling",
+    "text": "{robot} is pinned behind a wreck. The Raiders are laughing on open comms."
+  },
+  {
+    "id": "s_raiders_3",
+    "faction": "raiders",
+    "outcome": "struggling",
+    "text": "A Raider harpoon caught {robot}. It is being dragged."
+  },
+  {
+    "id": "f_raiders_1",
+    "faction": "raiders",
+    "outcome": "forced",
+    "text": "The Raiders cut the squad off. {robot} burned everything left to escape."
+  },
+  {
+    "id": "f_raiders_2",
+    "faction": "raiders",
+    "outcome": "forced",
+    "text": "Raider gunboats boxed the jumpship in. The squad dumped cargo to break out."
+  },
+  {
+    "id": "d_choir_1",
+    "faction": "choir",
+    "outcome": "dominant",
+    "text": "{robot} silenced a Choir node mid-verse."
+  },
+  {
+    "id": "d_choir_2",
+    "faction": "choir",
+    "outcome": "dominant",
+    "text": "The Choir's harmony broke. {robot} walked through the gap."
+  },
+  {
+    "id": "d_choir_3",
+    "faction": "choir",
+    "outcome": "dominant",
+    "text": "{robot} found the off-key unit and shut it down."
+  },
+  {
+    "id": "e_choir_1",
+    "faction": "choir",
+    "outcome": "even",
+    "text": "The Choir is learning {robot}'s firing pattern. It changed rhythm."
+  },
+  {
+    "id": "e_choir_2",
+    "faction": "choir",
+    "outcome": "even",
+    "text": "{robot} fought through a hall of singing glass."
+  },
+  {
+    "id": "e_choir_3",
+    "faction": "choir",
+    "outcome": "even",
+    "text": "A Choir sentinel hummed at {robot} and then attacked."
+  },
+  {
+    "id": "s_choir_1",
+    "faction": "choir",
+    "outcome": "struggling",
+    "text": "The Choir sang a chord and {robot}'s systems locked up."
+  },
+  {
+    "id": "s_choir_2",
+    "faction": "choir",
+    "outcome": "struggling",
+    "text": "{robot} is surrounded by machines singing the same note."
+  },
+  {
+    "id": "s_choir_3",
+    "faction": "choir",
+    "outcome": "struggling",
+    "text": "Choir units are rebuilding faster than {robot} can break them."
+  },
+  {
+    "id": "f_choir_1",
+    "faction": "choir",
+    "outcome": "forced",
+    "text": "The whole Choir woke up at once. The squad fled the crescendo."
+  },
+  {
+    "id": "f_choir_2",
+    "faction": "choir",
+    "outcome": "forced",
+    "text": "{robot} lost the squad's signal under the singing. Emergency extraction."
+  },
+  {
+    "id": "d_hollow_1",
+    "faction": "hollow",
+    "outcome": "dominant",
+    "text": "{robot} lit a flare and the Hollow fled from it."
+  },
+  {
+    "id": "d_hollow_2",
+    "faction": "hollow",
+    "outcome": "dominant",
+    "text": "{robot} burned a path through the dark and held it open."
+  },
+  {
+    "id": "d_hollow_3",
+    "faction": "hollow",
+    "outcome": "dominant",
+    "text": "The Hollow pulled back from {robot}'s fire."
+  },
+  {
+    "id": "e_hollow_1",
+    "faction": "hollow",
+    "outcome": "even",
+    "text": "Lights keep failing around {robot}. Something keeps eating them."
+  },
+  {
+    "id": "e_hollow_2",
+    "faction": "hollow",
+    "outcome": "even",
+    "text": "{robot} fired into the dark and heard it scream."
+  },
+  {
+    "id": "e_hollow_3",
+    "faction": "hollow",
+    "outcome": "even",
+    "text": "The Hollow are thicker every phase. {robot} keeps the corridor lit."
+  },
+  {
+    "id": "s_hollow_1",
+    "faction": "hollow",
+    "outcome": "struggling",
+    "text": "{robot}'s lamp went out. It is fighting by sound."
+  },
+  {
+    "id": "s_hollow_2",
+    "faction": "hollow",
+    "outcome": "struggling",
+    "text": "The dark is closing in on {robot} from every side."
+  },
+  {
+    "id": "s_hollow_3",
+    "faction": "hollow",
+    "outcome": "struggling",
+    "text": "{robot}'s sensors show nothing. The Hollow are everywhere."
+  },
+  {
+    "id": "f_hollow_1",
+    "faction": "hollow",
+    "outcome": "forced",
+    "text": "The lights went out all at once. The squad ran for the jumpship."
+  },
+  {
+    "id": "f_hollow_2",
+    "faction": "hollow",
+    "outcome": "forced",
+    "text": "The Hollow poured out of the walls. {robot} triggered the emergency burn."
   }
 ]

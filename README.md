@@ -21,19 +21,20 @@ All content and numbers live in `src/data/*.json`. Edit and reload; no code chan
 | File | What it controls |
 | --- | --- |
 | `balance.json` | Hull extension costs and growth, adjacency bonuses, demolish refund, base storage cap; gacha rates, pity, 10-pull bonus, banner costs, shard yields per rarity, perk slots, masterwork costs; phase count, return time, comms timeout, Threat limit and noise, ratio curves, forced-extraction penalties, drop chances, robot XP/repair, dev time multipliers |
-| `factions.json` | Element weaknesses/resistances, Threat behaviour, loot table, rare component, enabled flag |
-| `locations.json` | Faction roster, phase length, difficulty per phase, base Threat per phase |
+| `factions.json` | Element weaknesses/resistances, `tags` (e.g. `swarm`, which modifiers can target with `when.factionTag`), Threat behaviour, loot table, rare component, enabled flag |
+| `locations.json` | Star system (the Bridge groups by it), `tier` (shown on the Bridge, easiest first), flavour `description`, faction roster, phase length, difficulty per phase, base Threat per phase |
 | `lootTables.json` | Weighted drops with per-phase weights and quantities |
 | `rooms.json` | Room sizes, build/upgrade costs per level, power draw/supply per level, per-level effects (docking bays, storage, repair discount, banner cost, preview days, decode time) |
 | `blueprints.json` | Jumpship blueprints: which ship, rarity, drop weight, minimum phase, whether it must be decoded, construction cost |
-| `perks.json` | Weapon perks (any modifier, with conditions such as faction, weakness, solo) and exotic intrinsics |
+| `weapons.json` → `fx`, `flavor` | Exotic particle effects (style, colours, density, speed; drawn in `src/render/exoticFx.ts`) and lore lines |
+| `perks.json` | Weapon perks (any modifier, with conditions such as faction, faction tag, weakness, solo) and exotic intrinsics. `families` limits which weapon families can roll a perk |
 | `materials.json`, `weapons.json`, `chassis.json`, `jumpships.json`, `jumpshipClasses.json` | Items, robots, ships |
 | `traits.json` | Earned robot traits: how each is earned (`earn`) and what it does (`modifiers`). Robot repair/build times, the 24h critical window, trait slots and Memory Core install cost are under `robots` in `balance.json`; workshop slots per Engineering Bay level are in `rooms.json` |
 | `events.json` | Divert events and their outcomes. Optional `factions` and `minPhase` filters; outcomes can change Threat (negative lowers it), damage robots, hurt or repair the hull (`durability`), roll loot, or roll an Exotic Signal (`signalChance`) |
 | `signalChains.json` | Exotic Signal quests: one chain per exotic weapon, plus a `"*"` fallback. Each step is location + faction (or `any`) + minimum phase, optional element and no-forced-extraction rule, and the fragment text it reveals. Signal drop chances and duplicate salvage are under `signals` in `balance.json`; decode hours per Signal Decoder level are in `rooms.json` |
 | `sounds.json` | Sound and vibration hooks. Each event has a placeholder synth blip; add `"file": "audio/x.mp3"` (under `public/`) to use a real sound |
 | `logTemplates.json`, `names.json` | Flavour text. Log lines can use `{robot}`, `{weapon}`, `{ship}`, `{location}`, `{faction}`, `{phase}`; a run doesn't repeat a line until it has used every one for that outcome |
-| `factions.json` → `nebula`, `balance.json` → `ship.nebula` | Backdrop nebula: base colours plus the colours of each faction in today's rotation; cloud count, opacity and size |
+| `factions.json` → `nebula`, `balance.json` → `ship.nebula` | Backdrop nebula: base colours plus the colours of the `factionsShown` factions holding the most locations today; cloud count, opacity and size |
 | `starter.json` | What a new game starts with, including the starting hull segments and room layout |
 
 Every file is validated at startup (`src/data/schemas.ts`). A typo shows an error naming the file and field instead of the game.

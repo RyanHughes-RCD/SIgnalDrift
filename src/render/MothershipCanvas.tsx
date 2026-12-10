@@ -41,12 +41,32 @@ export interface NebulaStyle {
   radius: [number, number];
 }
 
-/** Nebula palette for today: the base colours plus each rotated faction's colours (a faction holding two locations counts twice). */
+/**
+ * Nebula palette for today: the base colours plus the colours of the factions that hold the most
+ * locations today (balance.ship.nebula.factionsShown). Ties are broken by a hash of the day's
+ * rotation, so the mix changes from day to day even when every faction is out.
+ */
 export function nebulaStyleFor(data: GameData, rotation: Record<string, string>): NebulaStyle {
   const n = data.balance.ship.nebula;
+  const counts = new Map<string, number>();
+  for (const fid of Object.values(rotation)) counts.set(fid, (counts.get(fid) ?? 0) + 1);
+  const dayHash = Object.entries(rotation).sort().map(([l, f]) => `${l}=${f}`).join(',');
+  const tie = (fid: string) => hashString(`${dayHash}|${fid}`);
+  const shown = [...counts.keys()]
+    .sort((a, b) => counts.get(b)! - counts.get(a)! || tie(a) - tie(b))
+    .slice(0, n.factionsShown);
   const colors = [...n.baseColors];
-  for (const fid of Object.values(rotation)) colors.push(...(data.factions.get(fid)?.nebula ?? []));
+  for (const fid of shown) {
+    const fc = data.factions.get(fid)?.nebula ?? [];
+    for (let i = 0; i < counts.get(fid)!; i++) colors.push(...fc);
+  }
   return { colors, clouds: n.clouds, alpha: n.alpha, radius: n.radius };
+}
+
+function hashString(s: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  return h >>> 0;
 }
 
 function makeNebula(style: NebulaStyle, seed: number): HTMLCanvasElement {

@@ -2,6 +2,7 @@ import { useState } from 'preact/hooks';
 import { QuestTracker } from './Signals';
 import { useGame } from '../hooks';
 import { Card, ElementTag, RarityTag } from '../components/bits';
+import { WeaponIcon } from '../components/WeaponIcon';
 import { Sprite } from '../components/Sprite';
 import { WeaponDetail } from '../components/WeaponDetail';
 import { shipEffects } from '../../core/ship';
@@ -62,7 +63,7 @@ export function Inventory() {
         return (
           <Card key={w.uid} onClick={() => setOpen(open === w.uid ? null : w.uid)}>
             <div class="row">
-              <span class="row gap">{d.art && <Sprite kind="item" color="#9fb3c8" size={32} art={d.art} />}<span>{d.name}{w.level > 1 && <span class="warn tiny"> MW{w.level}</span>}</span></span>
+              <span class="row gap"><WeaponIcon data={data} def={d} size={32} /><span>{d.name}{w.level > 1 && <span class="warn tiny"> MW{w.level}</span>}</span></span>
               <span class="row gap"><ElementTag data={data} id={d.element} /><RarityTag rarity={d.rarity} /></span>
             </div>
             <div class="row tiny muted" style={{ marginTop: 4 }}>
