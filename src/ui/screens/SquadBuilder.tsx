@@ -8,6 +8,8 @@ import { busyUids, launch, launchProblems, todaysRotation } from '../../core/exp
 import { squadStats, projectRun } from '../../core/squad';
 import { equipWeapon } from '../../core/maintenance';
 import { synergyPips } from '../../core/synergy';
+import { chainFor, currentStep } from '../../core/signals';
+import { sfx } from '../../platform/sfx';
 
 export function SquadBuilder({ locationId }: { locationId: string }) {
   const { state, data, now } = useGame();
@@ -34,6 +36,12 @@ export function SquadBuilder({ locationId }: { locationId: string }) {
   const stats = ship && robots.length ? squadStats(data, state, shipUid, robots, factionId) : null;
   const proj = stats ? projectRun(data, state, locationId, factionId, stats) : null;
   const pips = stats ? synergyPips(data, state, shipUid, robots, factionId) : [];
+  const signalSteps = state.signals.flatMap((sig) => {
+    const st = currentStep(data, sig);
+    if (!st || (st.location !== 'any' && st.location !== locationId) || (st.faction !== 'any' && st.faction !== factionId)) return [];
+    const elementOk = !st.element || (stats?.robots ?? []).some((p) => p.element === st.element);
+    return [{ name: chainFor(data, sig.weaponDefId).name, st, elementOk }];
+  });
   const safePhase = proj ? proj.phases.filter((p) => p.threatTotal < proj.forcedAt).length : 0;
   const deployableWeapons = state.weapons.filter((w) => {
     const holder = state.robots.find((r) => r.weaponUid === w.uid);
@@ -139,6 +147,17 @@ export function SquadBuilder({ locationId }: { locationId: string }) {
               </div>
             ))}
           </Card>
+          {signalSteps.length > 0 && (
+            <Card class="signal-card">
+              {signalSteps.map(({ name, st, elementOk }) => (
+                <div class="tiny" key={name}>
+                  <span style={{ color: 'var(--exotic)' }}>◆ {name}:</span> this run advances the signal if you reach Phase {st.minPhase}
+                  {st.noForced ? ' and avoid forced extraction' : ''}.
+                  {!elementOk && <span class="warn"> Needs an {data.elements.get(st.element!)?.name} weapon aboard.</span>}
+                </div>
+              ))}
+            </Card>
+          )}
           <h2>Projection</h2>
           <Card>
             <div class="row small">
@@ -174,7 +193,7 @@ export function SquadBuilder({ locationId }: { locationId: string }) {
         disabled={problems.length > 0}
         onClick={() => {
           let id = '';
-          if (store.act((s, d, t) => { id = launch(d, s, req, t).id; })) go({ name: 'expedition', id });
+          if (store.act((s, d, t) => { id = launch(d, s, req, t).id; })) { sfx('launch'); go({ name: 'expedition', id }); }
         }}
       >
         Launch expedition

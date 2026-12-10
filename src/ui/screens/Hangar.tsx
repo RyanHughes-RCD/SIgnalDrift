@@ -21,6 +21,7 @@ export function describeMod(data: GameData, m: Modifier): string {
   const cond = [
     m.when?.faction ? `vs ${data.factions.get(m.when.faction)?.name}` : '',
     m.when?.weakness ? 'vs a weak target' : '',
+    m.when?.factionTag ? `vs ${m.when.factionTag} factions` : '',
     m.when?.solo ? 'when solo' : '',
     m.when?.squadSizeMin ? `in a squad of ${m.when.squadSizeMin}+` : '',
   ].filter(Boolean);

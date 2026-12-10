@@ -266,7 +266,7 @@
     "unique": true,
     "enabled": true,
     "color": "#ffd34d",
-    "description": "Decodes exotic blueprints (and later Exotic Signals). Faster next to the Decryption Bay.",
+    "description": "Decodes Exotic Signals and exotic blueprints, one at a time. Faster next to the Decryption Bay.",
     "costs": [
       {
         "scrap": 200,
@@ -294,6 +294,11 @@
     ],
     "effects": {
       "decodeHours": [
+        4,
+        3,
+        2
+      ],
+      "signalDecodeHours": [
         4,
         3,
         2

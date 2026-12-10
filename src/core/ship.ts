@@ -158,6 +158,8 @@ export interface ShipEffects {
   shipRepairMult: number | null;
   storageCap: number;
   decodeHours: number | null;
+  /** Hours to decode an Exotic Signal, or null without a Signal Decoder. */
+  signalDecodeHours: number | null;
 }
 
 const lvl = (arr: number[] | undefined, level: number, dflt = 0) => (arr ? arr[Math.min(level, arr.length) - 1] : dflt);
@@ -231,6 +233,7 @@ export function shipEffects(data: GameData, state: SaveState): ShipEffects {
     shipRepairMult: hangar ? (eng && eng.repairCostMult < 1 ? eng.repairCostMult : 1) : null,
     storageCap,
     decodeHours: decoder ? (lvl(decoder.def.effects.decodeHours, decoder.room.level) * decoder.decodeTimeMult) / Math.max(decoder.efficiency, 0.01) : null,
+    signalDecodeHours: decoder ? (lvl(decoder.def.effects.signalDecodeHours ?? decoder.def.effects.decodeHours, decoder.room.level) * decoder.decodeTimeMult) / Math.max(decoder.efficiency, 0.01) : null,
   };
 }
 

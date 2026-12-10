@@ -12,6 +12,7 @@ import { Inventory } from './screens/Inventory';
 import { Settings } from './screens/Settings';
 import { Decryption } from './screens/Decryption';
 import { Hangar } from './screens/Hangar';
+import { Signals } from './screens/Signals';
 import { dayKeyFor } from '../core/rotation';
 
 const TOP_MATERIALS = ['credits', 'scrap', 'cache_brood', 'cache_concord'];
@@ -25,6 +26,10 @@ export function App() {
       unsub();
     };
   }, []);
+
+  useEffect(() => {
+    document.body.classList.toggle('reduce-motion', state.settings.reduceMotion);
+  }, [state.settings.reduceMotion]);
 
   const comms = state.expeditions.filter((e) => e.status === 'awaitingComms').length;
   const toast = store.toast && Date.now() - store.toast.at < 3500 ? store.toast : null;
@@ -40,10 +45,11 @@ export function App() {
     case 'settings': screen = <Settings />; break;
     case 'decrypt': screen = <Decryption />; break;
     case 'hangar': screen = <Hangar />; break;
+    case 'signals': screen = <Signals />; break;
   }
 
   const tab = (name: Route['name'], label: string, badge?: number) => (
-    <button class={r.name === name || (name === 'bridge' && r.name === 'squad') || (name === 'home' && (r.name === 'expedition' || r.name === 'hangar')) ? 'on' : ''} onClick={() => go({ name } as Route)}>
+    <button class={r.name === name || (name === 'bridge' && r.name === 'squad') || (name === 'home' && (r.name === 'expedition' || r.name === 'hangar')) || (name === 'bridge' && r.name === 'signals') ? 'on' : ''} onClick={() => go({ name } as Route)}>
       <span>{label}</span>
       {badge ? <span class="badge">{badge}</span> : <span style={{ height: 13 }} />}
     </button>
@@ -71,7 +77,7 @@ export function App() {
           {state.clock.multiplier !== 1 && <span class="speed">{state.clock.multiplier}× speed</span>}
         </div>
       </header>
-      <main>{screen}</main>
+      <main><div key={r.name} class="screen-enter">{screen}</div></main>
       <nav class="nav">
         {tab('home', 'Ship', comms)}
         {tab('bridge', 'Bridge')}
