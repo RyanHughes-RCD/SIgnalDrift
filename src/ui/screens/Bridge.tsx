@@ -10,6 +10,7 @@ import { nextResetAt, rotationFor, dayKeyFor } from '../../core/rotation';
 import { shipEffects } from '../../core/ship';
 import { HOUR } from '../../core/clock';
 import { formatDuration } from '../../core/clock';
+import { ContractsCard } from '../components/ContractsCard';
 
 export function Bridge() {
   const { state, data, now } = useGame();
@@ -34,6 +35,7 @@ export function Bridge() {
         Today's rotation ({dayKey}). Reroll in {formatDuration(reset - now)}.
         {overridden && <span class="warn"> Dev override active.</span>}
       </p>
+      {fx.has('bridge') && <ContractsCard />}
       <QuestTracker />
       {systems.map(([system, locs]) => (
         <div key={system}>

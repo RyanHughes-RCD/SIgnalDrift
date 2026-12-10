@@ -398,6 +398,35 @@ export const SignalChain = z.object({
 });
 
 /** A sound hook. `file` (under public/) wins when present; otherwise a tiny synth blip plays as a placeholder. */
+/** Reward map: material ids, plus "$factionCache" (the contract's faction's cache) and "$anyCache" (split across today's factions). */
+const Reward = z.record(z.string(), z.number().int().positive());
+
+export const ContractTemplate = z.object({
+  id: Id,
+  /** Placeholders: {faction} {location} {minPhase} {minTier} {minThreat} {minWeakRobots} {minCaches}. */
+  text: z.string(),
+  /** "rotation" picks a faction (or location) from today's map. */
+  faction: z.literal('rotation').optional(),
+  location: z.literal('rotation').optional(),
+  minPhase: z.number().int().min(1).optional(),
+  minTier: z.number().int().min(1).optional(),
+  minThreat: z.number().optional(),
+  minWeakRobots: z.number().int().min(1).optional(),
+  minCaches: z.number().int().min(1).optional(),
+  noForced: z.boolean().optional(),
+  points: z.number().int().min(0),
+  reward: Reward,
+  weight: z.number().nonnegative().default(1),
+});
+
+export const Contracts = z.object({
+  perDay: z.number().int().min(1),
+  /** 0 = Sunday, 1 = Monday. The weekly track resets at the rotation reset on this day. */
+  weekStartsOn: z.number().int().min(0).max(6),
+  templates: z.array(ContractTemplate).min(1),
+  weeklyTrack: z.array(z.object({ points: z.number().int().positive(), reward: Reward })).min(1),
+});
+
 export const SoundDef = z.object({
   file: z.string().optional(),
   synth: z.object({
@@ -444,6 +473,8 @@ export type Trait = z.infer<typeof Trait>;
 export type SignalStep = z.infer<typeof SignalStep>;
 export type SignalChain = z.infer<typeof SignalChain>;
 export type SoundDef = z.infer<typeof SoundDef>;
+export type ContractTemplate = z.infer<typeof ContractTemplate>;
+export type Contracts = z.infer<typeof Contracts>;
 export type SoundId = z.infer<typeof SoundId>;
 export type TraitEarn = z.infer<typeof TraitEarn>;
 export type JumpshipClass = z.infer<typeof JumpshipClass>;

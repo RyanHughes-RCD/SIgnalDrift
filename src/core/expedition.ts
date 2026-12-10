@@ -14,6 +14,7 @@ import { checkTraits, grantTrait, startCriticalTimer } from './engineering';
 import { shipEffects } from './ship';
 import { acquireSignal, advanceSignals, rollSignalDrop } from './signals';
 import { robotWeapon } from './squad';
+import { checkContracts } from './contracts';
 
 export type CommsChoice = 'push' | 'divert' | 'extract';
 
@@ -430,6 +431,9 @@ export function completeReturn(data: GameData, state: SaveState, exp: Expedition
   }
 
   const stats = squadStats(data, state, exp.jumpshipUid, exp.robotUids, exp.factionId);
+  for (const done of checkContracts(data, state, exp, stats, at)) {
+    log(exp, at, `Contract complete: ${done.contract.text} +${done.contract.template.points} pts.`, 'event', undefined, { items: done.reward, weapons: [], blueprints: [], signals: [] });
+  }
   const fullHold = holdLoad(data, exp.hold) >= stats.cargo;
   const squad = robotsOf(state, exp);
   const intact = squad.filter((r) => r.condition !== 'critical');
