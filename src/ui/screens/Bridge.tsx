@@ -12,6 +12,7 @@ import { shipEffects } from '../../core/ship';
 import { HOUR } from '../../core/clock';
 import { formatDuration } from '../../core/clock';
 import { ContractsCard } from '../components/ContractsCard';
+import { describeSpecial } from '../../core/factionSpecials';
 
 export function Bridge() {
   const { state, data, now } = useGame();
@@ -76,6 +77,7 @@ export function Bridge() {
             <div class="tiny muted" style={{ margin: '4px 0 8px' }}>
               {f.theme}
               {f.tags.length > 0 && <span> · {f.tags.map((t) => t[0].toUpperCase() + t.slice(1)).join(', ')}</span>}
+              {f.specials.length > 0 && <span class="warn"> · {f.specials.map(describeSpecial).join(', ')}</span>}
             </div>
             <div class="row small wrap">
               <span>Weak: {weak.map(([el, m]) => <span key={el}><ElementTag data={data} id={el} /> ×{m} </span>)}</span>

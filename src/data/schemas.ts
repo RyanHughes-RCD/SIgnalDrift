@@ -193,6 +193,18 @@ export const ThreatBehaviour = z.discriminatedUnion('type', [
   z.object({ type: z.literal('adaptive'), lookbackRuns: z.number().int().min(1), sameLoadoutMult: z.number() }),
 ]);
 
+/** Faction-specific twists on a run, beyond the Threat behaviour. Chances are per phase and spread over its encounters. */
+export const FactionSpecial = z.discriminatedUnion('type', [
+  // On extraction (any reason), a chance to steal part of every material stack in the hold.
+  z.object({ type: z.literal('holdTheft'), chance: z.number().min(0).max(1), chancePerThreat: z.number().min(0), stealMin: z.number().min(0).max(1), stealMax: z.number().min(0).max(1), text: z.string() }),
+  // A chance to recover the next unread lore fragment (lore.json).
+  z.object({ type: z.literal('loreDrop'), chancePerPhase: z.number().min(0).max(1), text: z.string() }),
+  // A chance of a sudden Threat spike, from minPhase on.
+  z.object({ type: z.literal('voidSurge'), chancePerPhase: z.number().min(0).max(1), threat: z.number(), minPhase: z.number().int().min(1), text: z.string() }),
+]);
+
+export const LoreEntry = z.object({ id: Id, title: z.string(), text: z.string() });
+
 export const Faction = z.object({
   id: Id,
   name: z.string(),
@@ -202,6 +214,7 @@ export const Faction = z.object({
   color: z.string(),
   elementMultipliers: z.record(z.string(), z.number()),
   threatBehaviour: ThreatBehaviour,
+  specials: z.array(FactionSpecial).default([]),
   lootTable: Id,
   rareComponent: Id.nullable(),
   enabled: z.boolean(),
@@ -484,6 +497,8 @@ export type Trait = z.infer<typeof Trait>;
 export type SignalStep = z.infer<typeof SignalStep>;
 export type SignalChain = z.infer<typeof SignalChain>;
 export type SoundDef = z.infer<typeof SoundDef>;
+export type FactionSpecial = z.infer<typeof FactionSpecial>;
+export type LoreEntry = z.infer<typeof LoreEntry>;
 export type ContractTemplate = z.infer<typeof ContractTemplate>;
 export type Contracts = z.infer<typeof Contracts>;
 export type SoundId = z.infer<typeof SoundId>;

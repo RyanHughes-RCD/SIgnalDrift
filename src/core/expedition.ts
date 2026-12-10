@@ -15,6 +15,7 @@ import { shipEffects } from './ship';
 import { acquireSignal, advanceSignals, rollSignalDrop } from './signals';
 import { robotWeapon } from './squad';
 import { checkContracts } from './contracts';
+import { encounterSpecials, extractionSpecials } from './factionSpecials';
 
 export type CommsChoice = 'push' | 'divert' | 'extract';
 
@@ -227,6 +228,7 @@ export function resolveEncounter(data: GameData, state: SaveState, exp: Expediti
   const text = logLine(data, rng, outcome, exp.factionId, { robot: robot?.name ?? 'The squad', ship: ship.name, location: loc.name, faction: faction.name, weapon: weapon ?? 'bare manipulators', phase: String(exp.phase) }, exp);
   log(exp, at, text, outcome === 'struggling' ? 'bad' : undefined, undefined, added);
   if (!wasFull && holdLoad(data, exp.hold) >= stats.cargo) log(exp, at, 'The hold is full.', 'info');
+  for (const l of encounterSpecials(data, state, exp, rng, n)) log(exp, at, l.text, l.tone);
 
   if (exp.threat >= forcedThreshold(data, state, exp)) forceExtract(data, state, exp, at);
 }
@@ -298,6 +300,7 @@ export function beginReturn(data: GameData, state: SaveState, exp: Expedition, a
   exp.encounter = undefined;
   exp.commsDeadline = undefined;
   exp.returnAt = at + data.balance.expedition.returnMinutes * MINUTE;
+  for (const l of extractionSpecials(data, exp, rng)) log(exp, at, l.text, l.tone);
   if (reason !== 'forced') {
     const outcome = reason === 'timeout' ? 'timeout' : 'extract';
     log(exp, at, logLine(data, rng, outcome, exp.factionId, { ship: ship?.name ?? 'The jumpship', location: loc.name, robot: 'The squad', weapon: 'its weapons', phase: String(exp.phase) }, exp), 'info');

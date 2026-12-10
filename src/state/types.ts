@@ -119,6 +119,8 @@ export const Expedition = z.object({
   extractReason: ExtractReason.optional(),
   divertsThisWindow: z.number().int(),
   adapted: z.boolean(),
+  /** Materials Raiders stole from the hold on the way out. */
+  stolen: Counts.optional(),
   /** Launched against this week's Incursion faction. */
   incursion: z.boolean().optional(),
   /** Log templates already used on this run, so lines don't repeat. */
@@ -168,6 +170,8 @@ export const SaveState = z.object({
   constructions: z.array(Construction),
   memoryCores: z.array(MemoryCore),
   workshop: z.array(WorkshopJob),
+  /** Lore fragment ids recovered (lore.json), in order found. Defaulted, so older saves load without a migration. */
+  lore: z.array(z.string()).default([]),
   /** Daily contracts done today and this week's track (core/contracts.ts). Defaulted, so older saves load without a migration. */
   contracts: z
     .object({ dayKey: z.string(), done: z.array(z.string()), weekKey: z.string(), points: z.number(), claimed: z.array(z.number().int()) })

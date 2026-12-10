@@ -40,6 +40,7 @@ export function newGame(data: GameData, realNow = Date.now(), seed: string = Str
     memoryCores: [],
     workshop: [],
     contracts: { dayKey: '', done: [], weekKey: '', points: 0, claimed: [] },
+    lore: [],
   };
   for (const defId of data.starter.jumpships) {
     const def = data.jumpships.get(defId)!;
