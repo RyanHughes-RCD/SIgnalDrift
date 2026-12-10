@@ -3,38 +3,95 @@
     "id": "brood",
     "rolls": [2, 4],
     "entries": [
-      { "drop": { "kind": "material", "id": "scrap" }, "phaseWeights": [8, 4, 2, 1], "qty": [3, 8] },
-      { "drop": { "kind": "material", "id": "credits" }, "phaseWeights": [8, 6, 4, 3], "qty": [20, 60] },
-      { "drop": { "kind": "material", "id": "chitin_plating" }, "phaseWeights": [4, 5, 5, 4], "qty": [1, 3] },
-      { "drop": { "kind": "material", "id": "acid_gland" }, "phaseWeights": [1, 3, 5, 5], "qty": [1, 2] },
-      { "drop": { "kind": "material", "id": "brood_resin" }, "phaseWeights": [0, 2, 4, 5], "qty": [1, 2] },
-      { "drop": { "kind": "material", "id": "cache_brood" }, "phaseWeights": [1, 2, 4, 6], "qty": [1, 1] },
-      { "drop": { "kind": "weapon", "id": "spitter_carbine" }, "phaseWeights": [0.3, 0.4, 0.5, 0.5], "qty": [1, 1] },
-      { "drop": { "kind": "weapon", "id": "corrosion_lobber" }, "phaseWeights": [0.3, 0.4, 0.5, 0.5], "qty": [1, 1] },
-      { "drop": { "kind": "weapon", "id": "hive_needler" }, "phaseWeights": [0, 0.1, 0.3, 0.6], "qty": [1, 1] }
+      {"drop": {"kind": "material", "id": "scrap"}, "phaseWeights": [8, 4, 2, 1], "qty": [3, 8]},
+      {"drop": {"kind": "material", "id": "credits"}, "phaseWeights": [8, 6, 4, 3], "qty": [20, 60]},
+      {"drop": {"kind": "material", "id": "chitin_plating"}, "phaseWeights": [4, 5, 5, 4], "qty": [1, 3]},
+      {"drop": {"kind": "material", "id": "acid_gland"}, "phaseWeights": [1, 3, 5, 5], "qty": [1, 2]},
+      {"drop": {"kind": "material", "id": "brood_resin"}, "phaseWeights": [0, 2, 4, 5], "qty": [1, 2]},
+      {"drop": {"kind": "material", "id": "cache_brood"}, "phaseWeights": [1, 2, 4, 6], "qty": [1, 1]},
+      {"drop": {"kind": "weapon", "id": "spitter_carbine"}, "phaseWeights": [0.2, 0.267, 0.333, 0.333], "qty": [1, 1]},
+      {"drop": {"kind": "weapon", "id": "corrosion_lobber"}, "phaseWeights": [0.2, 0.267, 0.333, 0.333], "qty": [1, 1]},
+      {"drop": {"kind": "weapon", "id": "mandible_shotgun"}, "phaseWeights": [0.2, 0.267, 0.333, 0.333], "qty": [1, 1]},
+      {"drop": {"kind": "weapon", "id": "hive_needler"}, "phaseWeights": [0.0, 0.05, 0.15, 0.3], "qty": [1, 1]},
+      {"drop": {"kind": "weapon", "id": "chitin_shredder"}, "phaseWeights": [0.0, 0.05, 0.15, 0.3], "qty": [1, 1]}
     ]
   },
   {
     "id": "concord",
     "rolls": [2, 4],
     "entries": [
-      { "drop": { "kind": "material", "id": "scrap" }, "phaseWeights": [8, 4, 2, 1], "qty": [3, 8] },
-      { "drop": { "kind": "material", "id": "credits" }, "phaseWeights": [8, 6, 4, 3], "qty": [20, 60] },
-      { "drop": { "kind": "material", "id": "alloy_ingot" }, "phaseWeights": [4, 5, 5, 4], "qty": [1, 3] },
-      { "drop": { "kind": "material", "id": "power_cell" }, "phaseWeights": [1, 3, 5, 5], "qty": [1, 2] },
-      { "drop": { "kind": "material", "id": "logic_core" }, "phaseWeights": [0, 2, 4, 5], "qty": [1, 2] },
-      { "drop": { "kind": "material", "id": "cache_concord" }, "phaseWeights": [1, 2, 4, 6], "qty": [1, 1] },
-      { "drop": { "kind": "weapon", "id": "static_lance" }, "phaseWeights": [0.3, 0.4, 0.5, 0.5], "qty": [1, 1] },
-      { "drop": { "kind": "weapon", "id": "ion_repeater" }, "phaseWeights": [0.3, 0.4, 0.5, 0.5], "qty": [1, 1] },
-      { "drop": { "kind": "weapon", "id": "tempest_coil" }, "phaseWeights": [0, 0.1, 0.3, 0.6], "qty": [1, 1] }
+      {"drop": {"kind": "material", "id": "scrap"}, "phaseWeights": [8, 4, 2, 1], "qty": [3, 8]},
+      {"drop": {"kind": "material", "id": "credits"}, "phaseWeights": [8, 6, 4, 3], "qty": [20, 60]},
+      {"drop": {"kind": "material", "id": "alloy_ingot"}, "phaseWeights": [4, 5, 5, 4], "qty": [1, 3]},
+      {"drop": {"kind": "material", "id": "power_cell"}, "phaseWeights": [1, 3, 5, 5], "qty": [1, 2]},
+      {"drop": {"kind": "material", "id": "logic_core"}, "phaseWeights": [0, 2, 4, 5], "qty": [1, 2]},
+      {"drop": {"kind": "material", "id": "cache_concord"}, "phaseWeights": [1, 2, 4, 6], "qty": [1, 1]},
+      {"drop": {"kind": "weapon", "id": "static_lance"}, "phaseWeights": [0.2, 0.267, 0.333, 0.333], "qty": [1, 1]},
+      {"drop": {"kind": "weapon", "id": "ion_repeater"}, "phaseWeights": [0.2, 0.267, 0.333, 0.333], "qty": [1, 1]},
+      {"drop": {"kind": "weapon", "id": "relay_autorifle"}, "phaseWeights": [0.2, 0.267, 0.333, 0.333], "qty": [1, 1]},
+      {"drop": {"kind": "weapon", "id": "tempest_coil"}, "phaseWeights": [0.0, 0.05, 0.15, 0.3], "qty": [1, 1]},
+      {"drop": {"kind": "weapon", "id": "capacitor_scattergun"}, "phaseWeights": [0.0, 0.05, 0.15, 0.3], "qty": [1, 1]}
+    ]
+  },
+  {
+    "id": "raiders",
+    "rolls": [2, 4],
+    "entries": [
+      {"drop": {"kind": "material", "id": "scrap"}, "phaseWeights": [8, 4, 2, 1], "qty": [3, 8]},
+      {"drop": {"kind": "material", "id": "credits"}, "phaseWeights": [8, 6, 4, 3], "qty": [30, 90]},
+      {"drop": {"kind": "material", "id": "riveted_plating"}, "phaseWeights": [4, 5, 5, 4], "qty": [1, 3]},
+      {"drop": {"kind": "material", "id": "contraband"}, "phaseWeights": [1, 3, 5, 5], "qty": [1, 2]},
+      {"drop": {"kind": "material", "id": "targeting_chip"}, "phaseWeights": [0, 2, 4, 5], "qty": [1, 2]},
+      {"drop": {"kind": "material", "id": "cache_raiders"}, "phaseWeights": [1, 2, 4, 6], "qty": [1, 1]},
+      {"drop": {"kind": "material", "id": "chitin_plating"}, "phaseWeights": [1, 1, 1, 1], "qty": [1, 2]},
+      {"drop": {"kind": "material", "id": "alloy_ingot"}, "phaseWeights": [1, 1, 1, 1], "qty": [1, 2]},
+      {"drop": {"kind": "weapon", "id": "ember_scattergun"}, "phaseWeights": [0.2, 0.267, 0.333, 0.333], "qty": [1, 1]},
+      {"drop": {"kind": "weapon", "id": "torchline_auto"}, "phaseWeights": [0.2, 0.267, 0.333, 0.333], "qty": [1, 1]},
+      {"drop": {"kind": "weapon", "id": "flarewick_pistol"}, "phaseWeights": [0.2, 0.267, 0.333, 0.333], "qty": [1, 1]},
+      {"drop": {"kind": "weapon", "id": "slagstorm"}, "phaseWeights": [0.0, 0.05, 0.15, 0.3], "qty": [1, 1]},
+      {"drop": {"kind": "weapon", "id": "boarding_breacher"}, "phaseWeights": [0.0, 0.05, 0.15, 0.3], "qty": [1, 1]}
+    ]
+  },
+  {
+    "id": "choir",
+    "rolls": [2, 4],
+    "entries": [
+      {"drop": {"kind": "material", "id": "scrap"}, "phaseWeights": [8, 4, 2, 1], "qty": [3, 8]},
+      {"drop": {"kind": "material", "id": "credits"}, "phaseWeights": [8, 6, 4, 3], "qty": [20, 60]},
+      {"drop": {"kind": "material", "id": "hymn_glass"}, "phaseWeights": [4, 5, 5, 4], "qty": [1, 3]},
+      {"drop": {"kind": "material", "id": "resonant_filament"}, "phaseWeights": [1, 3, 5, 5], "qty": [1, 2]},
+      {"drop": {"kind": "material", "id": "memory_seed"}, "phaseWeights": [0, 2, 4, 5], "qty": [1, 2]},
+      {"drop": {"kind": "material", "id": "cache_choir"}, "phaseWeights": [1, 2, 4, 6], "qty": [1, 1]},
+      {"drop": {"kind": "weapon", "id": "hymn_driver"}, "phaseWeights": [0.2, 0.267, 0.333, 0.333], "qty": [1, 1]},
+      {"drop": {"kind": "weapon", "id": "cantor_slugger"}, "phaseWeights": [0.2, 0.267, 0.333, 0.333], "qty": [1, 1]},
+      {"drop": {"kind": "weapon", "id": "litany_smg"}, "phaseWeights": [0.2, 0.267, 0.333, 0.333], "qty": [1, 1]},
+      {"drop": {"kind": "weapon", "id": "requiem_rail"}, "phaseWeights": [0.0, 0.05, 0.15, 0.3], "qty": [1, 1]},
+      {"drop": {"kind": "weapon", "id": "psalm_repeater"}, "phaseWeights": [0.0, 0.05, 0.15, 0.3], "qty": [1, 1]}
+    ]
+  },
+  {
+    "id": "hollow",
+    "rolls": [2, 4],
+    "entries": [
+      {"drop": {"kind": "material", "id": "scrap"}, "phaseWeights": [8, 4, 2, 1], "qty": [3, 8]},
+      {"drop": {"kind": "material", "id": "credits"}, "phaseWeights": [8, 6, 4, 3], "qty": [20, 60]},
+      {"drop": {"kind": "material", "id": "static_ash"}, "phaseWeights": [4, 5, 5, 4], "qty": [1, 3]},
+      {"drop": {"kind": "material", "id": "void_pearl"}, "phaseWeights": [1, 3, 5, 5], "qty": [1, 2]},
+      {"drop": {"kind": "material", "id": "null_thread"}, "phaseWeights": [0, 2, 4, 5], "qty": [1, 2]},
+      {"drop": {"kind": "material", "id": "cache_hollow"}, "phaseWeights": [1, 2, 4, 6], "qty": [1, 1]},
+      {"drop": {"kind": "weapon", "id": "hush_carbine"}, "phaseWeights": [0.2, 0.267, 0.333, 0.333], "qty": [1, 1]},
+      {"drop": {"kind": "weapon", "id": "null_scatter"}, "phaseWeights": [0.2, 0.267, 0.333, 0.333], "qty": [1, 1]},
+      {"drop": {"kind": "weapon", "id": "murk_pistol"}, "phaseWeights": [0.2, 0.267, 0.333, 0.333], "qty": [1, 1]},
+      {"drop": {"kind": "weapon", "id": "eventide"}, "phaseWeights": [0.0, 0.05, 0.15, 0.3], "qty": [1, 1]},
+      {"drop": {"kind": "weapon", "id": "gloam_swarmer"}, "phaseWeights": [0.0, 0.05, 0.15, 0.3], "qty": [1, 1]}
     ]
   },
   {
     "id": "salvage",
     "rolls": [1, 2],
     "entries": [
-      { "drop": { "kind": "material", "id": "scrap" }, "phaseWeights": [5, 5, 5, 5], "qty": [4, 10] },
-      { "drop": { "kind": "material", "id": "credits" }, "phaseWeights": [5, 5, 5, 5], "qty": [30, 80] }
+      {"drop": {"kind": "material", "id": "scrap"}, "phaseWeights": [5, 5, 5, 5], "qty": [4, 10]},
+      {"drop": {"kind": "material", "id": "credits"}, "phaseWeights": [5, 5, 5, 5], "qty": [30, 80]}
     ]
   }
 ]

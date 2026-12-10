@@ -28,7 +28,10 @@ test('hard pity: legendary on pull 40 and exotic on pull 90', () => {
 
 test('banners follow the rotation; faction caches pay 1, standard pays 2', () => {
   const s = fresh();
-  s.rotation.overrides['2026-12-09'] = { luna_outpost: 'brood', europa_rift: 'brood', titan_foundry: 'concord' };
+  const rot: Record<string, string> = {};
+  for (const l of data.locations.values()) rot[l.id] = l.factionRoster.includes('brood') ? 'brood' : 'concord';
+  rot.titan_foundry = 'concord';
+  s.rotation.overrides['2026-12-09'] = rot;
   s.materials.cache_brood = 3;
   const banners = activeBanners(data, s, T0);
   expect(banners.map((b) => b.id).sort()).toEqual(['brood', 'concord', 'standard']);
