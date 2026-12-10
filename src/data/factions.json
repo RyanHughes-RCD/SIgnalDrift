@@ -1,57 +1,142 @@
 [
   {
     "id": "brood",
+    "art": "art/factions/brood.png",
     "name": "The Brood",
     "theme": "Bug-like aliens, glowing green",
+    "tags": [
+      "swarm"
+    ],
     "color": "#7cff4f",
-    "elementMultipliers": { "arc": 1.5, "acid": 0.6 },
-    "threatBehaviour": { "type": "escalating", "perPhaseIncrease": 0.15 },
+    "elementMultipliers": {
+      "arc": 1.5,
+      "thermal": 1.25,
+      "acid": 0.6
+    },
+    "threatBehaviour": {
+      "type": "escalating",
+      "perPhaseIncrease": 0.15
+    },
     "lootTable": "brood",
     "rareComponent": "brood_queen_sac",
-    "enabled": true
+    "enabled": true,
+    "nebula": [
+      "#1fd18a",
+      "#3cff9e",
+      "#7cff4f",
+      "#7b3cff"
+    ]
   },
   {
     "id": "concord",
+    "art": "art/factions/concord.png",
     "name": "The Concord",
     "theme": "Sentient machine collective",
+    "tags": [
+      "machine"
+    ],
     "color": "#3ff0ff",
-    "elementMultipliers": { "acid": 1.5, "arc": 0.6 },
-    "threatBehaviour": { "type": "adaptive", "lookbackRuns": 3, "sameLoadoutMult": 1.4 },
+    "elementMultipliers": {
+      "acid": 1.5,
+      "arc": 0.6,
+      "kinetic": 0.8
+    },
+    "threatBehaviour": {
+      "type": "adaptive",
+      "lookbackRuns": 3,
+      "sameLoadoutMult": 1.4
+    },
     "lootTable": "concord",
     "rareComponent": "concord_prime_core",
-    "enabled": true
+    "enabled": true,
+    "nebula": [
+      "#2bb3ff",
+      "#2f5bff",
+      "#3ff0ff",
+      "#b03cff"
+    ]
   },
   {
     "id": "raiders",
+    "art": "art/factions/raiders.png",
     "name": "Ashwake Raiders",
-    "theme": "Pirates who steal from everyone",
+    "theme": "Pirates in fire-scorched salvage, stealing from everyone",
+    "tags": [
+      "pirate"
+    ],
     "color": "#ff8a3d",
-    "elementMultipliers": {},
-    "threatBehaviour": { "type": "steady" },
-    "lootTable": "salvage",
-    "rareComponent": null,
-    "enabled": false
+    "elementMultipliers": {
+      "kinetic": 1.5,
+      "acid": 1.2,
+      "thermal": 0.6
+    },
+    "threatBehaviour": {
+      "type": "steady"
+    },
+    "lootTable": "raiders",
+    "rareComponent": "ashwake_warbanner",
+    "enabled": true,
+    "nebula": [
+      "#ff8a3d",
+      "#ff3d5e",
+      "#b03cff"
+    ]
   },
   {
     "id": "choir",
+    "art": "art/factions/choir.png",
     "name": "The Choir",
-    "theme": "Dormant precursor AI",
+    "theme": "Precursor AI waking up, one verse at a time",
+    "tags": [
+      "machine",
+      "precursor"
+    ],
     "color": "#d9a8ff",
-    "elementMultipliers": {},
-    "threatBehaviour": { "type": "steady" },
-    "lootTable": "salvage",
-    "rareComponent": null,
-    "enabled": false
+    "elementMultipliers": {
+      "void": 1.5,
+      "arc": 1.2,
+      "kinetic": 0.6
+    },
+    "threatBehaviour": {
+      "type": "adaptive",
+      "lookbackRuns": 3,
+      "sameLoadoutMult": 1.3
+    },
+    "lootTable": "choir",
+    "rareComponent": "cantor_heart",
+    "enabled": true,
+    "nebula": [
+      "#d9a8ff",
+      "#b03cff",
+      "#ff7ad9"
+    ]
   },
   {
     "id": "hollow",
+    "art": "art/factions/hollow.png",
     "name": "The Hollow",
-    "theme": "Void threat from the Static",
+    "theme": "Lightless things pouring out of the Static",
+    "tags": [
+      "swarm",
+      "void"
+    ],
     "color": "#8a8aa8",
-    "elementMultipliers": {},
-    "threatBehaviour": { "type": "steady" },
-    "lootTable": "salvage",
-    "rareComponent": null,
-    "enabled": false
+    "elementMultipliers": {
+      "thermal": 1.5,
+      "kinetic": 1.2,
+      "void": 0.5
+    },
+    "threatBehaviour": {
+      "type": "escalating",
+      "perPhaseIncrease": 0.1
+    },
+    "lootTable": "hollow",
+    "rareComponent": "hollow_eye",
+    "enabled": true,
+    "nebula": [
+      "#8a8aa8",
+      "#4a4a7a",
+      "#2f5bff"
+    ]
   }
 ]

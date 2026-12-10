@@ -3,11 +3,13 @@ import { useGame } from '../hooks';
 import { go } from '../router';
 import { store } from '../../state/store';
 import { Card, ElementTag, FactionName, Bar } from '../components/bits';
-import { Sprite } from '../components/Sprite';
+import { Sprite, pickVariant } from '../components/Sprite';
 import { busyUids, launch, launchProblems, todaysRotation } from '../../core/expedition';
 import { squadStats, projectRun } from '../../core/squad';
 import { equipWeapon } from '../../core/maintenance';
 import { synergyPips } from '../../core/synergy';
+import { chainFor, currentStep } from '../../core/signals';
+import { sfx } from '../../platform/sfx';
 
 export function SquadBuilder({ locationId }: { locationId: string }) {
   const { state, data, now } = useGame();
@@ -34,6 +36,12 @@ export function SquadBuilder({ locationId }: { locationId: string }) {
   const stats = ship && robots.length ? squadStats(data, state, shipUid, robots, factionId) : null;
   const proj = stats ? projectRun(data, state, locationId, factionId, stats) : null;
   const pips = stats ? synergyPips(data, state, shipUid, robots, factionId) : [];
+  const signalSteps = state.signals.flatMap((sig) => {
+    const st = currentStep(data, sig);
+    if (!st || (st.location !== 'any' && st.location !== locationId) || (st.faction !== 'any' && st.faction !== factionId)) return [];
+    const elementOk = !st.element || (stats?.robots ?? []).some((p) => p.element === st.element);
+    return [{ name: chainFor(data, sig.weaponDefId).name, st, elementOk }];
+  });
   const safePhase = proj ? proj.phases.filter((p) => p.threatTotal < proj.forcedAt).length : 0;
   const deployableWeapons = state.weapons.filter((w) => {
     const holder = state.robots.find((r) => r.weaponUid === w.uid);
@@ -55,7 +63,7 @@ export function SquadBuilder({ locationId }: { locationId: string }) {
         return (
           <Card key={j.uid} onClick={isBusy ? undefined : () => setShipUid(j.uid)} class={j.uid === shipUid ? 'alert' : ''}>
             <div class="row">
-              <span class="row gap"><Sprite kind="ship" color="#9fb3c8" accent="#4fe3ff" dim={isBusy} /> {j.name}</span>
+              <span class="row gap"><Sprite kind="ship" color="#9fb3c8" accent="#4fe3ff" dim={isBusy} size={32} art={def.art} /> {j.name}</span>
               <span class="tiny muted">{cls.name} · {def.seats} seats · cargo {def.cargo}</span>
             </div>
             <div class="row tiny muted" style={{ marginTop: 4 }}>
@@ -78,14 +86,17 @@ export function SquadBuilder({ locationId }: { locationId: string }) {
           <Card key={r.uid} class={on ? 'alert' : ''}>
             <div class="row" onClick={() => !isBusy && r.condition !== 'critical' && toggle(r.uid)} style={{ cursor: 'pointer' }}>
               <span class="row gap">
-                <Sprite kind="robot" color={chassis.color} accent={wdef ? data.elements.get(wdef.element)!.color : '#333'} dim={isBusy} />
+                <Sprite kind="robot" color={chassis.color} accent={wdef ? data.elements.get(wdef.element)!.color : '#333'} dim={isBusy} size={32} art={pickVariant(chassis.art, r.uid)} condition={r.condition} />
                 <span class="col">
                   <span>{r.name} <span class="tiny muted">Lv{r.level} {chassis.name}</span></span>
                   <span class="tiny">
-                    {isBusy ? <span class="muted">Deployed</span> : r.condition === 'ok' ? <span class="good">Ready</span> : <span class="bad">{r.condition}</span>}
+                    {isBusy ? <span class="muted">{state.workshop.some((j) => j.kind === 'repair' && j.robotUid === r.uid) ? 'In repair' : 'Deployed'}</span> : r.condition === 'ok' ? <span class="good">Ready</span> : <span class="bad">{r.condition}</span>}
                     {mult > 1 && <span class="good"> · weakness ×{mult}</span>}
                     {mult < 1 && <span class="bad"> · resisted ×{mult}</span>}
                   </span>
+                  {r.traits.length > 0 && (
+                    <span class="tiny">{r.traits.map((t) => <span key={t} class="tag" style={{ color: data.traits.get(t)?.color, marginRight: 4 }}>{data.traits.get(t)?.name}</span>)}</span>
+                  )}
                 </span>
               </span>
               <span class={`btn sm ${on ? 'on' : ''}`}>{on ? 'Assigned' : isBusy ? '—' : 'Assign'}</span>
@@ -136,6 +147,17 @@ export function SquadBuilder({ locationId }: { locationId: string }) {
               </div>
             ))}
           </Card>
+          {signalSteps.length > 0 && (
+            <Card class="signal-card">
+              {signalSteps.map(({ name, st, elementOk }) => (
+                <div class="tiny" key={name}>
+                  <span style={{ color: 'var(--exotic)' }}>◆ {name}:</span> this run advances the signal if you reach Phase {st.minPhase}
+                  {st.noForced ? ' and avoid forced extraction' : ''}.
+                  {!elementOk && <span class="warn"> Needs an {data.elements.get(st.element!)?.name} weapon aboard.</span>}
+                </div>
+              ))}
+            </Card>
+          )}
           <h2>Projection</h2>
           <Card>
             <div class="row small">
@@ -171,7 +193,7 @@ export function SquadBuilder({ locationId }: { locationId: string }) {
         disabled={problems.length > 0}
         onClick={() => {
           let id = '';
-          if (store.act((s, d, t) => { id = launch(d, s, req, t).id; })) go({ name: 'expedition', id });
+          if (store.act((s, d, t) => { id = launch(d, s, req, t).id; })) { sfx('launch'); go({ name: 'expedition', id }); }
         }}
       >
         Launch expedition

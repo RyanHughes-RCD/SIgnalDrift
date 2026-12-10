@@ -148,7 +148,7 @@ export function pull(data: GameData, state: SaveState, bannerId: string, count: 
     const owned = state.weapons.some((w) => w.defId === r.defId);
     if (r.rarity === 'exotic' && !owned) {
       // An exotic you don't own yet arrives as a signal to decode.
-      state.signals.push({ uid: newId('sig'), weaponDefId: r.defId, obtainedAt: now, step: 0 });
+      state.signals.push({ uid: newId('sig'), weaponDefId: r.defId, obtainedAt: now, status: 'encrypted', step: 0 });
       results.push({ rarity: r.rarity, weaponDefId: r.defId, featured: r.featured, outcome: 'signal', copies: 0 });
     } else {
       state.weapons.push(newWeapon(data, r.defId, new Rng(`perks:${state.createdAt}:${state.gachaPulls}:${results.length}`)));
@@ -159,7 +159,7 @@ export function pull(data: GameData, state: SaveState, bannerId: string, count: 
   return results;
 }
 
-/** Dev/test: unlock an Exotic Signal's weapon immediately (the real quest chain is Milestone 6). */
+/** Grant a signal's weapon and retire the signal. The quest chain calls this after its last step; the dev panel calls it directly. */
 export function unlockSignal(data: GameData, state: SaveState, signalUid: string) {
   const sig = state.signals.find((s) => s.uid === signalUid);
   if (!sig) return;

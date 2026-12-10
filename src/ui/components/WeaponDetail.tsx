@@ -21,6 +21,7 @@ export function WeaponDetail({ data, state, weaponUid }: { data: GameData; state
   const copies = state.weapons.filter((x) => x.defId === w.defId).length;
   return (
     <div style={{ marginTop: 8 }}>
+      {def.flavor && <div class="tiny weapon-flavor" style={{ marginBottom: 6 }}>{def.flavor}</div>}
       {w.perks.map((id, slot) => {
         const p = data.perks.get(id);
         if (!p) return null;

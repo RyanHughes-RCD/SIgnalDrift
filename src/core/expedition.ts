@@ -10,7 +10,10 @@ import { addToHold, emptyHold, rollTable, mergeHold, describeHold, holdLoad } fr
 import { logLine } from './log';
 import { squadStats, lootMultFor, threatGainFor, damageChanceFor, isAdapted } from './squad';
 import { dayKeyFor, rotationFor } from './rotation';
+import { checkTraits, grantTrait, startCriticalTimer } from './engineering';
 import { shipEffects } from './ship';
+import { acquireSignal, advanceSignals, rollSignalDrop } from './signals';
+import { robotWeapon } from './squad';
 
 export type CommsChoice = 'push' | 'divert' | 'extract';
 
@@ -24,6 +27,8 @@ export function busyUids(state: SaveState): Set<string> {
     s.add(e.jumpshipUid);
     e.robotUids.forEach((u) => s.add(u));
   }
+  // Robots in the Engineering Bay can't fly either.
+  for (const j of state.workshop) if (j.kind === 'repair') s.add(j.robotUid);
   return s;
 }
 
@@ -58,6 +63,7 @@ export function launchProblems(data: GameData, state: SaveState, req: LaunchRequ
   for (const uid of req.robotUids) {
     const r = state.robots.find((x) => x.uid === uid);
     if (!r) problems.push('Unknown robot.');
+    else if (state.workshop.some((j) => j.kind === 'repair' && j.robotUid === uid)) problems.push(`${r.name} is in the Engineering Bay.`);
     else if (busy.has(uid)) problems.push(`${r.name} is already deployed.`);
     else if (r.condition === 'critical') problems.push(`${r.name} is critically damaged. Repair first.`);
   }
@@ -68,8 +74,8 @@ function phaseDuration(data: GameData, locationId: string, phaseTimeMult: number
   return data.locations.get(locationId)!.phaseMinutes * MINUTE * phaseTimeMult;
 }
 
-function log(exp: Expedition, at: number, text: string, tone?: 'info' | 'good' | 'bad' | 'event') {
-  if (text) exp.log.push({ at, text, tone });
+function log(exp: Expedition, at: number, text: string, tone?: 'info' | 'good' | 'bad' | 'event', art?: string) {
+  if (text) exp.log.push(art ? { at, text, tone, art } : { at, text, tone });
 }
 
 export function launch(data: GameData, state: SaveState, req: LaunchRequest, now: number, id = newId('exp')): Expedition {
@@ -156,6 +162,8 @@ export function resolvePhase(data: GameData, state: SaveState, exp: Expedition, 
   }
   const bp = rollBlueprint(data, exp.phase, exp.threat, rng);
   if (bp) drops.blueprints.push(bp);
+  const sigDrop = rollSignalDrop(data, state, exp.phase, rng);
+  if (sigDrop) drops.signals.push(sigDrop);
   const added = addToHold(data, exp.hold, drops, stats.cargo);
 
   // Outcome flavour + damage
@@ -166,7 +174,8 @@ export function resolvePhase(data: GameData, state: SaveState, exp: Expedition, 
   const nLines = rng.int(balance.loot.logLinesPerPhase[0], balance.loot.logLinesPerPhase[1]);
   for (let i = 0; i < nLines; i++) {
     const robot = rng.pick(robots);
-    lines.push(logLine(data, rng, outcome, exp.factionId, { robot: robot?.name ?? 'The squad', ship: ship.name, location: loc.name, faction: faction.name }));
+    const weapon = robot ? robotWeapon(state, data, robot)?.def.name : undefined;
+    lines.push(logLine(data, rng, outcome, exp.factionId, { robot: robot?.name ?? 'The squad', ship: ship.name, location: loc.name, faction: faction.name, weapon: weapon ?? 'bare manipulators', phase: String(exp.phase) }, exp));
   }
   for (const robot of robots) {
     robot.xp += balance.robots.xpPerPhase;
@@ -184,6 +193,7 @@ export function resolvePhase(data: GameData, state: SaveState, exp: Expedition, 
   lines.forEach((l) => log(exp, at, l));
   log(exp, at, `Recovered: ${describeHold(data, added)}.`, 'good');
   if (bp) log(exp, at, `Blueprint recovered: ${data.jumpships.get(data.blueprints.get(bp)!.jumpship)!.name}!`, 'event');
+  if (sigDrop) log(exp, at, 'An Exotic Signal was recovered from the static!', 'event');
   if (holdLoad(data, exp.hold) >= stats.cargo) log(exp, at, 'The hold is full.', 'info');
 
   if (exp.threat >= forcedThreshold(data, state, exp)) {
@@ -214,7 +224,7 @@ export function beginReturn(data: GameData, state: SaveState, exp: Expedition, a
   exp.returnAt = at + data.balance.expedition.returnMinutes * MINUTE;
   if (reason !== 'forced') {
     const outcome = reason === 'timeout' ? 'timeout' : 'extract';
-    log(exp, at, logLine(data, rng, outcome, exp.factionId, { ship: ship?.name ?? 'The jumpship', location: loc.name, robot: 'The squad' }), 'info');
+    log(exp, at, logLine(data, rng, outcome, exp.factionId, { ship: ship?.name ?? 'The jumpship', location: loc.name, robot: 'The squad', weapon: 'its weapons', phase: String(exp.phase) }, exp), 'info');
   }
 }
 
@@ -238,7 +248,7 @@ export function forceExtract(data: GameData, state: SaveState, exp: Expedition, 
   }
   exp.lostOnForced = lost;
   ship.durability = Math.max(0, ship.durability - fe.durabilityLoss);
-  log(exp, at, `THREAT CRITICAL. ${logLine(data, rng, 'forced', exp.factionId, { ship: ship.name, location: loc.name, robot: 'The squad' })}`, 'bad');
+  log(exp, at, `THREAT CRITICAL. ${logLine(data, rng, 'forced', exp.factionId, { ship: ship.name, location: loc.name, robot: 'The squad', weapon: 'its weapons', phase: String(exp.phase) }, exp)}`, 'bad');
   log(exp, at, `Lost from the hold: ${describeHold(data, lost)}. ${ship.name} took heavy damage.`, 'bad');
   for (const robot of robotsOf(state, exp)) {
     if (rng.chance(fe.robotCriticalChance)) {
@@ -281,10 +291,11 @@ function divert(data: GameData, state: SaveState, exp: Expedition, at: number) {
   if (!canDivert(data, exp, state)) throw new Error('No more diverts available in this comms window.');
   const rng = new Rng(`${exp.id}:divert:${exp.phase}:${exp.divertsThisWindow}`);
   exp.divertsThisWindow++;
-  const event = rng.weighted(data.events, (e) => e.weight);
+  const eligible = data.events.filter((e) => (!e.factions || e.factions.includes(exp.factionId)) && (!e.minPhase || exp.phase >= e.minPhase));
+  const event = rng.weighted(eligible, (e) => e.weight);
   if (!event) return;
   const outcome = rng.weighted(event.outcomes, (o) => o.chance)!;
-  log(exp, at, `Divert: ${event.name}. ${event.text}`, 'event');
+  log(exp, at, `Divert: ${event.name}. ${event.text}`, 'event', event.art);
   log(exp, at, outcome.text, outcome.threat && outcome.threat >= 12 ? 'bad' : 'info');
   if (outcome.loot) {
     const tableId = outcome.loot.table === '@faction' ? data.factions.get(exp.factionId)!.lootTable : outcome.loot.table;
@@ -300,15 +311,27 @@ function divert(data: GameData, state: SaveState, exp: Expedition, at: number) {
       }
     }
   }
+  if (outcome.durability) {
+    const ship = state.jumpships.find((j) => j.uid === exp.jumpshipUid)!;
+    const max = data.jumpships.get(ship.defId)!.maxDurability;
+    ship.durability = Math.max(0, Math.min(max, ship.durability - outcome.durability));
+    log(exp, at, outcome.durability > 0 ? `${ship.name} took ${outcome.durability} hull damage.` : `${ship.name} repaired ${-outcome.durability} hull.`, outcome.durability > 0 ? 'bad' : 'good');
+  }
+  if (outcome.signalChance) {
+    const sig = rollSignalDrop(data, state, exp.phase, rng, outcome.signalChance);
+    if (sig) {
+      exp.hold.signals.push(sig);
+      log(exp, at, 'An Exotic Signal was recovered from the static!', 'event');
+    }
+  }
   if (outcome.threat) {
-    exp.threat += outcome.threat;
-    log(exp, at, `Threat +${outcome.threat}.`, 'bad');
+    exp.threat = Math.max(0, exp.threat + outcome.threat);
+    log(exp, at, outcome.threat > 0 ? `Threat +${outcome.threat}.` : `Threat ${outcome.threat}.`, outcome.threat > 0 ? 'bad' : 'good');
     if (exp.threat >= forcedThreshold(data, state, exp)) forceExtract(data, state, exp, at);
   }
 }
 
 const MAX_REPORTS = 20;
-const MAX_ROBOT_HISTORY = 30;
 
 /** The squad is home: unload the hold, write histories, file the report. */
 export function completeReturn(data: GameData, state: SaveState, exp: Expedition, at: number) {
@@ -327,7 +350,7 @@ export function completeReturn(data: GameData, state: SaveState, exp: Expedition
     }
   }
   mergeHold(state.materials, exp.hold.items);
-  if (Object.keys(overflow).length) log(exp, at, `Storage full (cap ${cap}). Lost: ${describeHold(data, { items: overflow, weapons: [], blueprints: [] })}. Build Cargo Holds.`, 'bad');
+  if (Object.keys(overflow).length) log(exp, at, `Storage full (cap ${cap}). Lost: ${describeHold(data, { items: overflow, weapons: [], blueprints: [], signals: [] })}. Build Cargo Holds.`, 'bad');
   exp.hold.weapons.forEach((w, i) => state.weapons.push(newWeapon(data, w, new Rng(`${exp.id}:weapon${i}`))));
   for (const b of exp.hold.blueprints) {
     const r = acquireBlueprint(data, state, b, at);
@@ -335,21 +358,44 @@ export function completeReturn(data: GameData, state: SaveState, exp: Expedition
     if (r === 'duplicate') log(exp, at, `${name} blueprint already known; salvaged for materials.`, 'info');
     if (r === 'encrypted') log(exp, at, `${name} blueprint is encrypted. Decode it in the Signal Decoder.`, 'event');
   }
+  for (const sg of exp.hold.signals) {
+    const r = acquireSignal(data, state, sg, at);
+    log(exp, at, r === 'new' ? 'Exotic Signal logged. Decode it in the Signal Decoder.' : 'Exotic Signal matched one you already have; salvaged.', r === 'new' ? 'event' : 'info');
+  }
   log(exp, at, `Squad home. Unloaded: ${describeHold(data, exp.hold)}.`, 'good');
+  for (const p of advanceSignals(data, state, exp)) {
+    log(exp, at, p.fragment, 'event');
+    if (p.unlocked) log(exp, at, `${data.weapons.get(p.weaponDefId)?.name} unlocked! It is in your armoury.`, 'event');
+  }
 
   const stats = squadStats(data, state, exp.jumpshipUid, exp.robotUids, exp.factionId);
   const fullHold = holdLoad(data, exp.hold) >= stats.cargo;
-  const lines = exp.log.map((l) => l.text);
-  for (const robot of robotsOf(state, exp)) {
-    robot.history.unshift({ expeditionId: exp.id, at, locationId: exp.locationId, factionId: exp.factionId, lines });
-    robot.history = robot.history.slice(0, MAX_ROBOT_HISTORY);
+  const squad = robotsOf(state, exp);
+  const intact = squad.filter((r) => r.condition !== 'critical');
+  for (const robot of squad) {
     const c = robot.counters;
-    const element = stats.robots.find((p) => p.uid === robot.uid)?.element;
+    const element = stats.robots.find((p) => p.uid === robot.uid)?.element ?? null;
     c.runs = (c.runs ?? 0) + 1;
     if (element) c[`runs_${element}`] = (c[`runs_${element}`] ?? 0) + 1;
     if (fullHold) c.fullHolds = (c.fullHolds ?? 0) + 1;
     if (exp.extractReason === 'forced') c.forcedExtractions = (c.forcedExtractions ?? 0) + 1;
     c[`maxThreat_${exp.factionId}`] = Math.max(c[`maxThreat_${exp.factionId}`] ?? 0, Math.round(exp.threat));
+    const facts = { factionId: exp.factionId, threat: exp.threat, fullHold, element, lastStanding: squad.length >= 2 && intact.length === 1 && intact[0] === robot };
+    for (const t of checkTraits(data, robot, facts)) {
+      const name = data.traits.get(t)!.name;
+      const where = grantTrait(data, robot, t);
+      if (where === 'added') log(exp, at, `${robot.name} earned a trait: ${name}.`, 'event');
+      if (where === 'pending') log(exp, at, `${robot.name} earned ${name}, but every trait slot is full. Choose in Engineering.`, 'event');
+    }
+    if (robot.condition === 'critical') {
+      startCriticalTimer(data, robot, at);
+      log(exp, at, `${robot.name} is critical. Repair within ${data.balance.robots.criticalDestroyHours}h or lose it.`, 'bad');
+    }
+  }
+  const lines = exp.log.map((l) => l.text);
+  for (const robot of squad) {
+    robot.history.unshift({ expeditionId: exp.id, at, locationId: exp.locationId, factionId: exp.factionId, lines });
+    robot.history = robot.history.slice(0, data.balance.robots.maxHistory);
   }
   state.expeditions = state.expeditions.filter((e) => e.id !== exp.id);
   state.reports.unshift(exp);

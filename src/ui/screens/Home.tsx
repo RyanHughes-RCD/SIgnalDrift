@@ -1,7 +1,9 @@
+import { QuestTracker } from './Signals';
 import { useGame } from '../hooks';
 import { go } from '../router';
 import { useState } from 'preact/hooks';
-import { MothershipCanvas } from '../../render/MothershipCanvas';
+import { MothershipCanvas, nebulaStyleFor } from '../../render/MothershipCanvas';
+import { todaysRotation } from '../../core/expedition';
 import { store } from '../../state/store';
 import type { Route } from '../router';
 import { Cost } from '../components/bits';
@@ -92,7 +94,7 @@ export function Home() {
           <Card key={e.id} alert={e.status === 'awaitingComms'} onClick={() => go({ name: 'expedition', id: e.id })}>
             <div class="row"><strong>{loc.name}</strong><FactionName data={data} id={e.factionId} /></div>
             <div class="row small" style={{ margin: '4px 0' }}>{statusLine(e, data, now)}<span class="tiny muted">Threat {Math.round(e.threat)}</span></div>
-            <Bar value={e.threat} max={data.balance.expedition.threatMax} kind="threat" />
+            <Bar value={e.threat} max={data.balance.expedition.threatMax} kind={e.threat >= data.balance.expedition.threatMax * 0.7 ? 'threat hot' : 'threat'} />
           </Card>
         );
       })}
@@ -101,6 +103,8 @@ export function Home() {
           <div class="row"><span>No squads deployed.</span><span class="btn sm primary">Bridge →</span></div>
         </Card>
       )}
+
+      <QuestTracker compact />
 
       <div class="row tiny" style={{ margin: '10px 0 6px' }}>
         <span class={fx.powerEfficiency < 1 ? 'warn' : 'muted'}>
@@ -116,6 +120,8 @@ export function Home() {
         selectedCell={sel.kind === 'empty' ? { x: sel.x, y: sel.y } : null}
         targets={targets}
         planetColor={firstLoc?.planet.color}
+        planetArt={firstLoc?.art}
+        nebula={nebulaStyleFor(data, todaysRotation(data, state, now).rotation)}
         reduceMotion={state.settings.reduceMotion}
         onTap={onTap}
         onLongPress={onLongPress}

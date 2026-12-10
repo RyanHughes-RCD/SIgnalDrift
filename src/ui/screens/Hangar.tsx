@@ -2,6 +2,7 @@ import { useGame } from '../hooks';
 import { store } from '../../state/store';
 import { Bar, Card, Cost, RarityTag, Timer } from '../components/bits';
 import { Wireframe } from '../components/Wireframe';
+import { artUrl } from '../components/Sprite';
 import { busyUids } from '../../core/expedition';
 import { shipEffects } from '../../core/ship';
 import { canAfford, repairShip, shipRepairCost } from '../../core/maintenance';
@@ -15,12 +16,14 @@ export function describeMod(data: GameData, m: Modifier): string {
     power: 'damage', threatGain: 'Threat gain', loot: 'loot', cargo: 'cargo', phaseTime: 'phase time',
     threatTolerance: 'Threat tolerance', commsWindows: 'comms window (extra divert)', damageChance: 'robot damage chance',
   };
-  const amount = m.op === 'mult' ? pct(m.value) : `+${m.value}`;
+  const amount = m.op === 'mult' ? pct(m.value) : `${m.value >= 0 ? '+' : ''}${m.value}`;
   const element = m.when?.element ? `${data.elements.get(m.when.element)?.name} ` : '';
   const cond = [
     m.when?.faction ? `vs ${data.factions.get(m.when.faction)?.name}` : '',
     m.when?.weakness ? 'vs a weak target' : '',
+    m.when?.factionTag ? `vs ${m.when.factionTag} factions` : '',
     m.when?.solo ? 'when solo' : '',
+    m.when?.squadSizeMin ? `in a squad of ${m.when.squadSizeMin}+` : '',
   ].filter(Boolean);
   return [`${amount} ${element}${label[m.stat]}`, ...cond].join(' ');
 }
@@ -55,7 +58,7 @@ export function Hangar() {
         return (
           <Card key={j.uid}>
             <div class="row">
-              <span class="row gap"><Wireframe shipClass={def.class} progress={1} size={36} color="#9fb3c8" /> {j.name}</span>
+              <span class="row gap"><Wireframe shipClass={def.class} progress={1} size={48} color="#9fb3c8" art={def.art} /> {j.name}</span>
               <span class="tiny muted">{cls.name} · {def.seats} seats · cargo {def.cargo}</span>
             </div>
             <div class="tiny" style={{ marginTop: 4 }}>
@@ -91,7 +94,7 @@ export function Hangar() {
               <span class="tiny">{Math.round(p * 100)}%</span>
             </div>
             <div style={{ textAlign: 'center', margin: '8px 0' }}>
-              <Wireframe shipClass={def.class} progress={p} size={120} color={done ? '#6dff9e' : '#4fe3ff'} />
+              <Wireframe shipClass={def.class} progress={p} size={128} color={done ? '#6dff9e' : '#4fe3ff'} art={def.art} />
             </div>
             {Object.entries(bp.cost).map(([id, n]) => {
               const have = c.deposited[id] ?? 0;
@@ -126,7 +129,7 @@ export function Hangar() {
         return (
           <Card key={b.uid}>
             <div class="row">
-              <span class="row gap"><Wireframe shipClass={def.class} progress={0} size={36} /> {def.name}</span>
+              <span class="row gap"><Wireframe shipClass={def.class} progress={0} size={48} art={def.art} /> {def.name}</span>
               <RarityTag rarity={bp.rarity} />
             </div>
             <div class="tiny muted" style={{ marginTop: 4 }}>
@@ -145,7 +148,7 @@ export function Hangar() {
         const def = data.jumpships.get(bp.jumpship)!;
         return (
           <Card key={b.uid} alert>
-            <div class="row"><span style={{ color: 'var(--exotic)' }}>Encrypted: {def.name}</span><RarityTag rarity={bp.rarity} /></div>
+            <div class="row"><span class="row gap" style={{ color: 'var(--exotic)' }}>{bp.art && <img class="sprite" src={artUrl(bp.art)} width={32} height={32} alt="" />}Encrypted: {def.name}</span><RarityTag rarity={bp.rarity} /></div>
             {b.status === 'decoding' ? (
               <div class="small" style={{ marginTop: 6 }}>Decoding… <Timer until={b.decodeEndsAt} now={now} /></div>
             ) : fx.decodeHours === null ? (
