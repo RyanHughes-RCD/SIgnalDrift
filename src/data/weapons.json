@@ -657,14 +657,14 @@
   },
   {
     "id": "wildfork",
-    "name": "Wildfork",
+    "name": "Zhalo",
     "element": "arc",
     "rarity": "exotic",
     "family": "autorifle",
     "baseDamage": 22,
     "faction": "concord",
     "intrinsicPerk": "forked_current",
-    "flavor": "One trigger pull. The lightning decides how many it was for.",
+    "flavor": "Concord engineers named it after the sound it makes: a hiss, then a crack that never ends. One trigger pull, and the lightning decides how many it was for.",
     "fx": {
       "style": "chain",
       "colors": [
