@@ -63,5 +63,83 @@
       "concord_prime_core": 2,
       "brood_queen_sac": 2
     }
+  },
+  {
+    "id": "bp_kestrel_runner",
+    "jumpship": "kestrel_runner",
+    "rarity": "rare",
+    "dropWeight": 8,
+    "minPhase": 2,
+    "requiresDecode": false,
+    "cost": {
+      "scrap": 110,
+      "credits": 550,
+      "riveted_plating": 15,
+      "targeting_chip": 6
+    }
+  },
+  {
+    "id": "bp_cinder_barge",
+    "jumpship": "cinder_barge",
+    "rarity": "rare",
+    "dropWeight": 6,
+    "minPhase": 2,
+    "requiresDecode": false,
+    "cost": {
+      "scrap": 150,
+      "credits": 650,
+      "riveted_plating": 20,
+      "alloy_ingot": 10,
+      "contraband": 6
+    }
+  },
+  {
+    "id": "bp_psalm_skiff",
+    "jumpship": "psalm_skiff",
+    "rarity": "legendary",
+    "dropWeight": 3,
+    "minPhase": 3,
+    "requiresDecode": false,
+    "cost": {
+      "scrap": 200,
+      "credits": 1200,
+      "hymn_glass": 30,
+      "resonant_filament": 15,
+      "memory_seed": 10,
+      "alloy_ingot": 15
+    }
+  },
+  {
+    "id": "bp_lamplighter",
+    "jumpship": "lamplighter",
+    "rarity": "legendary",
+    "dropWeight": 3,
+    "minPhase": 3,
+    "requiresDecode": false,
+    "cost": {
+      "scrap": 220,
+      "credits": 1300,
+      "riveted_plating": 25,
+      "static_ash": 30,
+      "void_pearl": 12,
+      "power_cell": 10
+    }
+  },
+  {
+    "id": "bp_gravewake",
+    "jumpship": "gravewake",
+    "rarity": "exotic",
+    "dropWeight": 1,
+    "minPhase": 4,
+    "requiresDecode": true,
+    "cost": {
+      "static_ash": 60,
+      "void_pearl": 30,
+      "null_thread": 30,
+      "hymn_glass": 40,
+      "resonant_filament": 20,
+      "hollow_eye": 2,
+      "cantor_heart": 2
+    }
   }
 ]

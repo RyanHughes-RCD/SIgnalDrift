@@ -31,6 +31,8 @@ export const Modifier = z.object({
       solo: z.boolean().optional(),
       squadSizeMin: z.number().int().optional(),
       weakness: z.boolean().optional(),
+      /** The target faction has this tag (factions.json tags), e.g. "swarm". */
+      factionTag: z.string().optional(),
     })
     .optional(),
 });
@@ -123,7 +125,7 @@ export const Balance = z.object({
     // Optional hull sprites for the mothership canvas; without them the hull is drawn as shapes.
     art: z.object({ bow: z.string().regex(/^art\/[a-z0-9_\/-]+\.png$/), stern: z.string().regex(/^art\/[a-z0-9_\/-]+\.png$/) }).optional(),
     /** Backdrop nebula: always-present base colours plus the colours of today's factions (factions.json nebula). */
-    nebula: z.object({ baseColors: z.array(z.string()), clouds: z.number().int().min(1), alpha: Range, radius: Range }),
+    nebula: z.object({ baseColors: z.array(z.string()), /** How many of today's factions (most locations first) tint the nebula. */ factionsShown: z.number().int().min(1), clouds: z.number().int().min(1), alpha: Range, radius: Range }),
     baseStorageCap: z.number().int().min(0),
     adjacency: z.array(
       z.object({ room: z.string(), neighbour: Id, stat: z.enum(['decodeTime', 'repairCost', 'efficiency']), mult: z.number(), label: z.string() }),
@@ -181,6 +183,8 @@ export const Faction = z.object({
   id: Id,
   name: z.string(),
   theme: z.string(),
+  /** Free-form tags that modifiers can target with when.factionTag, e.g. "swarm". */
+  tags: z.array(z.string()).default([]),
   color: z.string(),
   elementMultipliers: z.record(z.string(), z.number()),
   threatBehaviour: ThreatBehaviour,
@@ -196,6 +200,9 @@ export const Location = z.object({
   id: Id,
   name: z.string(),
   system: z.string(),
+  /** Rough difficulty band shown on the Bridge (1 = easiest). */
+  tier: z.number().int().min(1).default(1),
+  description: z.string().optional(),
   factionRoster: z.array(Id).min(1),
   phaseMinutes: z.number().positive(),
   phaseDifficulty: z.array(z.number().positive()).min(1),

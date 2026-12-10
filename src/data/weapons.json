@@ -174,5 +174,475 @@
     "baseDamage": 22,
     "faction": "brood",
     "intrinsicPerk": "corrosive_bloom"
+  },
+  {
+    "id": "ember_scattergun",
+    "name": "Ember Scattergun",
+    "element": "thermal",
+    "rarity": "common",
+    "family": "shotgun",
+    "baseDamage": 10,
+    "faction": "raiders",
+    "intrinsicPerk": null
+  },
+  {
+    "id": "torchline_auto",
+    "name": "Torchline Autorifle",
+    "element": "thermal",
+    "rarity": "common",
+    "family": "autorifle",
+    "baseDamage": 9,
+    "faction": "raiders",
+    "intrinsicPerk": null
+  },
+  {
+    "id": "flarewick_pistol",
+    "name": "Flarewick Pistol",
+    "element": "thermal",
+    "rarity": "common",
+    "family": "sidearm",
+    "baseDamage": 9,
+    "faction": "raiders",
+    "intrinsicPerk": null
+  },
+  {
+    "id": "hymn_driver",
+    "name": "Hymn Driver",
+    "element": "kinetic",
+    "rarity": "common",
+    "family": "rifle",
+    "baseDamage": 10,
+    "faction": "choir",
+    "intrinsicPerk": null
+  },
+  {
+    "id": "cantor_slugger",
+    "name": "Cantor Slugger",
+    "element": "kinetic",
+    "rarity": "common",
+    "family": "shotgun",
+    "baseDamage": 10,
+    "faction": "choir",
+    "intrinsicPerk": null
+  },
+  {
+    "id": "litany_smg",
+    "name": "Litany SMG",
+    "element": "kinetic",
+    "rarity": "common",
+    "family": "smg",
+    "baseDamage": 9,
+    "faction": "choir",
+    "intrinsicPerk": null
+  },
+  {
+    "id": "hush_carbine",
+    "name": "Hush Carbine",
+    "element": "void",
+    "rarity": "common",
+    "family": "rifle",
+    "baseDamage": 10,
+    "faction": "hollow",
+    "intrinsicPerk": null
+  },
+  {
+    "id": "null_scatter",
+    "name": "Null Scatter",
+    "element": "void",
+    "rarity": "common",
+    "family": "shotgun",
+    "baseDamage": 9,
+    "faction": "hollow",
+    "intrinsicPerk": null
+  },
+  {
+    "id": "murk_pistol",
+    "name": "Murk Pistol",
+    "element": "void",
+    "rarity": "common",
+    "family": "sidearm",
+    "baseDamage": 9,
+    "faction": "hollow",
+    "intrinsicPerk": null
+  },
+  {
+    "id": "mandible_shotgun",
+    "name": "Mandible Shotgun",
+    "element": "acid",
+    "rarity": "common",
+    "family": "shotgun",
+    "baseDamage": 10,
+    "faction": "brood",
+    "intrinsicPerk": null
+  },
+  {
+    "id": "relay_autorifle",
+    "name": "Relay Autorifle",
+    "element": "arc",
+    "rarity": "common",
+    "family": "autorifle",
+    "baseDamage": 9,
+    "faction": "concord",
+    "intrinsicPerk": null
+  },
+  {
+    "id": "tinder_smg",
+    "name": "Tinder SMG",
+    "element": "thermal",
+    "rarity": "common",
+    "family": "smg",
+    "baseDamage": 9,
+    "faction": null,
+    "intrinsicPerk": null
+  },
+  {
+    "id": "rivet_driver",
+    "name": "Rivet Driver",
+    "element": "kinetic",
+    "rarity": "common",
+    "family": "autorifle",
+    "baseDamage": 9,
+    "faction": null,
+    "intrinsicPerk": null
+  },
+  {
+    "id": "longshot_mk2",
+    "name": "Longshot Mk II",
+    "element": "kinetic",
+    "rarity": "common",
+    "family": "sniper",
+    "baseDamage": 10,
+    "faction": null,
+    "intrinsicPerk": null
+  },
+  {
+    "id": "glim_pistol",
+    "name": "Glim Pistol",
+    "element": "arc",
+    "rarity": "common",
+    "family": "sidearm",
+    "baseDamage": 9,
+    "faction": null,
+    "intrinsicPerk": null
+  },
+  {
+    "id": "brine_autorifle",
+    "name": "Brine Autorifle",
+    "element": "acid",
+    "rarity": "common",
+    "family": "autorifle",
+    "baseDamage": 9,
+    "faction": null,
+    "intrinsicPerk": null
+  },
+  {
+    "id": "dusk_repeater",
+    "name": "Dusk Repeater",
+    "element": "void",
+    "rarity": "common",
+    "family": "smg",
+    "baseDamage": 9,
+    "faction": null,
+    "intrinsicPerk": null
+  },
+  {
+    "id": "cinder_lobber",
+    "name": "Cinder Lobber",
+    "element": "thermal",
+    "rarity": "common",
+    "family": "launcher",
+    "baseDamage": 9,
+    "faction": null,
+    "intrinsicPerk": null
+  },
+  {
+    "id": "pilot_light",
+    "name": "Pilot Light",
+    "element": "thermal",
+    "rarity": "common",
+    "family": "sniper",
+    "baseDamage": 10,
+    "faction": null,
+    "intrinsicPerk": null
+  },
+  {
+    "id": "sinkhole_launcher",
+    "name": "Sinkhole Launcher",
+    "element": "void",
+    "rarity": "common",
+    "family": "launcher",
+    "baseDamage": 9,
+    "faction": null,
+    "intrinsicPerk": null
+  },
+  {
+    "id": "static_needle",
+    "name": "Static Needle",
+    "element": "arc",
+    "rarity": "common",
+    "family": "sniper",
+    "baseDamage": 10,
+    "faction": null,
+    "intrinsicPerk": null
+  },
+  {
+    "id": "brassjaw_revolver",
+    "name": "Brassjaw Revolver",
+    "element": "kinetic",
+    "rarity": "common",
+    "family": "sidearm",
+    "baseDamage": 9,
+    "faction": null,
+    "intrinsicPerk": null
+  },
+  {
+    "id": "slagstorm",
+    "name": "Slagstorm",
+    "element": "thermal",
+    "rarity": "rare",
+    "family": "launcher",
+    "baseDamage": 13,
+    "faction": "raiders",
+    "intrinsicPerk": null
+  },
+  {
+    "id": "boarding_breacher",
+    "name": "Boarding Breacher",
+    "element": "thermal",
+    "rarity": "rare",
+    "family": "shotgun",
+    "baseDamage": 12,
+    "faction": "raiders",
+    "intrinsicPerk": null
+  },
+  {
+    "id": "requiem_rail",
+    "name": "Requiem Rail",
+    "element": "kinetic",
+    "rarity": "rare",
+    "family": "sniper",
+    "baseDamage": 13,
+    "faction": "choir",
+    "intrinsicPerk": null
+  },
+  {
+    "id": "psalm_repeater",
+    "name": "Psalm Repeater",
+    "element": "kinetic",
+    "rarity": "rare",
+    "family": "autorifle",
+    "baseDamage": 12,
+    "faction": "choir",
+    "intrinsicPerk": null
+  },
+  {
+    "id": "eventide",
+    "name": "Eventide",
+    "element": "void",
+    "rarity": "rare",
+    "family": "sniper",
+    "baseDamage": 13,
+    "faction": "hollow",
+    "intrinsicPerk": null
+  },
+  {
+    "id": "gloam_swarmer",
+    "name": "Gloam Swarmer",
+    "element": "void",
+    "rarity": "rare",
+    "family": "smg",
+    "baseDamage": 12,
+    "faction": "hollow",
+    "intrinsicPerk": null
+  },
+  {
+    "id": "chitin_shredder",
+    "name": "Chitin Shredder",
+    "element": "acid",
+    "rarity": "rare",
+    "family": "autorifle",
+    "baseDamage": 12,
+    "faction": "brood",
+    "intrinsicPerk": null
+  },
+  {
+    "id": "capacitor_scattergun",
+    "name": "Capacitor Scattergun",
+    "element": "arc",
+    "rarity": "rare",
+    "family": "shotgun",
+    "baseDamage": 12,
+    "faction": "concord",
+    "intrinsicPerk": null
+  },
+  {
+    "id": "kiln_rifle",
+    "name": "Kiln Rifle",
+    "element": "thermal",
+    "rarity": "rare",
+    "family": "rifle",
+    "baseDamage": 12,
+    "faction": null,
+    "intrinsicPerk": null
+  },
+  {
+    "id": "ironclad_slugger",
+    "name": "Ironclad Slugger",
+    "element": "kinetic",
+    "rarity": "rare",
+    "family": "shotgun",
+    "baseDamage": 13,
+    "faction": null,
+    "intrinsicPerk": null
+  },
+  {
+    "id": "quietus",
+    "name": "Quietus",
+    "element": "void",
+    "rarity": "rare",
+    "family": "rifle",
+    "baseDamage": 12,
+    "faction": null,
+    "intrinsicPerk": null
+  },
+  {
+    "id": "thunderclap",
+    "name": "Thunderclap",
+    "element": "arc",
+    "rarity": "rare",
+    "family": "autorifle",
+    "baseDamage": 13,
+    "faction": null,
+    "intrinsicPerk": null
+  },
+  {
+    "id": "etchmark",
+    "name": "Etchmark",
+    "element": "acid",
+    "rarity": "rare",
+    "family": "sniper",
+    "baseDamage": 13,
+    "faction": null,
+    "intrinsicPerk": null
+  },
+  {
+    "id": "wrecking_lobber",
+    "name": "Wrecking Lobber",
+    "element": "kinetic",
+    "rarity": "rare",
+    "family": "launcher",
+    "baseDamage": 12,
+    "faction": null,
+    "intrinsicPerk": null
+  },
+  {
+    "id": "ashwake_ensign",
+    "name": "Ashwake Ensign",
+    "element": "thermal",
+    "rarity": "legendary",
+    "family": "autorifle",
+    "baseDamage": 17,
+    "faction": "raiders",
+    "intrinsicPerk": null
+  },
+  {
+    "id": "last_hymn",
+    "name": "Last Hymn",
+    "element": "kinetic",
+    "rarity": "legendary",
+    "family": "sniper",
+    "baseDamage": 17,
+    "faction": "choir",
+    "intrinsicPerk": null
+  },
+  {
+    "id": "nightfall_engine",
+    "name": "Nightfall Engine",
+    "element": "void",
+    "rarity": "legendary",
+    "family": "launcher",
+    "baseDamage": 17,
+    "faction": "hollow",
+    "intrinsicPerk": null
+  },
+  {
+    "id": "crucible",
+    "name": "Crucible",
+    "element": "thermal",
+    "rarity": "legendary",
+    "family": "shotgun",
+    "baseDamage": 16,
+    "faction": null,
+    "intrinsicPerk": null
+  },
+  {
+    "id": "dead_reckoning",
+    "name": "Dead Reckoning",
+    "element": "kinetic",
+    "rarity": "legendary",
+    "family": "sidearm",
+    "baseDamage": 16,
+    "faction": null,
+    "intrinsicPerk": null
+  },
+  {
+    "id": "vesper",
+    "name": "Vesper",
+    "element": "void",
+    "rarity": "legendary",
+    "family": "rifle",
+    "baseDamage": 16,
+    "faction": null,
+    "intrinsicPerk": null
+  },
+  {
+    "id": "wildfork",
+    "name": "Wildfork",
+    "element": "arc",
+    "rarity": "exotic",
+    "family": "autorifle",
+    "baseDamage": 22,
+    "faction": "concord",
+    "intrinsicPerk": "forked_current"
+  },
+  {
+    "id": "red_tithe",
+    "name": "Red Tithe",
+    "element": "thermal",
+    "rarity": "exotic",
+    "family": "shotgun",
+    "baseDamage": 22,
+    "faction": "raiders",
+    "intrinsicPerk": "tithe_taker"
+  },
+  {
+    "id": "cantors_verse",
+    "name": "Cantor's Verse",
+    "element": "kinetic",
+    "rarity": "exotic",
+    "family": "sniper",
+    "baseDamage": 22,
+    "faction": "choir",
+    "intrinsicPerk": "perfect_pitch"
+  },
+  {
+    "id": "eclipse_mouth",
+    "name": "Eclipse Mouth",
+    "element": "void",
+    "rarity": "exotic",
+    "family": "launcher",
+    "baseDamage": 22,
+    "faction": "hollow",
+    "intrinsicPerk": "event_horizon"
+  },
+  {
+    "id": "lodestar",
+    "name": "Lodestar",
+    "element": "kinetic",
+    "rarity": "exotic",
+    "family": "autorifle",
+    "baseDamage": 22,
+    "faction": null,
+    "intrinsicPerk": "magnetic_drift"
   }
 ]

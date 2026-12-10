@@ -107,5 +107,58 @@
         }
       }
     ]
+  },
+  {
+    "id": "ember_veteran",
+    "name": "Ember Veteran",
+    "description": "Finished 5 runs carrying a Thermal weapon. Runs hot.",
+    "color": "#ff7a3d",
+    "enabled": true,
+    "earn": {
+      "type": "runsWithElement",
+      "element": "thermal",
+      "count": 5
+    },
+    "modifiers": [
+      {
+        "stat": "power",
+        "op": "mult",
+        "value": 1.08,
+        "when": {
+          "element": "thermal"
+        }
+      }
+    ]
+  },
+  {
+    "id": "static_sighted",
+    "name": "Static-Sighted",
+    "description": "Came home from a Hollow run at Threat 60+. Sees them coming.",
+    "color": "#a77bff",
+    "enabled": true,
+    "earn": {
+      "type": "survivedThreat",
+      "faction": "hollow",
+      "threatMin": 60,
+      "count": 1
+    },
+    "modifiers": [
+      {
+        "stat": "threatGain",
+        "op": "mult",
+        "value": 0.9,
+        "when": {
+          "faction": "hollow"
+        }
+      },
+      {
+        "stat": "damageChance",
+        "op": "mult",
+        "value": 0.8,
+        "when": {
+          "faction": "hollow"
+        }
+      }
+    ]
   }
 ]

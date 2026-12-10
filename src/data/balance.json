@@ -241,7 +241,8 @@
       "radius": [
         14,
         52
-      ]
+      ],
+      "factionsShown": 2
     }
   },
   "blueprints": {

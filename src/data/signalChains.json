@@ -54,6 +54,140 @@
     ]
   },
   {
+    "weapon": "wildfork",
+    "name": "The Wildfork Signal",
+    "intro": "A crackle that jumps between your receivers faster than it should, as if the signal itself is forking.",
+    "steps": [
+      {
+        "location": "tollgate_ring",
+        "faction": "concord",
+        "minPhase": 2,
+        "fragment": "Fragment 1/3: a Concord patrol logged a weapon test here. Every target in the room died at once."
+      },
+      {
+        "location": "glasswater_shoals",
+        "faction": "brood",
+        "minPhase": 2,
+        "element": "arc",
+        "fragment": "Fragment 2/3: the comet-glass still holds the lightning's path, branching through a whole swarm."
+      },
+      {
+        "location": "tsel_comet",
+        "faction": "brood",
+        "minPhase": 3,
+        "noForced": true,
+        "fragment": "Fragment 3/3: the prototype was lost in the hive. Burn through and take it back."
+      }
+    ]
+  },
+  {
+    "weapon": "red_tithe",
+    "name": "The Red Tithe Signal",
+    "intro": "A Raider distress call, except every Raider who answered it is now dead.",
+    "steps": [
+      {
+        "location": "scrapfall_belt",
+        "faction": "raiders",
+        "minPhase": 2,
+        "fragment": "Fragment 1/3: a ledger of debts, every entry paid in fire."
+      },
+      {
+        "location": "cindra_corona",
+        "faction": "raiders",
+        "minPhase": 3,
+        "element": "thermal",
+        "fragment": "Fragment 2/3: the debt collector forged their gun in the corona. Bring something hot."
+      },
+      {
+        "location": "ashwake_anchorage",
+        "faction": "raiders",
+        "minPhase": 3,
+        "noForced": true,
+        "fragment": "Fragment 3/3: the Anchorage's quartermaster keeps it under lock. Collect."
+      }
+    ]
+  },
+  {
+    "weapon": "cantors_verse",
+    "name": "The Cantor's Verse Signal",
+    "intro": "A single sung note, held for eleven minutes without a breath.",
+    "steps": [
+      {
+        "location": "lantern_buoys",
+        "faction": "choir",
+        "minPhase": 2,
+        "fragment": "Fragment 1/3: the buoys are repeating the note. They are tuning something."
+      },
+      {
+        "location": "the_orrery",
+        "faction": "choir",
+        "minPhase": 3,
+        "element": "kinetic",
+        "fragment": "Fragment 2/3: the Orrery answers in a lower key. A rail, a slug, a hymn."
+      },
+      {
+        "location": "silent_lighthouse",
+        "faction": "choir",
+        "minPhase": 4,
+        "noForced": true,
+        "fragment": "Fragment 3/3: the last verse is kept where the light went out."
+      }
+    ]
+  },
+  {
+    "weapon": "eclipse_mouth",
+    "name": "The Eclipse Mouth Signal",
+    "intro": "A gap in the background radiation, shaped exactly like a gun.",
+    "steps": [
+      {
+        "location": "tsel_comet",
+        "faction": "hollow",
+        "minPhase": 2,
+        "fragment": "Fragment 1/3: the Hollow ate the hive from the inside. Something here learned how."
+      },
+      {
+        "location": "silent_lighthouse",
+        "faction": "hollow",
+        "minPhase": 3,
+        "element": "thermal",
+        "fragment": "Fragment 2/3: only heat makes them flinch. Hold the light long enough to read the trail."
+      },
+      {
+        "location": "static_maw",
+        "faction": "hollow",
+        "minPhase": 4,
+        "fragment": "Fragment 3/3: it is waiting at the edge of the Maw, mouth open."
+      }
+    ]
+  },
+  {
+    "weapon": "lodestar",
+    "name": "The Lodestar Signal",
+    "intro": "A magnetic compass heading, broadcast from somewhere that keeps moving.",
+    "steps": [
+      {
+        "location": "the_orchard",
+        "faction": "any",
+        "minPhase": 2,
+        "fragment": "Fragment 1/3: the seed rows all lean the same way, toward the Arc."
+      },
+      {
+        "location": "drowned_arc",
+        "faction": "any",
+        "minPhase": 3,
+        "element": "kinetic",
+        "fragment": "Fragment 2/3: deep in the storm, iron filings spell a name."
+      },
+      {
+        "location": "scrapfall_belt",
+        "faction": "any",
+        "minPhase": 3,
+        "noForced": true,
+        "fragment": "Fragment 3/3: every wreck in the belt points to one hulk. The rifle is its keel."
+      }
+    ]
+  },
+  {
     "weapon": "*",
     "name": "An Unknown Signal",
     "intro": "A faint, looping signal from something that should not still be transmitting.",

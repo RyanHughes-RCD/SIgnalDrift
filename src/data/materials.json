@@ -124,5 +124,125 @@
     "rarity": "rare",
     "faction": null,
     "color": "#c8a6ff"
+  },
+  {
+    "id": "riveted_plating",
+    "name": "Riveted Plating",
+    "kind": "material",
+    "rarity": "common",
+    "faction": "raiders",
+    "color": "#c8743a"
+  },
+  {
+    "id": "contraband",
+    "name": "Contraband",
+    "kind": "material",
+    "rarity": "rare",
+    "faction": "raiders",
+    "color": "#ff5e3d"
+  },
+  {
+    "id": "targeting_chip",
+    "name": "Stolen Targeting Chip",
+    "kind": "material",
+    "rarity": "rare",
+    "faction": "raiders",
+    "color": "#ffb03d"
+  },
+  {
+    "id": "ashwake_warbanner",
+    "name": "Ashwake Warbanner",
+    "kind": "component",
+    "rarity": "exotic",
+    "faction": "raiders",
+    "color": "#ff3d1f"
+  },
+  {
+    "id": "cache_raiders",
+    "name": "Raider Strongbox",
+    "kind": "cache",
+    "rarity": "rare",
+    "faction": "raiders",
+    "color": "#ff8a3d"
+  },
+  {
+    "id": "hymn_glass",
+    "name": "Hymn Glass",
+    "kind": "material",
+    "rarity": "common",
+    "faction": "choir",
+    "color": "#e6ccff"
+  },
+  {
+    "id": "resonant_filament",
+    "name": "Resonant Filament",
+    "kind": "material",
+    "rarity": "rare",
+    "faction": "choir",
+    "color": "#c48cff"
+  },
+  {
+    "id": "memory_seed",
+    "name": "Choir Memory Seed",
+    "kind": "material",
+    "rarity": "rare",
+    "faction": "choir",
+    "color": "#ff9ae6"
+  },
+  {
+    "id": "cantor_heart",
+    "name": "Cantor Heart",
+    "kind": "component",
+    "rarity": "exotic",
+    "faction": "choir",
+    "color": "#fff0ff"
+  },
+  {
+    "id": "cache_choir",
+    "name": "Choir Reliquary",
+    "kind": "cache",
+    "rarity": "rare",
+    "faction": "choir",
+    "color": "#d9a8ff"
+  },
+  {
+    "id": "static_ash",
+    "name": "Static Ash",
+    "kind": "material",
+    "rarity": "common",
+    "faction": "hollow",
+    "color": "#6e6e8a"
+  },
+  {
+    "id": "void_pearl",
+    "name": "Void Pearl",
+    "kind": "material",
+    "rarity": "rare",
+    "faction": "hollow",
+    "color": "#4a3dff"
+  },
+  {
+    "id": "null_thread",
+    "name": "Null Thread",
+    "kind": "material",
+    "rarity": "rare",
+    "faction": "hollow",
+    "color": "#9a9ad8"
+  },
+  {
+    "id": "hollow_eye",
+    "name": "Hollow Eye",
+    "kind": "component",
+    "rarity": "exotic",
+    "faction": "hollow",
+    "color": "#1a1a2e"
+  },
+  {
+    "id": "cache_hollow",
+    "name": "Hollow Cache",
+    "kind": "cache",
+    "rarity": "rare",
+    "faction": "hollow",
+    "color": "#8a8aa8"
   }
 ]
