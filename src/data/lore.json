@@ -1,0 +1,12 @@
+[
+  { "id": "verse_01", "title": "First Verse", "text": "Before the stars had names, we sang them. A name is only a song that stopped moving." },
+  { "id": "verse_02", "title": "On Listening", "text": "We did not build to be heard. We built so that something, someday, would answer." },
+  { "id": "verse_03", "title": "The Long Rest", "text": "We set the lattice to sleep in the cold between orbits. Wake us when the music changes." },
+  { "id": "verse_04", "title": "The Static", "text": "It is not noise. It is a song sung backwards, unmaking every note it passes." },
+  { "id": "verse_05", "title": "Concerning the Hive", "text": "The green ones hum in one key only. We tried to teach them harmony. They ate the teacher." },
+  { "id": "verse_06", "title": "Concerning the Machines", "text": "The Concord learned to count from our ruins. They have not yet learned what the numbers were for." },
+  { "id": "verse_07", "title": "The Lighthouse", "text": "One of us stayed awake to keep the light. Its verse is very short now. Do not let it end." },
+  { "id": "verse_08", "title": "Cantor's Heart", "text": "Each cantor carries one note of the whole. Take enough of them and you may hear the chord." },
+  { "id": "verse_09", "title": "Hollow Mouths", "text": "Where the Static thickens, things come through that have never had a shape. They want ours." },
+  { "id": "verse_10", "title": "To the Drifters", "text": "You who wander in borrowed ships: you are out of tune, and you are the first thing in an age to sound alive." }
+]

@@ -40,6 +40,8 @@ export function simulateRuns(
     const day = dayKeyFor(now, data.balance.rotation.resetHourLocal);
     s.rotation.overrides[day] = { ...(s.rotation.overrides[day] ?? {}), [opts.locationId]: opts.factionId };
     s.recentLoadouts = {};
+    // Park the mothership in the location's system so it's in jump range.
+    s.starMap.system = data.locations.get(opts.locationId)!.system;
     const exp = launch(data, s, { locationId: opts.locationId, jumpshipUid: opts.jumpshipUid, robotUids: opts.robotUids }, now, `sim${i}`);
     for (let guard = 0; guard < 20; guard++) {
       const e = s.expeditions.find((x) => x.id === exp.id);

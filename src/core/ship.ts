@@ -158,6 +158,10 @@ export interface ShipEffects {
   workshopTimeMult: number | null;
   shipRepairMult: number | null;
   storageCap: number;
+  /** Star-map links squads can launch across (Bridge). */
+  jumpRange: number;
+  /** Loot multiplier on Static-contested runs (Sensor Array), 1 without it. */
+  contestedLoot: number;
   /** Exotics the Trophy Deck can display (0 without the room). */
   trophySlots: number;
   decodeHours: number | null;
@@ -205,6 +209,7 @@ export function shipEffects(data: GameData, state: SaveState): ShipEffects {
   const decrypt = best('decryption_bay');
   const eng = best('engineering_bay');
   const decoder = best('signal_decoder');
+  const sensor = best('sensor_array');
   const trophy = best('trophy_deck');
 
   // A bonus that improves on a baseline is scaled by the room's efficiency.
@@ -236,6 +241,8 @@ export function shipEffects(data: GameData, state: SaveState): ShipEffects {
     // Ship repairs need a Hangar; an adjacent Engineering Bay discounts them too.
     shipRepairMult: hangar ? (eng && eng.repairCostMult < 1 ? eng.repairCostMult : 1) : null,
     storageCap,
+    jumpRange: bridge ? lvl(bridge.def.effects.jumpRange ?? [0], bridge.room.level) : 0,
+    contestedLoot: sensor ? lvl(sensor.def.effects.contestedLoot ?? [1], sensor.room.level, 1) : 1,
     trophySlots: trophy ? lvl(trophy.def.effects.trophySlots ?? [0], trophy.room.level) : 0,
     decodeHours: decoder ? (lvl(decoder.def.effects.decodeHours, decoder.room.level) * decoder.decodeTimeMult) / Math.max(decoder.efficiency, 0.01) : null,
     signalDecodeHours: decoder ? (lvl(decoder.def.effects.signalDecodeHours ?? decoder.def.effects.decodeHours, decoder.room.level) * decoder.decodeTimeMult) / Math.max(decoder.efficiency, 0.01) : null,

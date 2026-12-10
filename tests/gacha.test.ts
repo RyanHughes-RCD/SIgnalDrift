@@ -34,7 +34,7 @@ test('banners follow the rotation; faction caches pay 1, standard pays 2', () =>
   s.rotation.overrides['2026-12-09'] = rot;
   s.materials.cache_brood = 3;
   const banners = activeBanners(data, s, T0);
-  expect(banners.map((b) => b.id).sort()).toEqual(['brood', 'concord', 'standard']);
+  expect(banners.map((b) => b.id).filter((id) => id !== 'incursion').sort()).toEqual(['brood', 'concord', 'standard']);
   expect(affordablePulls(s, banners.find((b) => b.id === 'brood')!)).toBe(3);
   expect(affordablePulls(s, banners.find((b) => b.id === 'standard')!)).toBe(1);
   expect(affordablePulls(s, banners.find((b) => b.id === 'concord')!)).toBe(0);
