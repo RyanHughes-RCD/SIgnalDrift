@@ -3,6 +3,7 @@ import { useGame } from '../hooks';
 import { store } from '../../state/store';
 import { exportSave } from '../../state/save';
 import { Card } from '../components/bits';
+import { go } from '../router';
 import { DevPanel } from '../../dev/DevPanel';
 import { permission, requestPermission, showNotification } from '../../platform/notify';
 import { canInstall, isStandalone, onInstallChange, promptInstall } from '../../platform/pwa';
@@ -38,6 +39,7 @@ export function Settings() {
     a.download = `signal-drift-save-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(a.href);
+    store.act((st) => { st.settings.lastExportAt = Date.now(); });
     setMsg('Save exported.');
   };
 
@@ -54,6 +56,9 @@ export function Settings() {
   return (
     <div>
       <h1>Settings</h1>
+      <Card onClick={() => go({ name: 'logbook' })}>
+        <div class="row"><span>Logbook</span><span class="tiny muted">stats and codex →</span></div>
+      </Card>
       <h2>Save</h2>
       <Card>
         <div class="btn-row">

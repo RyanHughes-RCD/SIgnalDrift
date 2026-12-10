@@ -148,6 +148,8 @@ export const Balance = z.object({
   /** Local notifications (only while the app is still running in the background). */
   notifications: z.object({ criticalWarningHours: z.number().nonnegative() }),
   dev: z.object({ timeMultipliers: z.array(z.number().positive()) }),
+  /** Show the "export a backup" card on the ship after this many real days without an export. */
+  backupReminderDays: z.number().positive(),
   /** Star systems: the mothership sits in one; the Bridge's jumpRange sets how many links away squads can launch. */
   starMap: z.object({ startSystem: z.string(), links: z.record(z.string(), z.array(z.string())), jumpCost: Cost }),
   /** The Static: spreads to one node every few days; contested nodes are harder and pay better, and the faction lives only there. */

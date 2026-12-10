@@ -165,6 +165,8 @@ export const SaveState = z.object({
     volume: z.number().min(0).max(1),
     haptics: z.boolean(),
     notifications: z.boolean(),
+    /** Real time of the last save export, for the backup reminder. */
+    lastExportAt: z.number().default(0),
   }),
   pity: z.record(z.string(), PityState),
   signals: z.array(ExoticSignal),
@@ -179,6 +181,8 @@ export const SaveState = z.object({
   constructions: z.array(Construction),
   memoryCores: z.array(MemoryCore),
   workshop: z.array(WorkshopJob),
+  /** Lifetime counters for the Logbook (core/stats.ts). Defaulted, so older saves load without a migration. */
+  stats: Counts.default({}),
   /** Star map: where the mothership is, and when each Static node was last cleared (dayKey). Defaulted. */
   starMap: z.object({ system: z.string().optional(), clearedAt: z.record(z.string(), z.string()), cleared: z.number().int() }).default({ clearedAt: {}, cleared: 0 }),
   /** Lore fragment ids recovered (lore.json), in order found. Defaulted, so older saves load without a migration. */

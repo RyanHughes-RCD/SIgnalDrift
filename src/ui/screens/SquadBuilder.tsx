@@ -10,14 +10,26 @@ import { equipWeapon } from '../../core/maintenance';
 import { synergyPips } from '../../core/synergy';
 import { chainFor, currentStep } from '../../core/signals';
 import { sfx } from '../../platform/sfx';
+import type { SaveState } from '../../state/types';
 import { isContested } from '../../core/starMap';
 
-export function SquadBuilder({ locationId }: { locationId: string }) {
+/** The most recent squad sent here (or anywhere, if none), trimmed to what is free to launch now. */
+function lastSquad(state: SaveState, busy: Set<string>, locationId: string, reportId?: string) {
+  const rep = (reportId && state.reports.find((r) => r.id === reportId)) || state.reports.find((r) => r.locationId === locationId) || state.reports[0];
+  if (!rep) return null;
+  const ship = state.jumpships.find((j) => j.uid === rep.jumpshipUid && !busy.has(j.uid) && j.durability > 0);
+  const robots = rep.robotUids.filter((u) => state.robots.some((r) => r.uid === u && r.condition !== 'critical') && !busy.has(u));
+  if (!ship && !robots.length) return null;
+  return { shipUid: ship?.uid, robots };
+}
+
+export function SquadBuilder({ locationId, again }: { locationId: string; again?: string }) {
   const { state, data, now } = useGame();
   const busy = busyUids(state);
   const idleShips = state.jumpships.filter((j) => !busy.has(j.uid));
-  const [shipUid, setShipUid] = useState<string>(idleShips.find((s) => s.durability > 0)?.uid ?? idleShips[0]?.uid ?? '');
-  const [picked, setPicked] = useState<string[]>([]);
+  const last = lastSquad(state, busy, locationId, again);
+  const [shipUid, setShipUid] = useState<string>((again && last?.shipUid) || (idleShips.find((s) => s.durability > 0)?.uid ?? idleShips[0]?.uid ?? ''));
+  const [picked, setPicked] = useState<string[]>(again && last ? last.robots : []);
   const loc = data.locations.get(locationId)!;
   const { rotation } = todaysRotation(data, state, now);
   const factionId = rotation[locationId];
@@ -60,6 +72,11 @@ export function SquadBuilder({ locationId }: { locationId: string }) {
       {contested && <p class="small warn">The Static holds this sector: tougher, richer. Reach phase {data.balance.static.clearMinPhase} and extract cleanly to clear it.</p>}
       {incursion && <p class="small warn">Incursion week: tougher fights, richer holds. Projections include it.</p>}
 
+      {last && (
+        <button class="btn sm" style={{ marginBottom: 6 }} onClick={() => { if (last.shipUid) setShipUid(last.shipUid); setPicked(last.robots); }}>
+          ↺ Last squad
+        </button>
+      )}
       <h2>Jumpship</h2>
       {state.jumpships.map((j) => {
         const def = data.jumpships.get(j.defId)!;
