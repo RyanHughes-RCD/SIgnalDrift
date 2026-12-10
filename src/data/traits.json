@@ -165,6 +165,7 @@
   },
   {
     "id": "veteran",
+    "art": "art/traits/veteran.png",
     "name": "Veteran",
     "description": "Finished 25 runs. Steady hands.",
     "color": "#d9d9d9",
@@ -183,6 +184,7 @@
   },
   {
     "id": "scorched_hull",
+    "art": "art/traits/scorched_hull.png",
     "name": "Scorched Hull",
     "description": "Dragged home from 3 forced extractions. Takes more heat, carries less.",
     "color": "#ff8a5c",
@@ -206,6 +208,7 @@
   },
   {
     "id": "acid_tuned",
+    "art": "art/traits/acid_tuned.png",
     "name": "Acid-Tuned",
     "description": "10 runs carrying an Acid weapon. More Acid damage.",
     "color": "#7cf27c",
@@ -228,6 +231,7 @@
   },
   {
     "id": "kinetic_tuned",
+    "art": "art/traits/kinetic_tuned.png",
     "name": "Kinetic-Tuned",
     "description": "10 runs carrying a Kinetic weapon. More Kinetic damage.",
     "color": "#e0d3b8",
@@ -250,6 +254,7 @@
   },
   {
     "id": "void_touched",
+    "art": "art/traits/void_touched.png",
     "name": "Void-Touched",
     "description": "5 runs carrying a Void weapon. Hits harder, draws attention.",
     "color": "#9a6cff",
@@ -277,6 +282,7 @@
   },
   {
     "id": "concord_breaker",
+    "art": "art/traits/concord_breaker.png",
     "name": "Concord-Breaker",
     "description": "10 runs against the Concord. Knows where the seams are.",
     "color": "#4fe3ff",
@@ -299,6 +305,7 @@
   },
   {
     "id": "raider_wise",
+    "art": "art/traits/raider_wise.png",
     "name": "Raider-Wise",
     "description": "8 runs against the Ashwake Raiders. Guards the hold.",
     "color": "#ff9f43",
@@ -329,6 +336,7 @@
   },
   {
     "id": "choir_listener",
+    "art": "art/traits/choir_listener.png",
     "name": "Choir-Listener",
     "description": "8 runs against the Choir. Hears what the signals mean.",
     "color": "#f5e6a8",
@@ -351,6 +359,7 @@
   },
   {
     "id": "ace",
+    "art": "art/traits/ace.png",
     "name": "Ace",
     "description": "Reached level 10. Calm under fire.",
     "color": "#ffd34d",

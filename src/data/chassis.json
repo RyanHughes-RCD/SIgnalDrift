@@ -21,7 +21,7 @@
     "color": "#7dd3a8"
   },
   {
-    "id": "warden", "name": "Warden", "role": "Shields the squad: more Threat tolerance", "basePower": 6, "cargo": 8,
+    "id": "warden", "art": ["art/robots/warden_0.png", "art/robots/warden_1.png", "art/robots/warden_2.png", "art/robots/warden_3.png"], "name": "Warden", "role": "Shields the squad: more Threat tolerance", "basePower": 6, "cargo": 8,
     "modifiers": [
       { "stat": "threatTolerance", "op": "add", "value": 8 },
       { "stat": "damageChance", "op": "mult", "value": 0.85 }
@@ -30,7 +30,7 @@
     "color": "#8fb3ff"
   },
   {
-    "id": "spectre", "name": "Spectre", "role": "Recon: faster phases, quieter", "basePower": 8, "cargo": 8,
+    "id": "spectre", "art": ["art/robots/spectre_0.png", "art/robots/spectre_1.png", "art/robots/spectre_2.png", "art/robots/spectre_3.png"], "name": "Spectre", "role": "Recon: faster phases, quieter", "basePower": 8, "cargo": 8,
     "modifiers": [
       { "stat": "phaseTime", "op": "mult", "value": 0.9 },
       { "stat": "threatGain", "op": "mult", "value": 0.93 }
@@ -39,7 +39,7 @@
     "color": "#b78cff"
   },
   {
-    "id": "breacher", "name": "Breacher", "role": "Heavy damage, draws fire", "basePower": 13, "cargo": 5,
+    "id": "breacher", "art": ["art/robots/breacher_0.png", "art/robots/breacher_1.png", "art/robots/breacher_2.png", "art/robots/breacher_3.png"], "name": "Breacher", "role": "Heavy damage, draws fire", "basePower": 13, "cargo": 5,
     "modifiers": [
       { "stat": "damageChance", "op": "mult", "value": 1.25 },
       { "stat": "threatGain", "op": "mult", "value": 1.05 }

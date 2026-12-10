@@ -17,6 +17,11 @@ import { formatDuration } from '../../core/clock';
 import { ContractsCard } from '../components/ContractsCard';
 import { describeSpecial } from '../../core/factionSpecials';
 
+/** Small pixel badge from a data `art` path; nothing when the path is unset. */
+function Badge({ art, size }: { art?: string; size: number }) {
+  return art ? <img class="sprite pixel" src={artUrl(art)} width={size} height={size} alt="" draggable={false} style={{ verticalAlign: 'middle', marginRight: 4 }} /> : null;
+}
+
 export function Bridge() {
   const { state, data, now } = useGame();
   const { dayKey, rotation } = todaysRotation(data, state, now);
@@ -50,7 +55,7 @@ export function Bridge() {
       </p>
       {incOnMap && (
         <Card alert>
-          <div class="row"><strong class="warn">Weekly Incursion</strong><FactionName data={data} id={incOnMap.factionId} /></div>
+          <div class="row"><strong class="warn"><Badge art={data.balance.incursion.art} size={24} />Weekly Incursion</strong><FactionName data={data} id={incOnMap.factionId} /></div>
           <div class="tiny" style={{ marginTop: 4 }}>
             Out in force at {incOnMap.locations.map((l) => data.locations.get(l)!.name).join(', ')} until the week resets. Runs against them: {data.balance.incursion.modifiers.map((m) => describeMod(data, m)).join(', ')}.
           </div>
@@ -58,7 +63,7 @@ export function Bridge() {
         </Card>
       )}
       <Card>
-        <div class="row"><strong>Star map</strong><span class="tiny muted">Mothership in {here} · jump range {fx.jumpRange}</span></div>
+        <div class="row"><strong><Badge art={data.balance.starMap.art} size={24} />Star map</strong><span class="tiny muted">Mothership in {here} · jump range {fx.jumpRange}</span></div>
         <div class="row small wrap" style={{ marginTop: 6, gap: 6 }}>
           {allSystems(data).map((sys) => {
             const linked = (data.balance.starMap.links[here] ?? []).includes(sys);
@@ -74,7 +79,7 @@ export function Bridge() {
       </Card>
       {S.enabled && (
         <Card alert={contested.size > 0}>
-          <div class="row"><strong style={{ color: data.factions.get(S.faction)?.color }}>The Static</strong><span class="tiny muted">{contested.size} contested · {state.starMap.cleared} cleared</span></div>
+          <div class="row"><strong style={{ color: data.factions.get(S.faction)?.color }}><Badge art={S.art} size={24} />The Static</strong><span class="tiny muted">{contested.size} contested · {state.starMap.cleared} cleared</span></div>
           <div class="tiny" style={{ marginTop: 4 }}>
             {contested.size ? <>Contested: {[...contested].map((l) => data.locations.get(l)!.name).join(', ')}. </> : 'No sector is contested right now. '}
             Only there does {data.factions.get(S.faction)?.name} appear. Runs there: {S.modifiers.map((m) => describeMod(data, m)).join(', ')}{fx.contestedLoot > 1 ? ` (Sensor Array: loot ×${fx.contestedLoot})` : ''}.
@@ -107,8 +112,8 @@ export function Bridge() {
                 {loc.art && <img class="sprite" src={artUrl(loc.art)} width={32} height={32} alt="" />}
                 <strong>{loc.name}</strong>
                 {signalHere && <span class="tag" style={{ color: 'var(--exotic)' }}>◆ signal step</span>}
-                {incOnMap && incOnMap.factionId === fid && <span class="tag warn">Incursion</span>}
-                {contested.has(loc.id) && <span class="tag" style={{ color: data.factions.get(S.faction)?.color }}>Static</span>}
+                {incOnMap && incOnMap.factionId === fid && <span class="tag warn"><Badge art={data.balance.incursion.art} size={12} />Incursion</span>}
+                {contested.has(loc.id) && <span class="tag" style={{ color: data.factions.get(S.faction)?.color }}><Badge art={S.art} size={12} />Static</span>}
               </span>
               <FactionName data={data} id={fid} />
             </div>

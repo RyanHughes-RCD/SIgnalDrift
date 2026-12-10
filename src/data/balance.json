@@ -274,6 +274,7 @@
     }
   },
   "signals": {
+    "archiveArt": "art/badges/choir_archive.png",
     "dropChanceByPhase": [
       0,
       0,
@@ -291,6 +292,7 @@
   },
   "backupReminderDays": 7,
   "incursion": {
+    "art": "art/badges/incursion.png",
     "enabled": true,
     "weekStartsOn": 1,
     "locations": 3,
@@ -319,6 +321,7 @@
     }
   },
   "starMap": {
+    "art": "art/badges/star_map.png",
     "startSystem": "Sol",
     "links": {
       "Sol": [
@@ -334,6 +337,7 @@
     }
   },
   "static": {
+    "art": "art/badges/static.png",
     "enabled": true,
     "faction": "hollow",
     "spreadEveryDays": 3,
