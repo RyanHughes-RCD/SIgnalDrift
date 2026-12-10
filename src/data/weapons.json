@@ -657,14 +657,14 @@
   },
   {
     "id": "wildfork",
-    "name": "Wildfork",
+    "name": "Zhalo",
     "element": "arc",
     "rarity": "exotic",
     "family": "autorifle",
     "baseDamage": 22,
     "faction": "concord",
     "intrinsicPerk": "forked_current",
-    "flavor": "One trigger pull. The lightning decides how many it was for.",
+    "flavor": "Concord engineers named it after the sound it makes: a hiss, then a crack that never ends. One trigger pull, and the lightning decides how many it was for.",
     "fx": {
       "style": "chain",
       "colors": [
@@ -757,6 +757,7 @@
   },
   {
     "id": "murmuration",
+    "art": "art/weapons/murmuration.png",
     "name": "Murmuration",
     "element": "void",
     "rarity": "exotic",
@@ -776,6 +777,7 @@
   },
   {
     "id": "sunwrights_lantern",
+    "art": "art/weapons/sunwrights_lantern.png",
     "name": "Sunwright's Lantern",
     "element": "thermal",
     "rarity": "exotic",
@@ -795,6 +797,7 @@
   },
   {
     "id": "tuning_fork",
+    "art": "art/weapons/tuning_fork.png",
     "name": "Tuning Fork",
     "element": "acid",
     "rarity": "exotic",
@@ -814,6 +817,7 @@
   },
   {
     "id": "grudgemother",
+    "art": "art/weapons/grudgemother.png",
     "name": "Grudgemother",
     "element": "acid",
     "rarity": "exotic",
@@ -833,6 +837,7 @@
   },
   {
     "id": "ricochet_saint",
+    "art": "art/weapons/ricochet_saint.png",
     "name": "Ricochet Saint",
     "element": "kinetic",
     "rarity": "exotic",

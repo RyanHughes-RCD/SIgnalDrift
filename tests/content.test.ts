@@ -31,7 +31,7 @@ test('there are at least 5 exotic weapons, each with its own signal chain', () =
   for (const w of exotics) expect(data.signalChains.has(w.id), w.id).toBe(true);
 });
 
-test('factionTag modifiers: Wildfork forks through swarms, not machines', () => {
+test('factionTag modifiers: Zhalo forks through swarms, not machines', () => {
   const forked = data.perks.get('forked_current')!.modifiers[0];
   expect(matches(forked, { factionTags: data.factions.get('brood')!.tags })).toBe(true);
   expect(matches(forked, { factionTags: data.factions.get('hollow')!.tags })).toBe(true);
