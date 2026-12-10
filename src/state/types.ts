@@ -144,6 +144,8 @@ export const SaveState = z.object({
     volume: z.number().min(0).max(1),
     haptics: z.boolean(),
     notifications: z.boolean(),
+    /** Real time of the last save export, for the backup reminder. */
+    lastExportAt: z.number().default(0),
   }),
   pity: z.record(z.string(), PityState),
   signals: z.array(ExoticSignal),
@@ -153,6 +155,8 @@ export const SaveState = z.object({
   constructions: z.array(Construction),
   memoryCores: z.array(MemoryCore),
   workshop: z.array(WorkshopJob),
+  /** Lifetime counters for the Logbook (core/stats.ts). Defaulted, so older saves load without a migration. */
+  stats: Counts.default({}),
 });
 
 export type LogEntry = z.infer<typeof LogEntry>;

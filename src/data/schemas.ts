@@ -143,6 +143,8 @@ export const Balance = z.object({
   /** Local notifications (only while the app is still running in the background). */
   notifications: z.object({ criticalWarningHours: z.number().nonnegative() }),
   dev: z.object({ timeMultipliers: z.array(z.number().positive()) }),
+  /** Show the "export a backup" card on the ship after this many real days without an export. */
+  backupReminderDays: z.number().positive(),
 });
 
 // Path to a sprite under public/, e.g. "art/weapons/static_lance.png". Optional: without it the placeholder is drawn.

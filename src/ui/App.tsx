@@ -13,6 +13,7 @@ import { Settings } from './screens/Settings';
 import { Decryption } from './screens/Decryption';
 import { Hangar } from './screens/Hangar';
 import { Signals } from './screens/Signals';
+import { Logbook } from './screens/Logbook';
 import { dayKeyFor } from '../core/rotation';
 
 const TOP_MATERIALS = ['credits', 'scrap', 'cache_brood', 'cache_concord'];
@@ -38,7 +39,7 @@ export function App() {
   switch (r.name) {
     case 'home': screen = <Home />; break;
     case 'bridge': screen = <Bridge />; break;
-    case 'squad': screen = <SquadBuilder locationId={r.locationId} />; break;
+    case 'squad': screen = <SquadBuilder locationId={r.locationId} again={r.again} />; break;
     case 'expedition': screen = <ExpeditionScreen id={r.id} />; break;
     case 'crew': screen = <Crew />; break;
     case 'inventory': screen = <Inventory />; break;
@@ -46,10 +47,11 @@ export function App() {
     case 'decrypt': screen = <Decryption />; break;
     case 'hangar': screen = <Hangar />; break;
     case 'signals': screen = <Signals />; break;
+    case 'logbook': screen = <Logbook />; break;
   }
 
   const tab = (name: Route['name'], label: string, badge?: number) => (
-    <button class={r.name === name || (name === 'bridge' && r.name === 'squad') || (name === 'home' && (r.name === 'expedition' || r.name === 'hangar')) || (name === 'bridge' && r.name === 'signals') ? 'on' : ''} onClick={() => go({ name } as Route)}>
+    <button class={r.name === name || (name === 'bridge' && r.name === 'squad') || (name === 'home' && (r.name === 'expedition' || r.name === 'hangar')) || (name === 'bridge' && r.name === 'signals') || (name === 'settings' && r.name === 'logbook') ? 'on' : ''} onClick={() => go({ name } as Route)}>
       <span>{label}</span>
       {badge ? <span class="badge">{badge}</span> : <span style={{ height: 13 }} />}
     </button>

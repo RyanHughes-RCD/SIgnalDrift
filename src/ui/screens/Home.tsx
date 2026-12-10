@@ -14,6 +14,7 @@ import {
 } from '../../core/ship';
 import { Bar, Card, FactionName, Timer, clockTime } from '../components/bits';
 import { describeHold } from '../../core/loot';
+import { daysSinceBackup } from '../../core/stats';
 import type { Expedition } from '../../state/types';
 import type { GameData } from '../../data';
 
@@ -211,12 +212,21 @@ export function Home() {
         );
       })()}
 
+      {daysSinceBackup(state) >= data.balance.backupReminderDays && (
+        <Card alert onClick={() => go({ name: 'settings' })}>
+          <div class="row small"><span>Your save lives only in this browser. Export a backup?</span><span class="tiny muted">Settings →</span></div>
+        </Card>
+      )}
+
       {state.reports.length > 0 && <h2>Recent returns</h2>}
       {state.reports.slice(0, 5).map((e) => (
         <Card key={e.id} onClick={() => go({ name: 'expedition', id: e.id })}>
           <div class="row">
             <span>{data.locations.get(e.locationId)?.name} · <FactionName data={data} id={e.factionId} /></span>
-            <span class="tiny muted">{e.completedAt ? clockTime(e.completedAt) : ''}</span>
+            <span class="row gap">
+              <span class="tiny muted">{e.completedAt ? clockTime(e.completedAt) : ''}</span>
+              <button class="btn sm" onClick={(ev) => { ev.stopPropagation(); go({ name: 'squad', locationId: e.locationId, again: e.id }); }}>Send again</button>
+            </span>
           </div>
           <div class="tiny muted">
             Phase {e.phase} · {e.extractReason === 'forced' ? <span class="bad">forced extraction</span> : e.extractReason === 'timeout' ? 'auto-extracted' : 'extracted'} · {describeHold(data, e.hold)}

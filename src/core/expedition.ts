@@ -14,6 +14,7 @@ import { checkTraits, grantTrait, startCriticalTimer } from './engineering';
 import { shipEffects } from './ship';
 import { acquireSignal, advanceSignals, rollSignalDrop } from './signals';
 import { robotWeapon } from './squad';
+import { recordRunStats } from './stats';
 
 export type CommsChoice = 'push' | 'divert' | 'extract';
 
@@ -397,6 +398,7 @@ export function completeReturn(data: GameData, state: SaveState, exp: Expedition
     robot.history.unshift({ expeditionId: exp.id, at, locationId: exp.locationId, factionId: exp.factionId, lines });
     robot.history = robot.history.slice(0, data.balance.robots.maxHistory);
   }
+  recordRunStats(data, state, exp);
   state.expeditions = state.expeditions.filter((e) => e.id !== exp.id);
   state.reports.unshift(exp);
   state.reports = state.reports.slice(0, MAX_REPORTS);

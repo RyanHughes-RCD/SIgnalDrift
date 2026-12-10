@@ -266,5 +266,6 @@
   },
   "notifications": {
     "criticalWarningHours": 2
-  }
+  },
+  "backupReminderDays": 7
 }
