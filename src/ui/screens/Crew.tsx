@@ -8,7 +8,7 @@ import { busyUids } from '../../core/expedition';
 import { shipEffects } from '../../core/ship';
 import { robotRepairCost, canAfford, renameRobot } from '../../core/maintenance';
 import {
-  acceptPendingTrait, buildCost, buildMinutes, dismissPendingTrait, forgetTrait, repairMinutes, repairingUids, startBuild, successorName, startRepair, traitProgress,
+  acceptPendingTrait, ascendCost, ascendRobot, buildCost, buildMinutes, dismissPendingTrait, forgetTrait, repairMinutes, repairingUids, startBuild, successorName, startRepair, traitProgress,
 } from '../../core/engineering';
 import { formatDuration, MINUTE } from '../../core/clock';
 import { describeMod } from './Hangar';
@@ -40,7 +40,34 @@ function TraitLine({ data, id, children }: { data: GameData; id: string; childre
   );
 }
 
-function RobotDetail({ data, r }: { data: GameData; r: Robot }) {
+const stars = (rank: number) => (rank > 0 ? ` ${'★'.repeat(rank)}` : '');
+
+function Ascension({ data, r, deployed }: { data: GameData; r: Robot; deployed: boolean }) {
+  const a = data.balance.robots.ascension;
+  const maxLvl = data.balance.robots.maxLevel;
+  const cost = ascendCost(data, r);
+  const bonus = Math.round(a.powerPerRank * 100);
+  if (r.rank >= a.maxRank) return <div class="tiny good" style={{ marginTop: 6 }}>Max rank{stars(r.rank)}: +{bonus * r.rank}% power.</div>;
+  return (
+    <div class="tiny" style={{ marginTop: 6 }}>
+      <div>
+        Rank {r.rank}/{a.maxRank}{stars(r.rank)}{r.rank > 0 ? ` (+${bonus * r.rank}% power)` : ''}. At level {maxLvl}, ascend: back to level 1 for a permanent +{bonus}% power. Traits, history and weapon stay.
+      </div>
+      {r.level < maxLvl ? (
+        <Bar value={r.level} max={maxLvl} />
+      ) : (
+        <div class="row" style={{ marginTop: 4 }}>
+          {cost && <Cost data={data} cost={cost} />}
+          <button class="btn sm primary" disabled={deployed || !cost || !canAfford(store.state, cost)} onClick={() => confirm(`Ascend ${r.name} to rank ${r.rank + 1}? It goes back to level 1.`) && store.act((s, d) => ascendRobot(d, s, r.uid, busyUids(s)))}>
+            Ascend
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function RobotDetail({ data, r, deployed = false }: { data: GameData; r: Robot; deployed?: boolean }) {
   const max = data.balance.robots.maxTraits;
   const [replace, setReplace] = useState(r.traits[0] ?? '');
   const chassis = data.chassis.get(r.chassisId)!;
@@ -54,6 +81,7 @@ function RobotDetail({ data, r }: { data: GameData; r: Robot }) {
       <div class="tiny muted" style={{ marginTop: 6 }}>
         Base power {chassis.basePower} · cargo {chassis.cargo} · runs {r.counters.runs ?? 0}
       </div>
+      <Ascension data={data} r={r} deployed={deployed} />
       {r.lineage.length > 0 && <div class="tiny" style={{ marginTop: 4 }}>Carries the memories of {r.lineage.join(' → ')}.</div>}
 
       <h2>Traits ({r.traits.length}/{max})</h2>
@@ -166,7 +194,7 @@ export function Crew() {
               <span class="row gap">
                 <Sprite kind="robot" color={chassis.color} accent={wdef ? data.elements.get(wdef.element)!.color : '#333'} size={48} art={pickVariant(chassis.art, r.uid)} condition={r.condition} />
                 <span class="col">
-                  <span>{r.name}</span>
+                  <span>{r.name}{r.rank > 0 && <span style={{ color: '#ffd34d' }}>{stars(r.rank)}</span>}</span>
                   <span class="tiny muted">Lv{r.level} {chassis.name} · {chassis.role}</span>
                   <span>{r.traits.map((t) => <TraitChip key={t} data={data} id={t} />)}</span>
                 </span>
@@ -195,7 +223,7 @@ export function Crew() {
                 ) : <span class="tiny warn">Needs an Engineering Bay</span>}
               </div>
             )}
-            {isOpen && <RobotDetail data={data} r={r} />}
+            {isOpen && <RobotDetail data={data} r={r} deployed={busy.has(r.uid)} />}
           </Card>
         );
       })}

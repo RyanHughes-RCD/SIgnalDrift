@@ -4,7 +4,7 @@ import type { Modifier } from '../data/schemas';
 import type { SaveState, Robot } from '../state/types';
 import { applyMods, matches, type ModContext } from './modifiers';
 import { weaponPowerMult } from './weapons';
-import { traitMods } from './engineering';
+import { rankPowerMult, traitMods } from './engineering';
 import { contestedMods, staticRewardMods } from './starMap';
 import { trophyMods } from './trophies';
 
@@ -81,7 +81,7 @@ export function squadStats(
     for (const m of robotMods) {
       if (m.stat !== 'power' && matches(m, ctx)) allMods.push({ ...m, when: undefined });
     }
-    const levelMult = 1 + balance.robots.powerPerLevel * (r.level - 1);
+    const levelMult = (1 + balance.robots.powerPerLevel * (r.level - 1)) * rankPowerMult(data, r);
     const conditionMult = r.condition === 'ok' ? 1 : balance.robots.damagedPowerMult;
     const masterworkMult = weapon ? weaponPowerMult(data, weapon.inst) : 1;
     const raw = chassis.basePower * levelMult * (weapon?.def.baseDamage ?? UNARMED_DAMAGE) * masterworkMult * elementMult * conditionMult;

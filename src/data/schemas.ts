@@ -84,6 +84,8 @@ export const Balance = z.object({
     xpPerLevel: z.number().positive(),
     powerPerLevel: z.number(),
     maxLevel: z.number().int(),
+    /** A max-level robot can ascend: back to level 1 with a permanent rank and a power bonus per rank. */
+    ascension: z.object({ maxRank: z.number().int().min(1), powerPerRank: z.number(), cost: z.array(Cost).min(1) }),
     repairCost: z.object({ damaged: Cost, critical: Cost }),
     /** Minutes in the Engineering Bay, before the room's efficiency. */
     repairMinutes: z.object({ damaged: z.number().positive(), critical: z.number().positive() }),
@@ -350,6 +352,14 @@ export const TraitEarn = z.discriminatedUnion('type', [
   z.object({ type: z.literal('lastStanding'), count: z.number().int().min(1) }),
   // Runs finished carrying a weapon of this element.
   z.object({ type: z.literal('runsWithElement'), element: Id, count: z.number().int().min(1) }),
+  // Runs finished in total.
+  z.object({ type: z.literal('totalRuns'), count: z.number().int().min(1) }),
+  // Runs that ended in a forced extraction (Threat hit the limit).
+  z.object({ type: z.literal('forcedExtractions'), count: z.number().int().min(1) }),
+  // Runs finished against this faction.
+  z.object({ type: z.literal('runsVsFaction'), faction: Id, count: z.number().int().min(1) }),
+  // Reached this robot level.
+  z.object({ type: z.literal('levelReached'), level: z.number().int().min(2) }),
 ]);
 
 export const Trait = z.object({
