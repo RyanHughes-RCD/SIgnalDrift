@@ -1,0 +1,193 @@
+[
+  {
+    "id": "mule_skiff",
+    "art": "art/jumpships/mule_skiff.png",
+    "name": "Mule-class Skiff",
+    "class": "hauler",
+    "seats": 2,
+    "cargo": 30,
+    "maxDurability": 100,
+    "affinity": []
+  },
+  {
+    "id": "gnat_scout",
+    "art": "art/jumpships/gnat_scout.png",
+    "name": "Gnat-class Scout",
+    "class": "scout",
+    "seats": 2,
+    "cargo": 25,
+    "maxDurability": 80,
+    "affinity": [
+      {
+        "stat": "commsWindows",
+        "op": "add",
+        "value": 1
+      }
+    ]
+  },
+  {
+    "id": "mantis_stealth",
+    "art": "art/jumpships/mantis_stealth.png",
+    "name": "Mantis-class Stealth",
+    "class": "stealth",
+    "seats": 2,
+    "cargo": 30,
+    "maxDurability": 90,
+    "affinity": [
+      {
+        "stat": "threatGain",
+        "op": "mult",
+        "value": 0.9,
+        "when": {
+          "faction": "brood"
+        }
+      },
+      {
+        "stat": "damageChance",
+        "op": "mult",
+        "value": 0.6,
+        "when": {
+          "faction": "brood"
+        }
+      }
+    ]
+  },
+  {
+    "id": "thunderhead",
+    "art": "art/jumpships/thunderhead.png",
+    "name": "Thunderhead",
+    "class": "gunship",
+    "seats": 3,
+    "cargo": 40,
+    "maxDurability": 150,
+    "affinity": [
+      {
+        "stat": "power",
+        "op": "mult",
+        "value": 1.25,
+        "when": {
+          "element": "arc"
+        }
+      }
+    ]
+  },
+  {
+    "id": "kestrel_runner",
+    "art": "art/jumpships/kestrel_runner.png",
+    "name": "Kestrel-class Runner",
+    "class": "scout",
+    "seats": 2,
+    "cargo": 22,
+    "maxDurability": 75,
+    "affinity": [
+      {
+        "stat": "damageChance",
+        "op": "mult",
+        "value": 0.7,
+        "when": {
+          "faction": "raiders"
+        }
+      },
+      {
+        "stat": "threatGain",
+        "op": "mult",
+        "value": 0.92,
+        "when": {
+          "faction": "raiders"
+        }
+      }
+    ]
+  },
+  {
+    "id": "cinder_barge",
+    "art": "art/jumpships/cinder_barge.png",
+    "name": "Cinder Barge",
+    "class": "hauler",
+    "seats": 2,
+    "cargo": 38,
+    "maxDurability": 120,
+    "affinity": [
+      {
+        "stat": "power",
+        "op": "mult",
+        "value": 1.15,
+        "when": {
+          "element": "thermal"
+        }
+      }
+    ]
+  },
+  {
+    "id": "psalm_skiff",
+    "art": "art/jumpships/psalm_skiff.png",
+    "name": "Psalm-class Skiff",
+    "class": "stealth",
+    "seats": 2,
+    "cargo": 28,
+    "maxDurability": 85,
+    "affinity": [
+      {
+        "stat": "threatGain",
+        "op": "mult",
+        "value": 0.88,
+        "when": {
+          "faction": "choir"
+        }
+      },
+      {
+        "stat": "commsWindows",
+        "op": "add",
+        "value": 1,
+        "when": {
+          "faction": "choir"
+        }
+      }
+    ]
+  },
+  {
+    "id": "lamplighter",
+    "art": "art/jumpships/lamplighter.png",
+    "name": "Lamplighter",
+    "class": "gunship",
+    "seats": 2,
+    "cargo": 30,
+    "maxDurability": 130,
+    "affinity": [
+      {
+        "stat": "power",
+        "op": "mult",
+        "value": 1.2,
+        "when": {
+          "faction": "hollow"
+        }
+      },
+      {
+        "stat": "threatTolerance",
+        "op": "add",
+        "value": 5,
+        "when": {
+          "faction": "hollow"
+        }
+      }
+    ]
+  },
+  {
+    "id": "gravewake",
+    "art": "art/jumpships/gravewake.png",
+    "name": "Gravewake",
+    "class": "gunship",
+    "seats": 3,
+    "cargo": 40,
+    "maxDurability": 150,
+    "affinity": [
+      {
+        "stat": "power",
+        "op": "mult",
+        "value": 1.25,
+        "when": {
+          "element": "void"
+        }
+      }
+    ]
+  }
+]

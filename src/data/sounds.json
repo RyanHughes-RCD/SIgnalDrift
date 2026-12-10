@@ -1,0 +1,243 @@
+{
+  "tap": {
+    "synth": {
+      "wave": "square",
+      "notes": [
+        880
+      ],
+      "noteMs": 25,
+      "gain": 0.15
+    }
+  },
+  "launch": {
+    "synth": {
+      "wave": "sawtooth",
+      "notes": [
+        220,
+        330,
+        440,
+        660
+      ],
+      "noteMs": 70,
+      "gain": 0.25
+    },
+    "vibrate": [
+      30,
+      40,
+      60
+    ]
+  },
+  "commsOpen": {
+    "synth": {
+      "wave": "square",
+      "notes": [
+        880,
+        0,
+        880,
+        1175
+      ],
+      "noteMs": 90,
+      "gain": 0.25
+    },
+    "vibrate": [
+      80,
+      60,
+      80
+    ]
+  },
+  "returnHome": {
+    "synth": {
+      "wave": "triangle",
+      "notes": [
+        523,
+        659,
+        784,
+        1047
+      ],
+      "noteMs": 90,
+      "gain": 0.3
+    },
+    "vibrate": [
+      40
+    ]
+  },
+  "forced": {
+    "synth": {
+      "wave": "sawtooth",
+      "notes": [
+        392,
+        330,
+        262,
+        196
+      ],
+      "noteMs": 120,
+      "gain": 0.3
+    },
+    "vibrate": [
+      200,
+      80,
+      200
+    ]
+  },
+  "pullCommon": {
+    "synth": {
+      "wave": "square",
+      "notes": [
+        440,
+        554
+      ],
+      "noteMs": 60,
+      "gain": 0.2
+    }
+  },
+  "pullRare": {
+    "synth": {
+      "wave": "square",
+      "notes": [
+        523,
+        659,
+        784
+      ],
+      "noteMs": 70,
+      "gain": 0.25
+    }
+  },
+  "pullLegendary": {
+    "synth": {
+      "wave": "triangle",
+      "notes": [
+        523,
+        659,
+        784,
+        1047,
+        1319
+      ],
+      "noteMs": 80,
+      "gain": 0.3
+    },
+    "vibrate": [
+      60,
+      40,
+      60
+    ]
+  },
+  "pullExotic": {
+    "synth": {
+      "wave": "sawtooth",
+      "notes": [
+        262,
+        0,
+        392,
+        523,
+        784,
+        1047,
+        1568
+      ],
+      "noteMs": 110,
+      "gain": 0.3
+    },
+    "vibrate": [
+      100,
+      50,
+      100,
+      50,
+      300
+    ]
+  },
+  "traitEarned": {
+    "synth": {
+      "wave": "triangle",
+      "notes": [
+        659,
+        880,
+        1319
+      ],
+      "noteMs": 90,
+      "gain": 0.25
+    },
+    "vibrate": [
+      30,
+      30,
+      30
+    ]
+  },
+  "robotDestroyed": {
+    "synth": {
+      "wave": "sawtooth",
+      "notes": [
+        196,
+        147,
+        110
+      ],
+      "noteMs": 220,
+      "gain": 0.3
+    },
+    "vibrate": [
+      400
+    ]
+  },
+  "signalStep": {
+    "synth": {
+      "wave": "sine",
+      "notes": [
+        784,
+        0,
+        1175,
+        1568
+      ],
+      "noteMs": 110,
+      "gain": 0.3
+    },
+    "vibrate": [
+      50,
+      50,
+      150
+    ]
+  },
+  "signalUnlocked": {
+    "synth": {
+      "wave": "triangle",
+      "notes": [
+        523,
+        784,
+        1047,
+        1568,
+        2093
+      ],
+      "noteMs": 120,
+      "gain": 0.35
+    },
+    "vibrate": [
+      100,
+      50,
+      100,
+      50,
+      400
+    ]
+  },
+  "jobDone": {
+    "synth": {
+      "wave": "square",
+      "notes": [
+        784,
+        1047
+      ],
+      "noteMs": 70,
+      "gain": 0.2
+    }
+  },
+  "error": {
+    "synth": {
+      "wave": "square",
+      "notes": [
+        196,
+        165
+      ],
+      "noteMs": 90,
+      "gain": 0.2
+    },
+    "vibrate": [
+      60
+    ]
+  }
+}
