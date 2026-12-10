@@ -171,6 +171,10 @@ export const SaveState = z.object({
   constructions: z.array(Construction),
   memoryCores: z.array(MemoryCore),
   workshop: z.array(WorkshopJob),
+  /** Daily contracts done today and this week's track (core/contracts.ts). Defaulted, so older saves load without a migration. */
+  contracts: z
+    .object({ dayKey: z.string(), done: z.array(z.string()), weekKey: z.string(), points: z.number(), claimed: z.array(z.number().int()) })
+    .default({ dayKey: '', done: [], weekKey: '', points: 0, claimed: [] }),
 });
 
 export type LogEntry = z.infer<typeof LogEntry>;
