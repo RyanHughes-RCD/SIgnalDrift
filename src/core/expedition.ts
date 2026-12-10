@@ -1,12 +1,12 @@
 // Expedition lifecycle: launch, phase resolution, comms choices, extraction, return.
 // Every function here mutates the state it is given; callers pass a draft copy.
 import type { GameData } from '../data';
-import type { SaveState, Expedition, Robot } from '../state/types';
+import type { SaveState, Expedition, Robot, Hold, LogEntry } from '../state/types';
 import { Rng, newId } from './rng';
 import { MINUTE } from './clock';
 import { newWeapon } from './weapons';
-import { rollBlueprint, acquireBlueprint } from './hangar';
-import { addToHold, emptyHold, rollTable, mergeHold, describeHold, holdLoad } from './loot';
+import { blueprintChance, pickBlueprint, acquireBlueprint } from './hangar';
+import { addToHold, emptyHold, isEmptyHold, rollTable, mergeHold, describeHold, holdLoad } from './loot';
 import { logLine } from './log';
 import { squadStats, lootMultFor, threatGainFor, damageChanceFor, isAdapted } from './squad';
 import { dayKeyFor, rotationFor } from './rotation';
@@ -74,8 +74,34 @@ function phaseDuration(data: GameData, locationId: string, phaseTimeMult: number
   return data.locations.get(locationId)!.phaseMinutes * MINUTE * phaseTimeMult;
 }
 
-function log(exp: Expedition, at: number, text: string, tone?: 'info' | 'good' | 'bad' | 'event', art?: string) {
-  if (text) exp.log.push(art ? { at, text, tone, art } : { at, text, tone });
+function log(exp: Expedition, at: number, text: string, tone?: 'info' | 'good' | 'bad' | 'event', art?: string, finds?: Hold) {
+  if (!text) return;
+  const e: LogEntry = { at, text, tone };
+  if (art) e.art = art;
+  if (finds && !isEmptyHold(finds)) e.finds = finds;
+  exp.log.push(e);
+}
+
+/** Starts a phase at `at`: sets its end time and splits it into encounters. */
+function startPhase(data: GameData, exp: Expedition, at: number, phaseTimeMult: number) {
+  const dur = phaseDuration(data, exp.locationId, phaseTimeMult);
+  exp.phaseStartedAt = at;
+  exp.phaseEndsAt = at + dur;
+  exp.encountersInPhase = Math.max(1, Math.round(dur / (data.balance.expedition.encounterMinutes * MINUTE)));
+  exp.encounter = 0;
+}
+
+/** When the next encounter of the current phase happens (the last one lands on the phase end). */
+export function nextEncounterAt(exp: Expedition): number | undefined {
+  if (exp.status !== 'inPhase' || exp.phaseStartedAt === undefined || exp.phaseEndsAt === undefined || exp.encountersInPhase === undefined) return undefined;
+  const done = exp.encounter ?? 0;
+  if (done >= exp.encountersInPhase) return undefined;
+  return exp.phaseStartedAt + ((exp.phaseEndsAt - exp.phaseStartedAt) * (done + 1)) / exp.encountersInPhase;
+}
+
+/** Per-encounter chance that gives the same chance over a whole phase of n encounters. */
+function perEncounter(p: number, n: number) {
+  return p <= 0 ? 0 : p >= 1 ? 1 : 1 - Math.pow(1 - p, 1 / n);
 }
 
 export function launch(data: GameData, state: SaveState, req: LaunchRequest, now: number, id = newId('exp')): Expedition {
@@ -103,13 +129,13 @@ export function launch(data: GameData, state: SaveState, req: LaunchRequest, now
     launchedAt: now,
     phase: 1,
     status: 'inPhase',
-    phaseEndsAt: now + phaseDuration(data, req.locationId, stats.phaseTimeMult),
     threat: 0,
     hold: emptyHold(),
     log: [],
     divertsThisWindow: 0,
     adapted,
   };
+  startPhase(data, exp, now, stats.phaseTimeMult);
   const ship = state.jumpships.find((j) => j.uid === req.jumpshipUid)!;
   const loc = data.locations.get(req.locationId)!;
   const faction = data.factions.get(factionId)!;
@@ -133,50 +159,83 @@ function forcedThreshold(data: GameData, state: SaveState, exp: Expedition) {
   return data.balance.expedition.threatMax + stats.threatTolerance;
 }
 
-/** Resolve the phase that just ended at time `at`. */
-export function resolvePhase(data: GameData, state: SaveState, exp: Expedition, at: number) {
+function outcomeFor(data: GameData, ratio: number) {
+  const r = data.balance.expedition.ratio;
+  return ratio >= r.dominantAt ? 'dominant' : ratio < r.strugglingBelow ? 'struggling' : 'even';
+}
+
+/**
+ * One encounter inside a phase: a log line, a share of the phase's loot and Threat, and a chance at
+ * rare finds. Totals over a phase match the old single phase roll on average.
+ */
+export function resolveEncounter(data: GameData, state: SaveState, exp: Expedition, at: number) {
   const { balance } = data;
-  const rng = new Rng(`${exp.id}:phase${exp.phase}`);
+  const n = exp.encountersInPhase ?? 1;
+  const k = (exp.encounter ?? 0) + 1;
+  const rng = new Rng(`${exp.id}:phase${exp.phase}:enc${k}`);
   const loc = data.locations.get(exp.locationId)!;
   const faction = data.factions.get(exp.factionId)!;
   const ship = state.jumpships.find((j) => j.uid === exp.jumpshipUid)!;
   const robots = robotsOf(state, exp);
   const stats = squadStats(data, state, exp.jumpshipUid, exp.robotUids, exp.factionId);
   const ratio = stats.power / loc.phaseDifficulty[exp.phase - 1];
-  const r = balance.expedition.ratio;
+  exp.encounter = k;
 
-  // Loot
+  // Loot: this encounter's share of the phase's rolls.
   const table = data.lootTables.get(faction.lootTable)!;
-  const rolls = rng.stochasticRound(rng.int(table.rolls[0], table.rolls[1]) * lootMultFor(data, ratio, stats));
-  const drops = rollTable(data, faction.lootTable, exp.phase, rolls, rng);
+  const meanRolls = (table.rolls[0] + table.rolls[1]) / 2;
+  const drops = rollTable(data, faction.lootTable, exp.phase, rng.stochasticRound((meanRolls * lootMultFor(data, ratio, stats)) / n), rng);
 
-  // Threat
+  // Threat: the phase's noise is rolled once per phase (same seed for every encounter), so a phase
+  // is as swingy as before; each encounter adds its share.
   const [nLo, nHi] = balance.expedition.threatNoise;
-  const gain = threatGainFor(data, exp.locationId, exp.factionId, exp.phase, ratio, stats, exp.adapted) * rng.range(nLo, nHi);
-  exp.threat = Math.min(exp.threat + gain, 999);
+  const noise = new Rng(`${exp.id}:phase${exp.phase}:noise`).range(nLo, nHi);
+  exp.threat = Math.min(exp.threat + (threatGainFor(data, exp.locationId, exp.factionId, exp.phase, ratio, stats, exp.adapted) * noise) / n, 999);
 
-  // Rare component (deep and dangerous only)
+  // Rare finds, spread over the phase's encounters.
   const rc = balance.loot.rareComponent;
-  if (faction.rareComponent && exp.phase >= rc.minPhase && exp.threat >= rc.minThreat && rng.chance(rc.chance)) {
+  if (faction.rareComponent && exp.phase >= rc.minPhase && exp.threat >= rc.minThreat && rng.chance(perEncounter(rc.chance, n))) {
     drops.items[faction.rareComponent] = (drops.items[faction.rareComponent] ?? 0) + 1;
   }
-  const bp = rollBlueprint(data, exp.phase, exp.threat, rng);
-  if (bp) drops.blueprints.push(bp);
-  const sigDrop = rollSignalDrop(data, state, exp.phase, rng);
+  if (rng.chance(perEncounter(blueprintChance(data, exp.phase, exp.threat), n))) {
+    const bp = pickBlueprint(data, exp.phase, rng);
+    if (bp) drops.blueprints.push(bp);
+  }
+  const sigDrop = rollSignalDrop(data, state, exp.phase, rng, perEncounter(balance.signals.dropChanceByPhase[exp.phase - 1] ?? 0, n));
   if (sigDrop) drops.signals.push(sigDrop);
+  const wasFull = holdLoad(data, exp.hold) >= stats.cargo;
   const added = addToHold(data, exp.hold, drops, stats.cargo);
 
-  // Outcome flavour + damage
-  const outcome = ratio >= r.dominantAt ? 'dominant' : ratio < r.strugglingBelow ? 'struggling' : 'even';
+  const outcome = outcomeFor(data, ratio);
+  const robot = robots.length ? rng.pick(robots) : undefined;
+  const weapon = robot ? robotWeapon(state, data, robot)?.def.name : undefined;
+  const text = logLine(data, rng, outcome, exp.factionId, { robot: robot?.name ?? 'The squad', ship: ship.name, location: loc.name, faction: faction.name, weapon: weapon ?? 'bare manipulators', phase: String(exp.phase) }, exp);
+  log(exp, at, text, outcome === 'struggling' ? 'bad' : undefined, undefined, added);
+  if (!wasFull && holdLoad(data, exp.hold) >= stats.cargo) log(exp, at, 'The hold is full.', 'info');
+
+  if (exp.threat >= forcedThreshold(data, state, exp)) forceExtract(data, state, exp, at);
+}
+
+/** Resolve the phase that just ended at time `at`: wear and tear, XP, then comms (or the trip home). */
+export function resolvePhase(data: GameData, state: SaveState, exp: Expedition, at: number) {
+  // A run from before encounters existed: play the whole phase as one encounter.
+  if (exp.encountersInPhase === undefined) {
+    exp.encountersInPhase = 1;
+    exp.encounter = 0;
+    resolveEncounter(data, state, exp, at);
+    if (exp.status !== 'inPhase') return;
+  }
+  const { balance } = data;
+  const rng = new Rng(`${exp.id}:phase${exp.phase}`);
+  const loc = data.locations.get(exp.locationId)!;
+  const ship = state.jumpships.find((j) => j.uid === exp.jumpshipUid)!;
+  const robots = robotsOf(state, exp);
+  const stats = squadStats(data, state, exp.jumpshipUid, exp.robotUids, exp.factionId);
+  const ratio = stats.power / loc.phaseDifficulty[exp.phase - 1];
+  const outcome = outcomeFor(data, ratio);
   ship.durability = Math.max(0, ship.durability - (outcome === 'struggling' ? balance.expedition.durabilityLossStrugglingPhase : balance.expedition.durabilityLossPerPhase));
   const dmgChance = damageChanceFor(data, ratio, stats);
   const lines: string[] = [];
-  const nLines = rng.int(balance.loot.logLinesPerPhase[0], balance.loot.logLinesPerPhase[1]);
-  for (let i = 0; i < nLines; i++) {
-    const robot = rng.pick(robots);
-    const weapon = robot ? robotWeapon(state, data, robot)?.def.name : undefined;
-    lines.push(logLine(data, rng, outcome, exp.factionId, { robot: robot?.name ?? 'The squad', ship: ship.name, location: loc.name, faction: faction.name, weapon: weapon ?? 'bare manipulators', phase: String(exp.phase) }, exp));
-  }
   for (const robot of robots) {
     robot.xp += balance.robots.xpPerPhase;
     while (robot.xp >= balance.robots.xpPerLevel && robot.level < balance.robots.maxLevel) {
@@ -189,12 +248,11 @@ export function resolvePhase(data: GameData, state: SaveState, exp: Expedition, 
       lines.push(`${robot.name} was ${robot.condition === 'critical' ? 'critically damaged' : 'damaged'}.`);
     }
   }
-  log(exp, at, `Phase ${exp.phase} complete. Power ratio ${ratio.toFixed(2)}, Threat +${Math.round(gain)}.`, outcome === 'struggling' ? 'bad' : outcome === 'dominant' ? 'good' : 'info');
-  lines.forEach((l) => log(exp, at, l));
-  log(exp, at, `Recovered: ${describeHold(data, added)}.`, 'good');
-  if (bp) log(exp, at, `Blueprint recovered: ${data.jumpships.get(data.blueprints.get(bp)!.jumpship)!.name}!`, 'event');
-  if (sigDrop) log(exp, at, 'An Exotic Signal was recovered from the static!', 'event');
-  if (holdLoad(data, exp.hold) >= stats.cargo) log(exp, at, 'The hold is full.', 'info');
+  log(exp, at, `Phase ${exp.phase} complete. Power ratio ${ratio.toFixed(2)}, Threat ${Math.round(exp.threat)}.`, outcome === 'struggling' ? 'bad' : outcome === 'dominant' ? 'good' : 'info');
+  lines.forEach((l) => log(exp, at, l, l.includes('damaged') ? 'bad' : 'good'));
+  exp.phaseStartedAt = undefined;
+  exp.encountersInPhase = undefined;
+  exp.encounter = undefined;
 
   if (exp.threat >= forcedThreshold(data, state, exp)) {
     forceExtract(data, state, exp, at);
@@ -220,6 +278,9 @@ export function beginReturn(data: GameData, state: SaveState, exp: Expedition, a
   exp.status = 'returning';
   exp.extractReason = reason;
   exp.phaseEndsAt = undefined;
+  exp.phaseStartedAt = undefined;
+  exp.encountersInPhase = undefined;
+  exp.encounter = undefined;
   exp.commsDeadline = undefined;
   exp.returnAt = at + data.balance.expedition.returnMinutes * MINUTE;
   if (reason !== 'forced') {
@@ -274,7 +335,7 @@ export function chooseComms(data: GameData, state: SaveState, expId: string, cho
     exp.phase++;
     exp.status = 'inPhase';
     exp.commsDeadline = undefined;
-    exp.phaseEndsAt = at + phaseDuration(data, exp.locationId, stats.phaseTimeMult);
+    startPhase(data, exp, at, stats.phaseTimeMult);
     log(exp, at, `Orders received: push deeper. Phase ${exp.phase} begins.`, 'event');
     return;
   }
@@ -301,7 +362,7 @@ function divert(data: GameData, state: SaveState, exp: Expedition, at: number) {
     const tableId = outcome.loot.table === '@faction' ? data.factions.get(exp.factionId)!.lootTable : outcome.loot.table;
     const stats = squadStats(data, state, exp.jumpshipUid, exp.robotUids, exp.factionId);
     const added = addToHold(data, exp.hold, rollTable(data, tableId, exp.phase, outcome.loot.rolls, rng), stats.cargo);
-    log(exp, at, `Recovered: ${describeHold(data, added)}.`, 'good');
+    log(exp, at, isEmptyHold(added) ? 'Nothing fit in the hold.' : 'Recovered:', 'good', undefined, added);
   }
   if (outcome.robotDamageChance) {
     for (const robot of robotsOf(state, exp)) {
@@ -321,7 +382,7 @@ function divert(data: GameData, state: SaveState, exp: Expedition, at: number) {
     const sig = rollSignalDrop(data, state, exp.phase, rng, outcome.signalChance);
     if (sig) {
       exp.hold.signals.push(sig);
-      log(exp, at, 'An Exotic Signal was recovered from the static!', 'event');
+      log(exp, at, 'Something structured in the static. The squad saved it.', 'event', undefined, { items: {}, weapons: [], blueprints: [], signals: [sig] });
     }
   }
   if (outcome.threat) {
@@ -392,7 +453,7 @@ export function completeReturn(data: GameData, state: SaveState, exp: Expedition
       log(exp, at, `${robot.name} is critical. Repair within ${data.balance.robots.criticalDestroyHours}h or lose it.`, 'bad');
     }
   }
-  const lines = exp.log.map((l) => l.text);
+  const lines = exp.log.map((l) => (l.finds ? `${l.text} [${describeHold(data, l.finds)}]` : l.text));
   for (const robot of squad) {
     robot.history.unshift({ expeditionId: exp.id, at, locationId: exp.locationId, factionId: exp.factionId, lines });
     robot.history = robot.history.slice(0, data.balance.robots.maxHistory);
@@ -404,7 +465,7 @@ export function completeReturn(data: GameData, state: SaveState, exp: Expedition
 
 /** Next timed event for an expedition, or undefined if it's waiting on nothing. */
 export function nextEventAt(exp: Expedition): number | undefined {
-  if (exp.status === 'inPhase') return exp.phaseEndsAt;
+  if (exp.status === 'inPhase') return nextEncounterAt(exp) ?? exp.phaseEndsAt;
   if (exp.status === 'awaitingComms') return exp.commsDeadline;
   if (exp.status === 'returning') return exp.returnAt;
   return undefined;
@@ -413,7 +474,10 @@ export function nextEventAt(exp: Expedition): number | undefined {
 /** Process one due event for this expedition. */
 export function processEvent(data: GameData, state: SaveState, exp: Expedition) {
   const at = nextEventAt(exp)!;
-  if (exp.status === 'inPhase') resolvePhase(data, state, exp, at);
+  if (exp.status === 'inPhase') {
+    if (nextEncounterAt(exp) !== undefined) resolveEncounter(data, state, exp, at);
+    else resolvePhase(data, state, exp, at);
+  }
   else if (exp.status === 'awaitingComms') {
     log(exp, at, 'No response within the comms window. Auto-extracting.', 'bad');
     beginReturn(data, state, exp, at, 'timeout');

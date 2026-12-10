@@ -46,6 +46,10 @@ export const Balance = z.object({
   }),
   expedition: z.object({
     maxPhases: z.number().int().min(1),
+    /** Each phase is a series of encounters this long; each one logs a line and some loot. */
+    encounterMinutes: z.number().positive(),
+    /** Finds of this rarity or rarer (plus blueprints and signals) show as "?" until the squad is home. */
+    revealOnReturnFrom: z.enum(['common', 'rare', 'legendary', 'exotic']),
     returnMinutes: z.number().positive(),
     commsTimeoutMinutes: z.number().positive(),
     threatMax: z.number().positive(),
@@ -73,7 +77,6 @@ export const Balance = z.object({
     blueprintChanceByPhase: z.array(z.number()),
     blueprintBonusPerThreatAbove50: z.number(),
     rareComponent: z.object({ minPhase: z.number(), minThreat: z.number(), chance: z.number() }),
-    logLinesPerPhase: Range,
   }),
   robots: z.object({
     damagedPowerMult: z.number(),
