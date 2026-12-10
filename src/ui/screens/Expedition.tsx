@@ -25,7 +25,7 @@ export function ExpeditionScreen({ id }: { id: string }) {
   const loc = data.locations.get(exp.locationId)!;
   const ship = state.jumpships.find((j) => j.uid === exp.jumpshipUid);
   const max = data.balance.expedition.maxPhases;
-  const stats = squadStats(data, state, exp.jumpshipUid, exp.robotUids, exp.factionId);
+  const stats = squadStats(data, state, exp.jumpshipUid, exp.robotUids, exp.factionId, { incursion: !!exp.incursion, contested: !!exp.contested });
   const forcedAt = data.balance.expedition.threatMax + stats.threatTolerance;
   const phaseMs = loc.phaseMinutes * 60_000 * stats.phaseTimeMult;
   const phaseProgress = exp.status === 'inPhase' && exp.phaseEndsAt ? 1 - (exp.phaseEndsAt - now) / phaseMs : exp.status === 'inPhase' ? 0 : 1;
