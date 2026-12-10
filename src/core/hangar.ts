@@ -25,6 +25,12 @@ export function rollBlueprint(data: GameData, phase: number, threat: number, rng
   return rng.weighted(pool, (b) => b.dropWeight)?.id ?? null;
 }
 
+/** Picks which blueprint drops at a phase (only ones allowed at that depth). */
+export function pickBlueprint(data: GameData, phase: number, rng: Rng): string | null {
+  const pool = [...data.blueprints.values()].filter((b) => b.dropWeight > 0 && b.minPhase <= phase);
+  return rng.weighted(pool, (b) => b.dropWeight)?.id ?? null;
+}
+
 /** A blueprint arrives home. Already owned = salvage. Exotic = encrypted until decoded. */
 export function acquireBlueprint(data: GameData, state: SaveState, blueprintId: string, now: number): 'new' | 'encrypted' | 'duplicate' {
   const def = data.blueprints.get(blueprintId);

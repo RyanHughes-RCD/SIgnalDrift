@@ -177,3 +177,10 @@ body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after 
 .weapon-icon > span { position: relative; z-index: 1; }
 .weapon-fx { position: absolute; z-index: 2; pointer-events: none; image-rendering: pixelated; }
 .weapon-flavor { font-style: italic; color: color-mix(in srgb, var(--exotic) 70%, var(--muted)); margin-top: 4px; }
+
+/* Encounter finds in the expedition log. Rare ones are "?" until the squad is home. */
+.log .finds { display: inline-flex; flex-wrap: wrap; gap: 3px; margin-left: 6px; vertical-align: middle; }
+.log .find { border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; color: var(--text); font-size: 9px; }
+.log .find.hidden { border-color: var(--exotic); color: var(--exotic); min-width: 14px; text-align: center; box-shadow: 0 0 6px rgba(255,211,77,.35); animation: find-pulse 1.6s ease-in-out infinite; }
+.log .find.revealed { border-color: var(--exotic); box-shadow: 0 0 6px rgba(255,211,77,.35); }
+@keyframes find-pulse { 50% { box-shadow: 0 0 10px rgba(255,211,77,.7); } }

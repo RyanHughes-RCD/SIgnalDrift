@@ -59,6 +59,47 @@ export function rollTable(data: GameData, tableId: string, phase: number, rolls:
   return out;
 }
 
+export function isEmptyHold(h: Hold): boolean {
+  return Object.values(h.items).every((q) => q <= 0) && h.weapons.length === 0 && h.blueprints.length === 0 && (h.signals?.length ?? 0) === 0;
+}
+
+const RANK = { common: 0, rare: 1, legendary: 2, exotic: 3 } as const;
+
+/** One line of a find for display. `hidden` finds show as "?" until the squad is home. */
+export interface FindChip {
+  label: string;
+  hidden: boolean;
+  color?: string;
+}
+
+/** Splits a find into display chips; rarer finds (balance.expedition.revealOnReturnFrom) are hidden while `revealed` is false. */
+export function findChips(data: GameData, h: Hold, revealed: boolean): FindChip[] {
+  const from = RANK[data.balance.expedition.revealOnReturnFrom];
+  const hide = (rarity: keyof typeof RANK) => !revealed && RANK[rarity] >= from;
+  const out: FindChip[] = [];
+  for (const [id, q] of Object.entries(h.items)) {
+    if (q <= 0) continue;
+    const m = data.materials.get(id);
+    out.push({ label: `${q} ${m?.name ?? id}`, hidden: hide(m?.rarity ?? 'common'), color: m?.color });
+  }
+  for (const w of h.weapons) {
+    const d = data.weapons.get(w);
+    out.push({ label: d?.name ?? w, hidden: hide(d?.rarity ?? 'common') });
+  }
+  for (const b of h.blueprints) out.push({ label: `${data.jumpships.get(data.blueprints.get(b)?.jumpship ?? '')?.name ?? b} blueprint`, hidden: !revealed, color: 'var(--exotic)' });
+  for (const _ of h.signals ?? []) out.push({ label: 'Exotic Signal', hidden: !revealed, color: 'var(--exotic)' });
+  return out;
+}
+
+/** describeHold, but with rarer finds as "?" until the squad is home. */
+export function describeHoldMasked(data: GameData, h: Hold, revealed: boolean): string {
+  const chips = findChips(data, h, revealed);
+  const shown = chips.filter((c) => !c.hidden).map((c) => c.label);
+  const hidden = chips.length - shown.length;
+  if (hidden) shown.push(hidden === 1 ? '1 unknown find (?)' : `${hidden} unknown finds (?)`);
+  return shown.join(', ') || 'nothing';
+}
+
 export function mergeHold(into: Record<string, number>, items: Record<string, number>) {
   for (const [id, qty] of Object.entries(items)) into[id] = (into[id] ?? 0) + qty;
 }

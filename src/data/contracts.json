@@ -1,0 +1,20 @@
+{
+  "perDay": 3,
+  "weekStartsOn": 1,
+  "templates": [
+    { "id": "hunt", "text": "Finish a run against {faction} reaching phase {minPhase}.", "faction": "rotation", "minPhase": 2, "points": 10, "reward": { "credits": 400, "$factionCache": 2 } },
+    { "id": "deep_hunt", "text": "Reach phase {minPhase} against {faction} and extract without a forced extraction.", "faction": "rotation", "minPhase": 3, "noForced": true, "points": 20, "reward": { "credits": 800, "$factionCache": 3 } },
+    { "id": "frontier", "text": "Extract from a tier {minTier}+ location.", "minTier": 2, "noForced": true, "points": 15, "reward": { "credits": 600, "scrap": 150 } },
+    { "id": "exploit", "text": "Send {minWeakRobots}+ robots carrying an element their target is weak to.", "minWeakRobots": 2, "points": 10, "reward": { "credits": 300, "reroll_token": 1 } },
+    { "id": "caches", "text": "Bring home {minCaches}+ encrypted caches in one run.", "minCaches": 3, "points": 10, "reward": { "credits": 300, "scrap": 100 } },
+    { "id": "brinkmanship", "text": "Come home with Threat {minThreat}+ and no forced extraction.", "minThreat": 70, "noForced": true, "points": 20, "reward": { "credits": 700, "masterwork_shard": 2 } },
+    { "id": "site_visit", "text": "Finish a run at {location}.", "location": "rotation", "points": 5, "reward": { "credits": 250, "$factionCache": 1 } }
+  ],
+  "weeklyTrack": [
+    { "points": 20, "reward": { "credits": 1000 } },
+    { "points": 45, "reward": { "$anyCache": 5 } },
+    { "points": 75, "reward": { "masterwork_shard": 5, "reroll_token": 3 } },
+    { "points": 110, "reward": { "$anyCache": 10, "credits": 2500 } },
+    { "points": 150, "reward": { "logic_core": 15, "brood_resin": 15, "credits": 4000 } }
+  ]
+}

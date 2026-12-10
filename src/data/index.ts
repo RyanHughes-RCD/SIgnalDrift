@@ -23,6 +23,8 @@ import eventsJson from './events.json';
 import logTemplatesJson from './logTemplates.json';
 import namesJson from './names.json';
 import starterJson from './starter.json';
+import contractsJson from './contracts.json';
+import loreJson from './lore.json';
 
 export class DataError extends Error {}
 
@@ -47,6 +49,8 @@ export interface RawData {
   logTemplates: unknown;
   names: unknown;
   starter: unknown;
+  contracts: unknown;
+  lore: unknown;
 }
 
 export const rawData: RawData = {
@@ -70,6 +74,8 @@ export const rawData: RawData = {
   logTemplates: logTemplatesJson,
   names: namesJson,
   starter: starterJson,
+  contracts: contractsJson,
+  lore: loreJson,
 };
 
 type ById<T> = Map<string, T>;
@@ -96,6 +102,8 @@ export interface GameData {
   logTemplates: S.LogTemplate[];
   names: S.NameParts;
   starter: S.Starter;
+  contracts: S.Contracts;
+  lore: ById<S.LoreEntry>;
 }
 
 function parse<T>(file: string, schema: z.ZodType<T>, value: unknown): T {
@@ -140,6 +148,8 @@ export function buildGameData(raw: RawData): GameData {
     logTemplates: parse('logTemplates', z.array(S.LogTemplate), raw.logTemplates),
     names: parse('names', S.NameParts, raw.names),
     starter: parse('starter', S.Starter, raw.starter),
+    contracts: parse('contracts', S.Contracts, raw.contracts),
+    lore: byId('lore', parse('lore', z.array(S.LoreEntry), raw.lore)),
   };
   crossCheck(d);
   return d;
@@ -246,6 +256,11 @@ function crossCheck(d: GameData) {
     need(d.weapons, r.weapon, 'starter.json robots', 'weapon');
   }
   for (const w of d.starter.weapons) need(d.weapons, w, 'starter.json weapons', 'weapon');
+  const checkReward = (r: Record<string, number>, where: string) => {
+    for (const k of Object.keys(r)) if (k !== '$factionCache' && k !== '$anyCache') need(d.materials, k, where, 'material');
+  };
+  for (const t of d.contracts.templates) checkReward(t.reward, `contracts.json ${t.id}.reward`);
+  d.contracts.weeklyTrack.forEach((s, i) => checkReward(s.reward, `contracts.json weeklyTrack[${i}].reward`));
 
   for (const r of d.rooms.values()) {
     const levels = r.costs.length;

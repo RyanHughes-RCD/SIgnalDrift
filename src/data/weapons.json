@@ -163,6 +163,16 @@
     "faction": "concord",
     "intrinsicPerk": "chain_surge",
     "flavor": "Fired once in a storm over Europa. The storm hasn't stopped.",
+    "trophy": [
+      {
+        "stat": "power",
+        "op": "mult",
+        "value": 1.04,
+        "when": {
+          "element": "arc"
+        }
+      }
+    ],
     "fx": {
       "style": "lightning",
       "colors": [
@@ -183,6 +193,16 @@
     "faction": "brood",
     "intrinsicPerk": "corrosive_bloom",
     "flavor": "Each shell opens like a flower. Nine petals, nine burns.",
+    "trophy": [
+      {
+        "stat": "power",
+        "op": "mult",
+        "value": 1.04,
+        "when": {
+          "element": "acid"
+        }
+      }
+    ],
     "fx": {
       "style": "burst",
       "colors": [
@@ -665,6 +685,16 @@
     "faction": "concord",
     "intrinsicPerk": "forked_current",
     "flavor": "Concord engineers named it after the sound it makes: a hiss, then a crack that never ends. One trigger pull, and the lightning decides how many it was for.",
+    "trophy": [
+      {
+        "stat": "power",
+        "op": "mult",
+        "value": 1.05,
+        "when": {
+          "factionTag": "swarm"
+        }
+      }
+    ],
     "fx": {
       "style": "chain",
       "colors": [
@@ -685,6 +715,16 @@
     "faction": "raiders",
     "intrinsicPerk": "tithe_taker",
     "flavor": "Every Raider owes the Tithe. Most pay in credits.",
+    "trophy": [
+      {
+        "stat": "power",
+        "op": "mult",
+        "value": 1.04,
+        "when": {
+          "element": "thermal"
+        }
+      }
+    ],
     "fx": {
       "style": "embers",
       "colors": [
@@ -705,6 +745,13 @@
     "faction": "choir",
     "intrinsicPerk": "perfect_pitch",
     "flavor": "It hums the note the Choir sang before the stars went out.",
+    "trophy": [
+      {
+        "stat": "loot",
+        "op": "mult",
+        "value": 1.03
+      }
+    ],
     "fx": {
       "style": "notes",
       "colors": [
@@ -725,6 +772,16 @@
     "faction": "hollow",
     "intrinsicPerk": "event_horizon",
     "flavor": "It doesn't fire. It swallows, and then everything is quiet.",
+    "trophy": [
+      {
+        "stat": "power",
+        "op": "mult",
+        "value": 1.04,
+        "when": {
+          "element": "void"
+        }
+      }
+    ],
     "fx": {
       "style": "inward",
       "colors": [
@@ -745,6 +802,16 @@
     "faction": null,
     "intrinsicPerk": "magnetic_drift",
     "flavor": "Every loose bolt in the room wants to be near it.",
+    "trophy": [
+      {
+        "stat": "power",
+        "op": "mult",
+        "value": 1.04,
+        "when": {
+          "element": "kinetic"
+        }
+      }
+    ],
     "fx": {
       "style": "orbit",
       "colors": [
@@ -766,6 +833,13 @@
     "faction": "hollow",
     "intrinsicPerk": "starling_flight",
     "flavor": "Ten thousand void-darts, one mind. They come back when called. Mostly.",
+    "trophy": [
+      {
+        "stat": "threatGain",
+        "op": "mult",
+        "value": 0.97
+      }
+    ],
     "fx": {
       "style": "flock",
       "colors": [
@@ -786,6 +860,13 @@
     "faction": null,
     "intrinsicPerk": "daybreak",
     "flavor": "The Sunwrights lit their way out of the Static with these. One of them made it.",
+    "trophy": [
+      {
+        "stat": "threatTolerance",
+        "op": "add",
+        "value": 3
+      }
+    ],
     "fx": {
       "style": "rays",
       "colors": [
@@ -806,6 +887,13 @@
     "faction": null,
     "intrinsicPerk": "resonance_cascade",
     "flavor": "Strike it once and listen. Every machine in range is already humming along.",
+    "trophy": [
+      {
+        "stat": "damageChance",
+        "op": "mult",
+        "value": 0.95
+      }
+    ],
     "fx": {
       "style": "rings",
       "colors": [
@@ -826,6 +914,13 @@
     "faction": "brood",
     "intrinsicPerk": "brood_grudge",
     "flavor": "The grubs hatch mid-flight. They are very, very angry about it.",
+    "trophy": [
+      {
+        "stat": "cargo",
+        "op": "add",
+        "value": 2
+      }
+    ],
     "fx": {
       "style": "bubbles",
       "colors": [
@@ -846,6 +941,13 @@
     "faction": "raiders",
     "intrinsicPerk": "pinball_gospel",
     "flavor": "Blessed by a Raider chaplain who never hit what he aimed at, and never once missed.",
+    "trophy": [
+      {
+        "stat": "phaseTime",
+        "op": "mult",
+        "value": 0.97
+      }
+    ],
     "fx": {
       "style": "bounce",
       "colors": [

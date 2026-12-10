@@ -46,6 +46,10 @@ export const Balance = z.object({
   }),
   expedition: z.object({
     maxPhases: z.number().int().min(1),
+    /** Each phase is a series of encounters this long; each one logs a line and some loot. */
+    encounterMinutes: z.number().positive(),
+    /** Finds of this rarity or rarer (plus blueprints and signals) show as "?" until the squad is home. */
+    revealOnReturnFrom: z.enum(['common', 'rare', 'legendary', 'exotic']),
     returnMinutes: z.number().positive(),
     commsTimeoutMinutes: z.number().positive(),
     threatMax: z.number().positive(),
@@ -73,7 +77,6 @@ export const Balance = z.object({
     blueprintChanceByPhase: z.array(z.number()),
     blueprintBonusPerThreatAbove50: z.number(),
     rareComponent: z.object({ minPhase: z.number(), minThreat: z.number(), chance: z.number() }),
-    logLinesPerPhase: Range,
   }),
   robots: z.object({
     damagedPowerMult: z.number(),
@@ -145,6 +148,33 @@ export const Balance = z.object({
   /** Local notifications (only while the app is still running in the background). */
   notifications: z.object({ criticalWarningHours: z.number().nonnegative() }),
   dev: z.object({ timeMultipliers: z.array(z.number().positive()) }),
+  /** Star systems: the mothership sits in one; the Bridge's jumpRange sets how many links away squads can launch. */
+  starMap: z.object({ startSystem: z.string(), links: z.record(z.string(), z.array(z.string())), jumpCost: Cost }),
+  /** The Static: spreads to one node every few days; contested nodes are harder and pay better, and the faction lives only there. */
+  static: z.object({
+    enabled: z.boolean(),
+    /** The faction that holds every contested node and appears nowhere else. */
+    faction: Id,
+    spreadEveryDays: z.number().int().min(1),
+    /** A node stays contested while one of the last this-many pulses landed on it (unless cleared since). */
+    activePulses: z.number().int().min(1),
+    /** A run that reaches this phase at a contested node without a forced extraction clears it. */
+    clearMinPhase: z.number().int().min(1),
+    modifiers: z.array(Modifier),
+    /** Permanent fleet-wide upgrades, one per node cleared, in order. */
+    rewards: z.array(z.object({ label: z.string(), modifiers: z.array(Modifier) })),
+  }),
+  /** Weekly Incursion: one faction per week is boosted across several locations, with a premium banner. */
+  incursion: z.object({
+    enabled: z.boolean(),
+    /** 0 = Sunday, 1 = Monday. The Incursion changes at the rotation reset on this day. */
+    weekStartsOn: z.number().int().min(0).max(6),
+    /** Extra locations the Incursion faction is forced onto (where its roster allows). */
+    locations: z.number().int().min(0),
+    /** Applied to squads fighting the Incursion faction: e.g. power x0.8 (tougher enemies), loot x1.5. */
+    modifiers: z.array(Modifier),
+    banner: z.object({ name: z.string(), cachesPerPull: z.number().int().min(1), featuredShare: z.number().min(0).max(1), legendaryHard: z.number().int().min(1) }),
+  }),
 });
 
 // Path to a sprite under public/, e.g. "art/weapons/static_lance.png". Optional: without it the placeholder is drawn.
@@ -169,6 +199,12 @@ export const RoomDef = z.object({
     decodeHours: PerLevel.optional(),
     workshopSlots: PerLevel.optional(),
     signalDecodeHours: PerLevel.optional(),
+    /** Bridge: how many star-map links away squads can launch. */
+    jumpRange: PerLevel.optional(),
+    /** Sensor Array: loot multiplier on Static-contested runs. */
+    contestedLoot: PerLevel.optional(),
+    /** Trophy Deck: how many exotics can be on display. */
+    trophySlots: PerLevel.optional(),
   }),
   art: Art.optional(),
 });
@@ -181,6 +217,18 @@ export const ThreatBehaviour = z.discriminatedUnion('type', [
   z.object({ type: z.literal('adaptive'), lookbackRuns: z.number().int().min(1), sameLoadoutMult: z.number() }),
 ]);
 
+/** Faction-specific twists on a run, beyond the Threat behaviour. Chances are per phase and spread over its encounters. */
+export const FactionSpecial = z.discriminatedUnion('type', [
+  // On extraction (any reason), a chance to steal part of every material stack in the hold.
+  z.object({ type: z.literal('holdTheft'), chance: z.number().min(0).max(1), chancePerThreat: z.number().min(0), stealMin: z.number().min(0).max(1), stealMax: z.number().min(0).max(1), text: z.string() }),
+  // A chance to recover the next unread lore fragment (lore.json).
+  z.object({ type: z.literal('loreDrop'), chancePerPhase: z.number().min(0).max(1), text: z.string() }),
+  // A chance of a sudden Threat spike, from minPhase on.
+  z.object({ type: z.literal('voidSurge'), chancePerPhase: z.number().min(0).max(1), threat: z.number(), minPhase: z.number().int().min(1), text: z.string() }),
+]);
+
+export const LoreEntry = z.object({ id: Id, title: z.string(), text: z.string() });
+
 export const Faction = z.object({
   id: Id,
   name: z.string(),
@@ -190,6 +238,7 @@ export const Faction = z.object({
   color: z.string(),
   elementMultipliers: z.record(z.string(), z.number()),
   threatBehaviour: ThreatBehaviour,
+  specials: z.array(FactionSpecial).default([]),
   lootTable: Id,
   rareComponent: Id.nullable(),
   enabled: z.boolean(),
@@ -263,6 +312,8 @@ export const WeaponDef = z.object({
   intrinsicPerk: Id.nullable(),
   /** Lore line shown with the weapon. */
   flavor: z.string().optional(),
+  /** Exotics: the fleet-wide bonus this weapon gives while on display in the Trophy Deck. */
+  trophy: z.array(Modifier).optional(),
   fx: WeaponFx.optional(),
   art: Art.optional(),
 });
@@ -405,6 +456,35 @@ export const SignalChain = z.object({
 });
 
 /** A sound hook. `file` (under public/) wins when present; otherwise a tiny synth blip plays as a placeholder. */
+/** Reward map: material ids, plus "$factionCache" (the contract's faction's cache) and "$anyCache" (split across today's factions). */
+const Reward = z.record(z.string(), z.number().int().positive());
+
+export const ContractTemplate = z.object({
+  id: Id,
+  /** Placeholders: {faction} {location} {minPhase} {minTier} {minThreat} {minWeakRobots} {minCaches}. */
+  text: z.string(),
+  /** "rotation" picks a faction (or location) from today's map. */
+  faction: z.literal('rotation').optional(),
+  location: z.literal('rotation').optional(),
+  minPhase: z.number().int().min(1).optional(),
+  minTier: z.number().int().min(1).optional(),
+  minThreat: z.number().optional(),
+  minWeakRobots: z.number().int().min(1).optional(),
+  minCaches: z.number().int().min(1).optional(),
+  noForced: z.boolean().optional(),
+  points: z.number().int().min(0),
+  reward: Reward,
+  weight: z.number().nonnegative().default(1),
+});
+
+export const Contracts = z.object({
+  perDay: z.number().int().min(1),
+  /** 0 = Sunday, 1 = Monday. The weekly track resets at the rotation reset on this day. */
+  weekStartsOn: z.number().int().min(0).max(6),
+  templates: z.array(ContractTemplate).min(1),
+  weeklyTrack: z.array(z.object({ points: z.number().int().positive(), reward: Reward })).min(1),
+});
+
 export const SoundDef = z.object({
   file: z.string().optional(),
   synth: z.object({
@@ -451,6 +531,10 @@ export type Trait = z.infer<typeof Trait>;
 export type SignalStep = z.infer<typeof SignalStep>;
 export type SignalChain = z.infer<typeof SignalChain>;
 export type SoundDef = z.infer<typeof SoundDef>;
+export type FactionSpecial = z.infer<typeof FactionSpecial>;
+export type LoreEntry = z.infer<typeof LoreEntry>;
+export type ContractTemplate = z.infer<typeof ContractTemplate>;
+export type Contracts = z.infer<typeof Contracts>;
 export type SoundId = z.infer<typeof SoundId>;
 export type TraitEarn = z.infer<typeof TraitEarn>;
 export type JumpshipClass = z.infer<typeof JumpshipClass>;
