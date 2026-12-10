@@ -57,6 +57,19 @@ export const migrations: Record<number, (save: AnySave, data: GameData) => AnySa
       workshop: [],
     };
   },
+  // v5 -> v6 (Milestone 6): signal quest status, signals in holds, sound/haptics/notification settings.
+  5: (save) => {
+    const fixHold = (h: any) => (h ? { ...h, signals: h.signals ?? [] } : h);
+    const fixExp = (e: any) => ({ ...e, hold: fixHold(e.hold), lostOnForced: fixHold(e.lostOnForced) });
+    return {
+      ...save,
+      version: 6,
+      expeditions: (save.expeditions ?? []).map(fixExp),
+      reports: (save.reports ?? []).map(fixExp),
+      signals: (save.signals ?? []).map((sig: any) => ({ ...sig, status: 'encrypted', step: 0 })),
+      settings: { sound: true, volume: 0.5, haptics: true, notifications: false, ...save.settings },
+    };
+  },
 };
 
 export function migrate(save: AnySave, data: GameData): AnySave {

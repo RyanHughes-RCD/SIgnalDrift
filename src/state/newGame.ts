@@ -30,7 +30,7 @@ export function newGame(data: GameData, realNow = Date.now(), seed: string = Str
     expeditions: [],
     reports: [],
     recentLoadouts: {},
-    settings: { devTools: import.meta.env?.DEV ?? false, reduceMotion: false },
+    settings: { devTools: import.meta.env?.DEV ?? false, reduceMotion: false, sound: true, volume: 0.5, haptics: true, notifications: false },
     pity: {},
     signals: [],
     gachaPulls: 0,

@@ -44,11 +44,16 @@ export function decodeHours(data: GameData, state: SaveState): number | null {
 export function startDecode(data: GameData, state: SaveState, uid: string, now: number) {
   const hours = decodeHours(data, state);
   if (hours === null) throw new Error('Build a Signal Decoder to decode exotic blueprints.');
-  if (state.blueprints.some((b) => b.status === 'decoding')) throw new Error('The Signal Decoder is already busy.');
+  if (decoderBusy(state)) throw new Error('The Signal Decoder is already busy.');
   const bp = state.blueprints.find((b) => b.uid === uid);
   if (!bp || bp.status !== 'encrypted') throw new Error('Nothing to decode.');
   bp.status = 'decoding';
   bp.decodeEndsAt = now + hours * HOUR;
+}
+
+/** One decode at a time, shared by exotic blueprints and Exotic Signals. */
+export function decoderBusy(state: SaveState): boolean {
+  return state.blueprints.some((b) => b.status === 'decoding') || state.signals.some((s) => s.status === 'decoding');
 }
 
 export function finishDecode(bp: BlueprintEntry) {

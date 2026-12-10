@@ -11,6 +11,14 @@ import { simulateGacha, unlockSignal, type GachaSimReport } from '../core/gacha'
 import { acquireBlueprint, remaining } from '../core/hangar';
 import { destroyRobot, grantTrait, startCriticalTimer } from '../core/engineering';
 import { busyUids } from '../core/expedition';
+import { acquireSignal, signalCandidates, chainFor } from '../core/signals';
+import { unlockSignal as unlockSig } from '../core/gacha';
+import { sfx } from '../platform/sfx';
+import { newWeapon } from '../core/weapons';
+import { Rng } from '../core/rng';
+import { rerollNebula } from '../render/MothershipCanvas';
+import { showNotification } from '../platform/notify';
+import { SoundId } from '../data/schemas';
 
 export function DevPanel() {
   const { state, data, now } = useGame();
@@ -85,6 +93,7 @@ export function DevPanel() {
         ))}
         <div class="btn-row" style={{ marginTop: 8 }}>
           <button class="btn sm" onClick={() => store.act((s) => { delete s.rotation.overrides[dayKey]; })}>Clear override</button>
+          <button class="btn sm" onClick={() => { rerollNebula(); store.notify('New nebula generated (shape only; colours follow the rotation).'); }}>Reroll nebula</button>
           <button class="btn sm" onClick={() => store.act((s) => { s.rotation.seedSalt = Math.random().toString(36).slice(2, 8); })}>Reroll date seed</button>
           <button class="btn sm" onClick={() => store.act((s) => { s.rotation.seedSalt = 'signal-drift'; })}>Default seed</button>
         </div>
@@ -107,6 +116,36 @@ export function DevPanel() {
           <button class="btn sm" onClick={() => store.act((s, d) => { for (const c of s.constructions) Object.entries(remaining(d, c)).forEach(([id, n]) => (c.deposited[id] = (c.deposited[id] ?? 0) + n)); })}>Fill all constructions</button>
           <button class="btn sm" onClick={() => store.act((s, d) => { s.robots.forEach((r) => { r.condition = 'ok'; r.destroyAt = undefined; }); s.jumpships.forEach((j) => (j.durability = d.jumpships.get(j.defId)!.maxDurability)); })}>Heal all</button>
         </div>
+      </Card>
+
+      <Card class="devbox">
+        <div class="small">Exotic Signals and polish (Milestone 6)</div>
+        <div class="btn-row" style={{ marginTop: 6 }}>
+          <button class="btn sm" onClick={() => store.act((s, d, t) => {
+            const pool = signalCandidates(d, s);
+            if (!pool.length) throw new Error('You already have or track every exotic.');
+            acquireSignal(d, s, pool[0], t);
+          })}>Grant an Exotic Signal</button>
+          <button class="btn sm" onClick={() => store.act((s, d, t) => {
+            const rng = new Rng(`dev-exotics:${t}`);
+            for (const w of d.weapons.values()) if (w.rarity === 'exotic' && !s.weapons.some((x) => x.defId === w.id)) s.weapons.push(newWeapon(d, w.id, rng));
+          })}>Grant every exotic weapon</button>
+          <button class="btn sm" onClick={() => store.act((s) => {
+            for (const sig of s.signals) {
+              if (sig.status === 'encrypted' || sig.status === 'decoding') { sig.status = 'active'; sig.step = 0; sig.decodeEndsAt = undefined; }
+            }
+          })}>Decode all signals now</button>
+          <button class="btn sm" onClick={() => store.act((s, d) => {
+            for (const sig of [...s.signals]) {
+              if (sig.status !== 'active') continue;
+              sig.step++;
+              if (sig.step >= chainFor(d, sig.weaponDefId).steps.length) unlockSig(d, s, sig.uid);
+            }
+          })}>Complete current signal steps</button>
+          <button class="btn sm" onClick={() => SoundId.options.forEach((id, i) => setTimeout(() => sfx(id), i * 700))}>Play every sound</button>
+          <button class="btn sm" onClick={() => showNotification('Comms window open', 'Dev test: squad at Luna Outpost is waiting for orders.', 'dev')}>Test notification</button>
+        </div>
+        <div class="tiny muted" style={{ marginTop: 4 }}>Real notifications only fire while the app is in the background, and only if enabled under Settings → App.</div>
       </Card>
 
       <Card class="devbox">

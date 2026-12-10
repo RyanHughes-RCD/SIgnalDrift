@@ -2,17 +2,26 @@
 // Bump CURRENT_VERSION and add a migration in migrations.ts whenever this shape changes.
 import { z } from 'zod';
 
-export const CURRENT_VERSION = 5;
+export const CURRENT_VERSION = 6;
 
 const Counts = z.record(z.string(), z.number());
 
-export const LogEntry = z.object({ at: z.number(), text: z.string(), tone: z.enum(['info', 'good', 'bad', 'event']).optional() });
+export const LogEntry = z.object({ at: z.number(), text: z.string(), tone: z.enum(['info', 'good', 'bad', 'event']).optional(), art: z.string().optional() });
 
 export const WeaponInstance = z.object({ uid: z.string(), defId: z.string(), level: z.number().int(), perks: z.array(z.string()) });
 
 export const PityState = z.object({ sinceLegendary: z.number().int(), sinceExotic: z.number().int(), pulls: z.number().int() });
 
-export const ExoticSignal = z.object({ uid: z.string(), weaponDefId: z.string(), obtainedAt: z.number(), step: z.number().int() });
+export const ExoticSignal = z.object({
+  uid: z.string(),
+  weaponDefId: z.string(),
+  obtainedAt: z.number(),
+  /** encrypted -> decoding (Signal Decoder) -> active (quest steps). Unlocking removes the signal and grants the weapon. */
+  status: z.enum(['encrypted', 'decoding', 'active']),
+  decodeEndsAt: z.number().optional(),
+  /** Steps completed so far. */
+  step: z.number().int(),
+});
 
 export const RobotCondition = z.enum(['ok', 'damaged', 'critical']);
 
@@ -66,7 +75,13 @@ export const WorkshopJob = z.discriminatedUnion('kind', [
 
 export const JumpshipInstance = z.object({ uid: z.string(), defId: z.string(), name: z.string(), durability: z.number() });
 
-export const Hold = z.object({ items: Counts, weapons: z.array(z.string()), blueprints: z.array(z.string()) });
+export const Hold = z.object({
+  items: Counts,
+  weapons: z.array(z.string()),
+  blueprints: z.array(z.string()),
+  /** Exotic weapon ids whose signals were recovered on this run. */
+  signals: z.array(z.string()),
+});
 
 export const ExpeditionStatus = z.enum(['inPhase', 'awaitingComms', 'returning', 'complete']);
 export const ExtractReason = z.enum(['player', 'timeout', 'forced', 'final']);
@@ -91,6 +106,8 @@ export const Expedition = z.object({
   extractReason: ExtractReason.optional(),
   divertsThisWindow: z.number().int(),
   adapted: z.boolean(),
+  /** Log templates already used on this run, so lines don't repeat. */
+  usedTemplates: z.array(z.string()).optional(),
   lostOnForced: Hold.optional(),
 });
 
@@ -107,7 +124,7 @@ export const BlueprintEntry = z.object({
 export const Construction = z.object({ uid: z.string(), blueprintId: z.string(), deposited: Counts, startedAt: z.number() });
 
 export const SaveState = z.object({
-  version: z.literal(5),
+  version: z.literal(6),
   createdAt: z.number(),
   clock: z.object({ multiplier: z.number().positive(), anchorReal: z.number(), anchorGame: z.number() }),
   lastSeen: z.object({ real: z.number(), game: z.number() }),
@@ -120,7 +137,14 @@ export const SaveState = z.object({
   expeditions: z.array(Expedition),
   reports: z.array(Expedition),
   recentLoadouts: z.record(z.string(), z.array(z.string())),
-  settings: z.object({ devTools: z.boolean(), reduceMotion: z.boolean() }),
+  settings: z.object({
+    devTools: z.boolean(),
+    reduceMotion: z.boolean(),
+    sound: z.boolean(),
+    volume: z.number().min(0).max(1),
+    haptics: z.boolean(),
+    notifications: z.boolean(),
+  }),
   pity: z.record(z.string(), PityState),
   signals: z.array(ExoticSignal),
   gachaPulls: z.number().int(),

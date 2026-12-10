@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest';
+import { CURRENT_VERSION } from '../src/state/types';
 import { data, fresh, T0, withRooms } from './helpers';
 import { launch, chooseComms, launchProblems } from '../src/core/expedition';
 import { advance } from '../src/core/simulate';
@@ -154,7 +155,7 @@ test('a v4 save migrates: home critical robots get a fresh 24h timer', () => {
   s.robots = s.robots.map(({ traits, pendingTraits, lineage, ...r }: any) => r);
   s.robots[0].condition = 'critical';
   const out: any = migrate(s, data);
-  expect(out.version).toBe(5);
+  expect(out.version).toBe(CURRENT_VERSION);
   expect(out.robots[0].destroyAt).toBe(s.lastSimulatedAt + 24 * HOUR);
   expect(out.robots[1].destroyAt).toBeUndefined();
   expect(out.robots[1].traits).toEqual([]);

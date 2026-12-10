@@ -26,6 +26,7 @@ export function Sprite({
   accent = '#ffffff',
   size = 24,
   dim = false,
+  condition,
   art,
   alt = '',
 }: {
@@ -34,11 +35,13 @@ export function Sprite({
   accent?: string;
   size?: number;
   dim?: boolean;
+  /** Robot damage state: tints the sprite (see .sprite.damaged / .sprite.critical). */
+  condition?: 'ok' | 'damaged' | 'critical';
   art?: string;
   alt?: string;
 }) {
   if (art) {
-    return <img class="sprite pixel" src={artUrl(art)} width={size} height={size} alt={alt} draggable={false} style={{ opacity: dim ? 0.4 : 1 }} />;
+    return <img class={`sprite pixel${condition && condition !== 'ok' ? ` ${condition}` : ''}`} src={artUrl(art)} width={size} height={size} alt={alt} draggable={false} style={{ opacity: dim ? 0.4 : 1 }} />;
   }
   const map = MAPS[kind];
   const rects = [];
@@ -49,7 +52,7 @@ export function Sprite({
       rects.push(<rect key={`${x}-${y}`} x={x} y={y} width={1} height={1} fill={c === '#' ? accent : color} />);
     }
   return (
-    <svg class="sprite" width={size} height={size} viewBox="0 0 8 8" shape-rendering="crispEdges" style={{ opacity: dim ? 0.4 : 1 }}>
+    <svg class={`sprite${condition && condition !== 'ok' ? ` ${condition}` : ''}`} width={size} height={size} viewBox="0 0 8 8" shape-rendering="crispEdges" style={{ opacity: dim ? 0.4 : 1 }}>
       {rects}
     </svg>
   );

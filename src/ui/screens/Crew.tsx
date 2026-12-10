@@ -3,7 +3,7 @@ import { useState } from 'preact/hooks';
 import { useGame } from '../hooks';
 import { store } from '../../state/store';
 import { Bar, Card, Cost, ElementTag, FactionName, Timer } from '../components/bits';
-import { Sprite, pickVariant } from '../components/Sprite';
+import { Sprite, pickVariant, artUrl } from '../components/Sprite';
 import { busyUids } from '../../core/expedition';
 import { shipEffects } from '../../core/ship';
 import { robotRepairCost, canAfford, renameRobot } from '../../core/maintenance';
@@ -19,7 +19,12 @@ import type { Robot } from '../../state/types';
 
 function TraitChip({ data, id }: { data: GameData; id: string }) {
   const t = data.traits.get(id);
-  return <span class="tag" style={{ color: t?.color, marginRight: 4 }} title={t?.description}>{t?.name ?? id}</span>;
+  return (
+    <span class="tag" style={{ color: t?.color, marginRight: 4, display: 'inline-flex', alignItems: 'center', gap: '3px' }} title={t?.description}>
+      {t?.art && <img class="sprite pixel" src={artUrl(t.art)} width={14} height={14} alt="" draggable={false} />}
+      {t?.name ?? id}
+    </span>
+  );
 }
 
 function TraitLine({ data, id, children }: { data: GameData; id: string; children?: preact.ComponentChildren }) {
@@ -159,7 +164,7 @@ export function Crew() {
           <Card key={r.uid} alert={countdown || r.pendingTraits.length > 0}>
             <div class="row" onClick={() => setOpen(isOpen ? null : r.uid)} style={{ cursor: 'pointer' }}>
               <span class="row gap">
-                <Sprite kind="robot" color={chassis.color} accent={wdef ? data.elements.get(wdef.element)!.color : '#333'} size={48} art={pickVariant(chassis.art, r.uid)} />
+                <Sprite kind="robot" color={chassis.color} accent={wdef ? data.elements.get(wdef.element)!.color : '#333'} size={48} art={pickVariant(chassis.art, r.uid)} condition={r.condition} />
                 <span class="col">
                   <span>{r.name}</span>
                   <span class="tiny muted">Lv{r.level} {chassis.name} · {chassis.role}</span>
@@ -198,7 +203,7 @@ export function Crew() {
       <h2>Build a robot</h2>
       {state.memoryCores.length > 0 && (
         <Card>
-          <div class="small">Install a Memory Core (optional)</div>
+          <div class="small row gap" style={{ justifyContent: 'flex-start' }}>{data.balance.robots.memoryCoreArt && <img class="sprite pixel" src={artUrl(data.balance.robots.memoryCoreArt)} width={24} height={24} alt="" draggable={false} />}Install a Memory Core (optional)</div>
           <div class="row wrap gap" style={{ marginTop: 6 }}>
             <select value={coreUid} onChange={(e) => { setCoreUid((e.target as HTMLSelectElement).value); setCoreTrait(''); }}>
               <option value="">No core (new robot)</option>
@@ -246,7 +251,7 @@ export function Crew() {
           {state.memoryCores.map((c) => (
             <Card key={c.uid}>
               <div class="row small">
-                <span>{c.robotName} <span class="tiny muted">Lv{c.level} {data.chassis.get(c.chassisId)?.name} · lost {new Date(c.destroyedAt).toLocaleDateString()}</span></span>
+                <span class="row gap" style={{ justifyContent: 'flex-start' }}>{data.balance.robots.memoryCoreArt && <img class="sprite pixel" src={artUrl(data.balance.robots.memoryCoreArt)} width={32} height={32} alt="Memory Core" draggable={false} />}<span>{c.robotName} <span class="tiny muted">Lv{c.level} {data.chassis.get(c.chassisId)?.name} · lost {new Date(c.destroyedAt).toLocaleDateString()}</span></span></span>
                 <button class="btn sm" onClick={() => { setCoreUid(c.uid); setCoreTrait(c.traits[0] ?? ''); }}>Install</button>
               </div>
               <div style={{ marginTop: 4 }}>{c.traits.length ? c.traits.map((t) => <TraitChip key={t} data={data} id={t} />) : <span class="tiny muted">No traits</span>}</div>
