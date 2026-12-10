@@ -1,0 +1,8 @@
+[
+  { "id": "welcome", "title": "Your mothership", "text": "This is your ship. Rooms run everything: the Bridge launches squads, the Hangar docks jumpships, the Decryption Bay cracks loot. Open the Bridge to see today's rotation.", "route": "bridge", "done": { "type": "visited", "route": "bridge" } },
+  { "id": "launch", "title": "Launch a squad", "text": "Each location is held by a faction today. Pick one near the top (tier 1), assign robots whose weapon element the faction is weak to, and launch.", "route": "bridge", "done": { "type": "launched" } },
+  { "id": "comms", "title": "Answer comms", "text": "Your squad fights in short encounters, then stops at a comms window. Push deeper for better loot and more Threat, divert for an event, or extract to come home. Open the run from the Ship screen.", "route": "home", "done": { "type": "commsAnswered" } },
+  { "id": "return", "title": "Bring it home", "text": "Extract when Threat gets high. If Threat hits the limit you are forced out and lose part of the hold. Wait for the squad to get home.", "route": "home", "done": { "type": "returned" } },
+  { "id": "decrypt", "title": "Decrypt a cache", "text": "Encrypted caches are the gacha. Pull on the banner that matches the cache's faction for full value.", "route": "decrypt", "done": { "type": "pulled" } },
+  { "id": "build", "title": "Grow the ship", "text": "Tap an empty slot on the ship to build a room. A Reactor adds power; an Engineering Bay builds and repairs robots; a Cargo Hold raises storage.", "route": "home", "done": { "type": "builtRoom" } }
+]

@@ -23,6 +23,7 @@ import eventsJson from './events.json';
 import logTemplatesJson from './logTemplates.json';
 import namesJson from './names.json';
 import starterJson from './starter.json';
+import tutorialJson from './tutorial.json';
 
 export class DataError extends Error {}
 
@@ -47,6 +48,7 @@ export interface RawData {
   logTemplates: unknown;
   names: unknown;
   starter: unknown;
+  tutorial: unknown;
 }
 
 export const rawData: RawData = {
@@ -70,6 +72,7 @@ export const rawData: RawData = {
   logTemplates: logTemplatesJson,
   names: namesJson,
   starter: starterJson,
+  tutorial: tutorialJson,
 };
 
 type ById<T> = Map<string, T>;
@@ -96,6 +99,7 @@ export interface GameData {
   logTemplates: S.LogTemplate[];
   names: S.NameParts;
   starter: S.Starter;
+  tutorial: S.TutorialStep[];
 }
 
 function parse<T>(file: string, schema: z.ZodType<T>, value: unknown): T {
@@ -140,6 +144,7 @@ export function buildGameData(raw: RawData): GameData {
     logTemplates: parse('logTemplates', z.array(S.LogTemplate), raw.logTemplates),
     names: parse('names', S.NameParts, raw.names),
     starter: parse('starter', S.Starter, raw.starter),
+    tutorial: parse('tutorial', z.array(S.TutorialStep), raw.tutorial),
   };
   crossCheck(d);
   return d;

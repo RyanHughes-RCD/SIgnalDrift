@@ -15,6 +15,7 @@ import { Hangar } from './screens/Hangar';
 import { Signals } from './screens/Signals';
 import { Trophies } from './screens/Trophies';
 import { dayKeyFor } from '../core/rotation';
+import { advanceTutorial, currentTutorialStep } from '../core/tutorial';
 
 const TOP_MATERIALS = ['credits', 'scrap', 'cache_brood', 'cache_concord'];
 
@@ -31,6 +32,14 @@ export function App() {
   useEffect(() => {
     document.body.classList.toggle('reduce-motion', state.settings.reduceMotion);
   }, [state.settings.reduceMotion]);
+
+  // First-run guidance: tick off steps as their conditions are met.
+  useEffect(() => {
+    const probe = { ...state, tutorial: { done: [...state.tutorial.done], off: state.tutorial.off } };
+    if (advanceTutorial(data, probe, r.name)) store.act((s, d) => { advanceTutorial(d, s, r.name); });
+  }, [state, r.name]);
+  const step = currentTutorialStep(data, state);
+  const stepNo = step ? data.tutorial.indexOf(step) + 1 : 0;
 
   const comms = state.expeditions.filter((e) => e.status === 'awaitingComms').length;
   const toast = store.toast && Date.now() - store.toast.at < 3500 ? store.toast : null;
@@ -79,7 +88,16 @@ export function App() {
           {state.clock.multiplier !== 1 && <span class="speed">{state.clock.multiplier}× speed</span>}
         </div>
       </header>
-      <main><div key={r.name} class="screen-enter">{screen}</div></main>
+      <main>
+        {step && (
+          <div class="card alert tutorial" style={{ margin: '8px 0' }}>
+            <div class="row small"><strong>{stepNo}/{data.tutorial.length} · {step.title}</strong><button class="btn sm" onClick={() => store.act((s) => { s.tutorial.off = true; })}>Skip tutorial</button></div>
+            <div class="tiny" style={{ marginTop: 4 }}>{step.text}</div>
+            {r.name !== step.route && <button class="btn sm primary" style={{ marginTop: 6 }} onClick={() => go({ name: step.route } as Route)}>Show me</button>}
+          </div>
+        )}
+        <div key={r.name} class="screen-enter">{screen}</div>
+      </main>
       <nav class="nav">
         {tab('home', 'Ship', comms)}
         {tab('bridge', 'Bridge')}

@@ -171,6 +171,8 @@ export const SaveState = z.object({
   constructions: z.array(Construction),
   memoryCores: z.array(MemoryCore),
   workshop: z.array(WorkshopJob),
+  /** First-run guidance progress. Older saves default to finished, so only new games see it. */
+  tutorial: z.object({ done: z.array(z.string()), off: z.boolean() }).default({ done: [], off: true }),
 });
 
 export type LogEntry = z.infer<typeof LogEntry>;
