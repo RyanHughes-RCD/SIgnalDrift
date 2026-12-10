@@ -757,6 +757,7 @@
   },
   {
     "id": "murmuration",
+    "art": "art/weapons/murmuration.png",
     "name": "Murmuration",
     "element": "void",
     "rarity": "exotic",
@@ -776,6 +777,7 @@
   },
   {
     "id": "sunwrights_lantern",
+    "art": "art/weapons/sunwrights_lantern.png",
     "name": "Sunwright's Lantern",
     "element": "thermal",
     "rarity": "exotic",
@@ -795,6 +797,7 @@
   },
   {
     "id": "tuning_fork",
+    "art": "art/weapons/tuning_fork.png",
     "name": "Tuning Fork",
     "element": "acid",
     "rarity": "exotic",
@@ -814,6 +817,7 @@
   },
   {
     "id": "grudgemother",
+    "art": "art/weapons/grudgemother.png",
     "name": "Grudgemother",
     "element": "acid",
     "rarity": "exotic",
@@ -833,6 +837,7 @@
   },
   {
     "id": "ricochet_saint",
+    "art": "art/weapons/ricochet_saint.png",
     "name": "Ricochet Saint",
     "element": "kinetic",
     "rarity": "exotic",
