@@ -6,6 +6,9 @@ export type Route =
   | { name: 'expedition'; id: string }
   | { name: 'crew' }
   | { name: 'inventory' }
+  | { name: 'decrypt' }
+  | { name: 'hangar' }
+  | { name: 'signals' }
   | { name: 'settings' };
 
 let current: Route = { name: 'home' };

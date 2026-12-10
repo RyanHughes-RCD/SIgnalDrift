@@ -10,10 +10,17 @@
     "returnMinutes": 15,
     "commsTimeoutMinutes": 360,
     "threatMax": 100,
-    "threatNoise": [0.8, 1.25],
+    "threatNoise": [
+      0.7,
+      1.35
+    ],
     "durabilityLossPerPhase": 3,
     "durabilityLossStrugglingPhase": 6,
-    "forcedExtraction": { "holdLossPct": 0.4, "durabilityLoss": 50, "robotCriticalChance": 0.35 },
+    "forcedExtraction": {
+      "holdLossPct": 0.4,
+      "durabilityLoss": 50,
+      "robotCriticalChance": 0.35
+    },
     "ratio": {
       "lootMultMin": 0.3,
       "lootMultMax": 2.0,
@@ -27,26 +34,237 @@
     "maxDivertsPerWindow": 1
   },
   "loot": {
-    "blueprintChanceByPhase": [0, 0.005, 0.02, 0.04],
+    "blueprintChanceByPhase": [
+      0,
+      0.01,
+      0.05,
+      0.09
+    ],
     "blueprintBonusPerThreatAbove50": 0.0005,
-    "rareComponent": { "minPhase": 4, "minThreat": 70, "chance": 0.15 },
-    "logLinesPerPhase": [1, 3]
+    "rareComponent": {
+      "minPhase": 4,
+      "minThreat": 0,
+      "chance": 0.11
+    },
+    "logLinesPerPhase": [
+      1,
+      3
+    ]
   },
   "robots": {
     "damagedPowerMult": 0.6,
     "xpPerPhase": 10,
     "xpPerLevel": 100,
-    "powerPerLevel": 0.05,
+    "powerPerLevel": 0.03,
     "maxLevel": 20,
     "repairCost": {
-      "damaged": { "scrap": 20, "credits": 50 },
-      "critical": { "scrap": 60, "credits": 150 }
-    }
+      "damaged": {
+        "scrap": 20,
+        "credits": 50
+      },
+      "critical": {
+        "scrap": 60,
+        "credits": 150
+      }
+    },
+    "repairMinutes": {
+      "damaged": 20,
+      "critical": 90
+    },
+    "buildMinutes": 45,
+    "criticalDestroyHours": 24,
+    "maxTraits": 3,
+    "maxHistory": 30,
+    "memoryCoreInstallCost": {
+      "credits": 300,
+      "alloy_ingot": 5
+    },
+    "memoryCoreArt": "art/robots/memory_core.png"
   },
   "jumpships": {
-    "repairCostPerPoint": { "scrap": 1, "credits": 2 }
+    "repairCostPerPoint": {
+      "scrap": 1,
+      "credits": 2
+    }
   },
   "dev": {
-    "timeMultipliers": [1, 10, 60, 600]
+    "timeMultipliers": [
+      1,
+      10,
+      60,
+      600
+    ]
+  },
+  "gacha": {
+    "rates": {
+      "common": 0.6,
+      "rare": 0.3,
+      "legendary": 0.085,
+      "exotic": 0.015
+    },
+    "featuredShare": 0.5,
+    "pity": {
+      "legendaryHard": 40,
+      "exoticSoftStart": 70,
+      "exoticSoftStep": 0.05,
+      "exoticHard": 90
+    },
+    "multiPull": {
+      "count": 10,
+      "guaranteeRareOrBetter": true
+    },
+    "cachesPerPull": {
+      "factionBanner": 1,
+      "standardBanner": 2
+    },
+    "standardBannerName": "Open Channel",
+    "standardBannerArt": "art/caches/cache_standard.png",
+    "factionBannerName": "{faction} Intercept",
+    "shardYield": {
+      "common": {
+        "masterwork_shard": 1
+      },
+      "rare": {
+        "masterwork_shard": 2,
+        "reroll_token": 1
+      },
+      "legendary": {
+        "masterwork_shard": 5,
+        "reroll_token": 2
+      },
+      "exotic": {
+        "masterwork_shard": 15,
+        "reroll_token": 5
+      }
+    }
+  },
+  "weapons": {
+    "perkSlots": {
+      "common": 2,
+      "rare": 2,
+      "legendary": 3,
+      "exotic": 2
+    },
+    "masterwork": {
+      "maxLevel": 5,
+      "shardCostPerLevel": [
+        3,
+        6,
+        10,
+        15
+      ],
+      "powerPerLevel": 0.06
+    },
+    "rerollCost": {
+      "reroll_token": 1
+    }
+  },
+  "ship": {
+    "segmentCols": 2,
+    "segmentRows": 3,
+    "art": {
+      "bow": "art/ship/bow.png",
+      "stern": "art/ship/stern.png"
+    },
+    "maxSegments": 8,
+    "extensionCosts": [
+      {
+        "scrap": 150,
+        "credits": 600,
+        "chitin_plating": 8,
+        "alloy_ingot": 8
+      },
+      {
+        "scrap": 400,
+        "credits": 1500,
+        "chitin_plating": 20,
+        "alloy_ingot": 20,
+        "acid_gland": 8,
+        "power_cell": 8
+      },
+      {
+        "scrap": 800,
+        "credits": 3500,
+        "chitin_plating": 40,
+        "alloy_ingot": 40,
+        "brood_resin": 15,
+        "logic_core": 15
+      },
+      {
+        "scrap": 1500,
+        "credits": 7000,
+        "chitin_plating": 70,
+        "alloy_ingot": 70,
+        "brood_resin": 30,
+        "logic_core": 30,
+        "acid_gland": 20,
+        "power_cell": 20
+      }
+    ],
+    "extensionCostGrowth": 1.6,
+    "demolishRefund": 0.5,
+    "unpoweredMinEfficiency": 0.25,
+    "baseStorageCap": 300,
+    "adjacency": [
+      {
+        "room": "signal_decoder",
+        "neighbour": "decryption_bay",
+        "stat": "decodeTime",
+        "mult": 0.8,
+        "label": "-20% decode time"
+      },
+      {
+        "room": "engineering_bay",
+        "neighbour": "hangar",
+        "stat": "repairCost",
+        "mult": 0.75,
+        "label": "-25% repair cost"
+      },
+      {
+        "room": "*",
+        "neighbour": "reactor",
+        "stat": "efficiency",
+        "mult": 1.1,
+        "label": "+10% efficiency"
+      }
+    ],
+    "nebula": {
+      "baseColors": [
+        "#2f5bff",
+        "#7b3cff"
+      ],
+      "clouds": 34,
+      "alpha": [
+        0.16,
+        0.36
+      ],
+      "radius": [
+        14,
+        52
+      ],
+      "factionsShown": 2
+    }
+  },
+  "blueprints": {
+    "duplicateSalvage": {
+      "scrap": 50,
+      "credits": 300
+    }
+  },
+  "signals": {
+    "dropChanceByPhase": [
+      0,
+      0,
+      0.004,
+      0.01
+    ],
+    "duplicateSalvage": {
+      "masterwork_shard": 10,
+      "credits": 500
+    },
+    "art": "art/signals/exotic_signal.png"
+  },
+  "notifications": {
+    "criticalWarningHours": 2
   }
 }

@@ -2,7 +2,9 @@
 import type { GameData } from '../data';
 import type { Modifier } from '../data/schemas';
 import type { SaveState, Robot } from '../state/types';
-import { applyMods } from './modifiers';
+import { applyMods, matches, type ModContext } from './modifiers';
+import { weaponPowerMult } from './weapons';
+import { traitMods } from './engineering';
 
 export interface RobotPower {
   uid: string;
@@ -21,6 +23,8 @@ export interface SquadStats {
   phaseTimeMult: number;
   threatTolerance: number;
   damageChanceMult: number;
+  /** Extra diverts per comms window. */
+  commsWindows: number;
   loadoutKey: string;
 }
 
@@ -49,25 +53,31 @@ export function squadStats(
   const { balance } = data;
 
   const shipMods: Modifier[] = [...cls.modifiers, ...shipDef.affinity];
+  // Squad-wide (non-power) modifiers. Robot-sourced ones are resolved against that robot's context first.
   const allMods: Modifier[] = [...shipMods];
   let cargoBase = shipDef.cargo;
 
   const powers: RobotPower[] = robots.map((r) => {
     const chassis = data.chassis.get(r.chassisId)!;
-    allMods.push(...chassis.modifiers);
     cargoBase += chassis.cargo;
     const weapon = robotWeapon(state, data, r);
     const element = weapon?.def.element ?? null;
     const elementMult = element ? (faction.elementMultipliers[element] ?? 1) : 1;
+    const perkMods = (weapon?.inst.perks ?? []).flatMap((id) => data.perks.get(id)?.modifiers ?? []);
+    const ctx: ModContext = { element: element ?? undefined, faction: factionId, factionTags: faction.tags, squadSize, weakness: elementMult > 1 };
+    const robotMods = [...chassis.modifiers, ...perkMods, ...traitMods(data, r)];
+    for (const m of robotMods) {
+      if (m.stat !== 'power' && matches(m, ctx)) allMods.push({ ...m, when: undefined });
+    }
     const levelMult = 1 + balance.robots.powerPerLevel * (r.level - 1);
     const conditionMult = r.condition === 'ok' ? 1 : balance.robots.damagedPowerMult;
-    const raw = chassis.basePower * levelMult * (weapon?.def.baseDamage ?? UNARMED_DAMAGE) * elementMult * conditionMult;
-    const ctx = { element: element ?? undefined, faction: factionId, squadSize };
-    const power = applyMods(raw, [...chassis.modifiers, ...shipMods], 'power', ctx);
+    const masterworkMult = weapon ? weaponPowerMult(data, weapon.inst) : 1;
+    const raw = chassis.basePower * levelMult * (weapon?.def.baseDamage ?? UNARMED_DAMAGE) * masterworkMult * elementMult * conditionMult;
+    const power = applyMods(raw, [...robotMods, ...shipMods], 'power', ctx);
     return { uid: r.uid, name: r.name, element, elementMult, power };
   });
 
-  const ctx = { faction: factionId, squadSize };
+  const ctx: ModContext = { faction: factionId, factionTags: faction.tags, squadSize };
   const loadoutKey = [
     ship.defId,
     ...robots.map((r) => `${r.chassisId}:${robotWeapon(state, data, r)?.def.id ?? 'none'}`).sort(),
@@ -82,6 +92,7 @@ export function squadStats(
     phaseTimeMult: applyMods(1, allMods, 'phaseTime', ctx),
     threatTolerance: applyMods(0, allMods, 'threatTolerance', ctx),
     damageChanceMult: applyMods(1, allMods, 'damageChance', ctx),
+    commsWindows: applyMods(0, allMods, 'commsWindows', ctx),
     loadoutKey,
   };
 }

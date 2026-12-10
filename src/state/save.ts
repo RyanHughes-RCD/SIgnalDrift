@@ -1,11 +1,12 @@
 // localStorage persistence, export and import.
 import { SaveState, type SaveState as SaveStateT } from './types';
 import { migrate } from './migrations';
+import { gameData, type GameData } from '../data';
 
 export const SAVE_KEY = 'signaldrift.save';
 export const BACKUP_KEY = 'signaldrift.save.bak';
 
-export function parseSave(json: string): SaveStateT {
+export function parseSave(json: string, data: GameData = gameData()): SaveStateT {
   let raw: unknown;
   try {
     raw = JSON.parse(json);
@@ -13,7 +14,7 @@ export function parseSave(json: string): SaveStateT {
     throw new Error('That file is not valid JSON.');
   }
   if (!raw || typeof raw !== 'object') throw new Error('That file is not a Signal Drift save.');
-  const migrated = migrate(raw as { version: number });
+  const migrated = migrate(raw as { version: number }, data);
   const result = SaveState.safeParse(migrated);
   if (!result.success) {
     const first = result.error.issues[0];

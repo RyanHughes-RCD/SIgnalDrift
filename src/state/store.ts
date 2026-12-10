@@ -4,8 +4,7 @@ import type { SaveState } from './types';
 import { loadSave, writeSave, parseSave, clearSave } from './save';
 import { newGame } from './newGame';
 import { gameNow, resumeClock } from '../core/clock';
-import { advance } from '../core/simulate';
-import { activeExpeditions, nextEventAt } from '../core/expedition';
+import { advance, nextDueAt } from '../core/simulate';
 
 type Listener = () => void;
 
@@ -22,6 +21,8 @@ class Store {
   private listeners = new Set<Listener>();
   private lastWrite = 0;
   toast: { text: string; at: number } | null = null;
+  /** Bumped when the whole save is replaced (import/reset), so watchers don't diff unrelated states. */
+  generation = 0;
 
   init() {
     this.data = gameData();
@@ -66,10 +67,9 @@ class Store {
 
   private tick() {
     const now = this.now();
-    const due = activeExpeditions(this.state).some((e) => {
-      const at = nextEventAt(e);
-      return at !== undefined && at <= now;
-    });
+    // Anything due: phases, comms timeouts, returns, decodes, workshop jobs, critical countdowns.
+    const nextAt = nextDueAt(this.state);
+    const due = nextAt !== undefined && nextAt <= now;
     if (due) {
       const draft = structuredClone(this.state);
       advance(this.data, draft, now);
@@ -117,6 +117,7 @@ class Store {
     const save = parseSave(json);
     save.clock = { multiplier: save.clock.multiplier, anchorReal: Date.now(), anchorGame: save.lastSeen.game };
     this.state = save;
+    this.generation++;
     advance(this.data, this.state, this.now());
     this.persist(true);
     this.emit();
@@ -125,6 +126,7 @@ class Store {
   reset() {
     clearSave();
     this.state = newGame(this.data);
+    this.generation++;
     this.offline = null;
     this.persist(true);
     this.emit();

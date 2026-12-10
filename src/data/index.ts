@@ -10,7 +10,13 @@ import locationsJson from './locations.json';
 import materialsJson from './materials.json';
 import lootTablesJson from './lootTables.json';
 import weaponsJson from './weapons.json';
+import perksJson from './perks.json';
+import roomsJson from './rooms.json';
+import blueprintsJson from './blueprints.json';
 import chassisJson from './chassis.json';
+import traitsJson from './traits.json';
+import signalChainsJson from './signalChains.json';
+import soundsJson from './sounds.json';
 import jumpshipClassesJson from './jumpshipClasses.json';
 import jumpshipsJson from './jumpships.json';
 import eventsJson from './events.json';
@@ -28,7 +34,13 @@ export interface RawData {
   materials: unknown;
   lootTables: unknown;
   weapons: unknown;
+  perks: unknown;
+  rooms: unknown;
+  blueprints: unknown;
   chassis: unknown;
+  traits: unknown;
+  signalChains: unknown;
+  sounds: unknown;
   jumpshipClasses: unknown;
   jumpships: unknown;
   events: unknown;
@@ -45,7 +57,13 @@ export const rawData: RawData = {
   materials: materialsJson,
   lootTables: lootTablesJson,
   weapons: weaponsJson,
+  perks: perksJson,
+  rooms: roomsJson,
+  blueprints: blueprintsJson,
   chassis: chassisJson,
+  traits: traitsJson,
+  signalChains: signalChainsJson,
+  sounds: soundsJson,
   jumpshipClasses: jumpshipClassesJson,
   jumpships: jumpshipsJson,
   events: eventsJson,
@@ -64,7 +82,14 @@ export interface GameData {
   materials: ById<S.Material>;
   lootTables: ById<S.LootTable>;
   weapons: ById<S.WeaponDef>;
+  perks: ById<S.Perk>;
+  rooms: ById<S.RoomDef>;
+  blueprints: ById<S.Blueprint>;
   chassis: ById<S.Chassis>;
+  traits: ById<S.Trait>;
+  /** Keyed by exotic weapon id; "*" is the fallback chain. */
+  signalChains: Map<string, S.SignalChain>;
+  sounds: Record<S.SoundId, S.SoundDef>;
   jumpshipClasses: ById<S.JumpshipClass>;
   jumpships: ById<S.JumpshipDef>;
   events: S.DivertEvent[];
@@ -102,7 +127,13 @@ export function buildGameData(raw: RawData): GameData {
     materials: byId('materials', parse('materials', z.array(S.Material), raw.materials)),
     lootTables: byId('lootTables', parse('lootTables', z.array(S.LootTable), raw.lootTables)),
     weapons: byId('weapons', parse('weapons', z.array(S.WeaponDef), raw.weapons)),
+    perks: byId('perks', parse('perks', z.array(S.Perk), raw.perks)),
+    rooms: byId('rooms', parse('rooms', z.array(S.RoomDef), raw.rooms)),
+    blueprints: byId('blueprints', parse('blueprints', z.array(S.Blueprint), raw.blueprints)),
     chassis: byId('chassis', parse('chassis', z.array(S.Chassis), raw.chassis)),
+    traits: byId('traits', parse('traits', z.array(S.Trait), raw.traits)),
+    sounds: parse('sounds', z.object(Object.fromEntries(S.SoundId.options.map((id) => [id, S.SoundDef])) as Record<S.SoundId, typeof S.SoundDef>), raw.sounds),
+    signalChains: new Map(parse('signalChains', z.array(S.SignalChain), raw.signalChains).map((c) => [c.weapon, c])),
     jumpshipClasses: byId('jumpshipClasses', parse('jumpshipClasses', z.array(S.JumpshipClass), raw.jumpshipClasses)),
     jumpships: byId('jumpships', parse('jumpships', z.array(S.JumpshipDef), raw.jumpships)),
     events: parse('events', z.array(S.DivertEvent), raw.events),
@@ -126,6 +157,9 @@ function crossCheck(d: GameData) {
     for (const m of mods) {
       need(d.elements, m.when?.element, where, 'element');
       need(d.factions, m.when?.faction, where, 'faction');
+      const tag = m.when?.factionTag;
+      if (tag !== undefined && ![...d.factions.values()].some((f) => f.tags.includes(tag)))
+        errors.push(`${where}: no faction has the tag "${tag}"`);
     }
   };
   const phases = d.balance.expedition.maxPhases;
@@ -152,18 +186,51 @@ function crossCheck(d: GameData) {
   for (const w of d.weapons.values()) {
     need(d.elements, w.element, `weapons.json ${w.id}.element`, 'element');
     need(d.factions, w.faction, `weapons.json ${w.id}.faction`, 'faction');
+    need(d.perks, w.intrinsicPerk, `weapons.json ${w.id}.intrinsicPerk`, 'perk');
+    if (w.rarity === 'exotic' && !w.intrinsicPerk) errors.push(`weapons.json ${w.id}: exotic weapons need an intrinsicPerk`);
   }
+  for (const p of d.perks.values()) checkMods(p.modifiers, `perks.json ${p.id}.modifiers`);
+  for (const r of ['common', 'rare', 'legendary', 'exotic'] as const) {
+    checkCost(d.balance.gacha.shardYield[r], `balance.json gacha.shardYield.${r}`);
+    if (![...d.weapons.values()].some((w) => w.rarity === r)) errors.push(`weapons.json: the gacha needs at least one ${r} weapon`);
+  }
+  checkCost(d.balance.weapons.rerollCost, 'balance.json weapons.rerollCost');
+  const rateSum = Object.values(d.balance.gacha.rates).reduce((a, b) => a + b, 0);
+  if (Math.abs(rateSum - 1) > 1e-6) errors.push(`balance.json gacha.rates: must add up to 1 (now ${rateSum})`);
+  if (d.balance.weapons.masterwork.shardCostPerLevel.length < d.balance.weapons.masterwork.maxLevel - 1)
+    errors.push('balance.json weapons.masterwork.shardCostPerLevel: needs maxLevel - 1 entries');
   for (const c of d.chassis.values()) {
     checkMods(c.modifiers, `chassis.json ${c.id}.modifiers`);
     checkCost(c.buildCost, `chassis.json ${c.id}.buildCost`);
+  }
+  for (const t of d.traits.values()) {
+    checkMods(t.modifiers, `traits.json ${t.id}.modifiers`);
+    if (t.earn.type === 'survivedThreat') need(d.factions, t.earn.faction, `traits.json ${t.id}.earn.faction`, 'faction');
+    if (t.earn.type === 'runsWithElement') need(d.elements, t.earn.element, `traits.json ${t.id}.earn.element`, 'element');
+  }
+  checkCost(d.balance.robots.memoryCoreInstallCost, 'balance.json robots.memoryCoreInstallCost');
+  checkCost(d.balance.signals.duplicateSalvage, 'balance.json signals.duplicateSalvage');
+  if (!d.signalChains.has('*')) errors.push('signalChains.json: needs a fallback chain with "weapon": "*"');
+  for (const c of d.signalChains.values()) {
+    const where = `signalChains.json ${c.weapon}`;
+    if (c.weapon !== '*' && d.weapons.get(c.weapon)?.rarity !== 'exotic') errors.push(`${where}: "${c.weapon}" is not an exotic weapon`);
+    c.steps.forEach((st, i) => {
+      if (st.location !== 'any') need(d.locations, st.location, `${where}.steps[${i}].location`, 'location');
+      if (st.faction !== 'any') need(d.factions, st.faction, `${where}.steps[${i}].faction`, 'faction');
+      const stepLoc = d.locations.get(st.location);
+      if (stepLoc && st.faction !== 'any' && !stepLoc.factionRoster.includes(st.faction))
+        errors.push(`${where}.steps[${i}]: ${st.faction} never appears at ${st.location}`);
+      need(d.elements, st.element, `${where}.steps[${i}].element`, 'element');
+      if (st.minPhase > d.balance.expedition.maxPhases) errors.push(`${where}.steps[${i}].minPhase is deeper than maxPhases`);
+    });
   }
   for (const c of d.jumpshipClasses.values()) checkMods(c.modifiers, `jumpshipClasses.json ${c.id}.modifiers`);
   for (const j of d.jumpships.values()) {
     need(d.jumpshipClasses, j.class, `jumpships.json ${j.id}.class`, 'class');
     checkMods(j.affinity, `jumpships.json ${j.id}.affinity`);
-    checkCost(j.buildCost, `jumpships.json ${j.id}.buildCost`);
   }
   for (const e of d.events) {
+    (e.factions ?? []).forEach((f) => need(d.factions, f, `events.json ${e.id}.factions`, 'faction'));
     e.outcomes.forEach((o, i) => {
       if (o.loot && o.loot.table !== '@faction') need(d.lootTables, o.loot.table, `events.json ${e.id}.outcomes[${i}].loot.table`, 'loot table');
     });
@@ -179,6 +246,28 @@ function crossCheck(d: GameData) {
     need(d.weapons, r.weapon, 'starter.json robots', 'weapon');
   }
   for (const w of d.starter.weapons) need(d.weapons, w, 'starter.json weapons', 'weapon');
+
+  for (const r of d.rooms.values()) {
+    const levels = r.costs.length;
+    r.costs.forEach((c, i) => checkCost(c, `rooms.json ${r.id}.costs[${i}]`));
+    if (r.power.length !== levels) errors.push(`rooms.json ${r.id}.power: needs one entry per level (${levels})`);
+    for (const [k, v] of Object.entries(r.effects)) if (v && v.length !== levels) errors.push(`rooms.json ${r.id}.effects.${k}: needs one entry per level (${levels})`);
+    if (r.size[0] > d.balance.ship.segmentCols) errors.push(`rooms.json ${r.id}.size: wider than the hull (${d.balance.ship.segmentCols} columns)`);
+  }
+  for (const a of d.balance.ship.adjacency) {
+    if (a.room !== '*') need(d.rooms, a.room, 'balance.json ship.adjacency.room', 'room');
+    need(d.rooms, a.neighbour, 'balance.json ship.adjacency.neighbour', 'room');
+  }
+  d.balance.ship.extensionCosts.forEach((c, i) => checkCost(c, `balance.json ship.extensionCosts[${i}]`));
+  for (const b of d.blueprints.values()) {
+    need(d.jumpships, b.jumpship, `blueprints.json ${b.id}.jumpship`, 'jumpship');
+    checkCost(b.cost, `blueprints.json ${b.id}.cost`);
+  }
+  checkCost(d.balance.blueprints.duplicateSalvage, 'balance.json blueprints.duplicateSalvage');
+  for (const b of d.starter.blueprints) need(d.blueprints, b, 'starter.json blueprints', 'blueprint');
+  if (d.balance.loot.blueprintChanceByPhase.length < d.balance.expedition.maxPhases)
+    errors.push('balance.json loot.blueprintChanceByPhase: needs one entry per phase');
+  for (const r of d.starter.ship.rooms) need(d.rooms, r.room, 'starter.json ship.rooms', 'room');
 
   const enabled = [...d.factions.values()].filter((f) => f.enabled);
   if (enabled.length === 0) errors.push('factions.json: at least one faction must be enabled');

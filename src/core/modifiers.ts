@@ -6,6 +6,10 @@ export interface ModContext {
   element?: string;
   faction?: string;
   squadSize?: number;
+  /** The target faction is weak to this robot's weapon element. */
+  weakness?: boolean;
+  /** Tags of the target faction. */
+  factionTags?: readonly string[];
 }
 
 export function matches(m: Modifier, ctx: ModContext): boolean {
@@ -15,6 +19,8 @@ export function matches(m: Modifier, ctx: ModContext): boolean {
   if (w.faction !== undefined && w.faction !== ctx.faction) return false;
   if (w.solo !== undefined && w.solo !== (ctx.squadSize === 1)) return false;
   if (w.squadSizeMin !== undefined && (ctx.squadSize ?? 0) < w.squadSizeMin) return false;
+  if (w.weakness !== undefined && w.weakness !== !!ctx.weakness) return false;
+  if (w.factionTag !== undefined && !(ctx.factionTags ?? []).includes(w.factionTag)) return false;
   return true;
 }
 

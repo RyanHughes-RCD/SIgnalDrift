@@ -4,7 +4,7 @@ import type { Hold } from '../state/types';
 import type { Rng } from './rng';
 
 export function emptyHold(): Hold {
-  return { items: {}, weapons: [] };
+  return { items: {}, weapons: [], blueprints: [], signals: [] };
 }
 
 /** Units that count against cargo. Currency (Credits) is weightless. */
@@ -27,6 +27,14 @@ export function addToHold(data: GameData, hold: Hold, add: Hold, cargo: number):
       hold.items[id] = (hold.items[id] ?? 0) + n;
       added.items[id] = n;
     }
+  }
+  for (const b of add.blueprints) {
+    hold.blueprints.push(b); // blueprints are data, not cargo
+    added.blueprints.push(b);
+  }
+  for (const sig of add.signals ?? []) {
+    hold.signals.push(sig); // signals are data, not cargo
+    added.signals.push(sig);
   }
   for (const w of add.weapons) {
     if (holdLoad(data, hold) < cargo) {
@@ -60,5 +68,7 @@ export function describeHold(data: GameData, hold: Hold): string {
     .filter(([, q]) => q > 0)
     .map(([id, q]) => `${q} ${data.materials.get(id)?.name ?? id}`);
   for (const w of hold.weapons) parts.push(data.weapons.get(w)?.name ?? w);
+  for (const b of hold.blueprints ?? []) parts.push(`${data.jumpships.get(data.blueprints.get(b)?.jumpship ?? '')?.name ?? b} blueprint`);
+  if (hold.signals?.length) parts.push(hold.signals.length === 1 ? 'an Exotic Signal' : `${hold.signals.length} Exotic Signals`);
   return parts.join(', ') || 'nothing';
 }
