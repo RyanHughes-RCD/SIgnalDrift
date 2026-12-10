@@ -1,6 +1,6 @@
 // Signal Drift service worker: offline play + notification clicks.
 // Built assets have hashed names, so cache-first is safe for them; the page itself is network-first.
-const CACHE = 'signal-drift-v1';
+const CACHE = 'signal-drift-v2';
 const SCOPE = self.registration.scope;
 
 self.addEventListener('install', (e) => {
