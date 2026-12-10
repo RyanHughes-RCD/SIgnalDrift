@@ -63,6 +63,7 @@ export function Settings() {
       <Card>
         <div class="btn-row">
           <button class="btn" onClick={doExport}>Export save (JSON)</button>
+          <button class="btn" onClick={() => store.act((st) => { st.tutorial = { done: [], off: false }; })}>Restart tutorial</button>
           <label class="btn" style={{ textAlign: 'center' }}>
             Import save
             <input type="file" accept="application/json,.json" style={{ display: 'none' }} onChange={(e) => doImport((e.target as HTMLInputElement).files?.[0])} />

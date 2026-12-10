@@ -23,6 +23,7 @@ import eventsJson from './events.json';
 import logTemplatesJson from './logTemplates.json';
 import namesJson from './names.json';
 import starterJson from './starter.json';
+import tutorialJson from './tutorial.json';
 import contractsJson from './contracts.json';
 import loreJson from './lore.json';
 
@@ -49,6 +50,7 @@ export interface RawData {
   logTemplates: unknown;
   names: unknown;
   starter: unknown;
+  tutorial: unknown;
   contracts: unknown;
   lore: unknown;
 }
@@ -74,6 +76,7 @@ export const rawData: RawData = {
   logTemplates: logTemplatesJson,
   names: namesJson,
   starter: starterJson,
+  tutorial: tutorialJson,
   contracts: contractsJson,
   lore: loreJson,
 };
@@ -102,6 +105,7 @@ export interface GameData {
   logTemplates: S.LogTemplate[];
   names: S.NameParts;
   starter: S.Starter;
+  tutorial: S.TutorialStep[];
   contracts: S.Contracts;
   lore: ById<S.LoreEntry>;
 }
@@ -148,6 +152,7 @@ export function buildGameData(raw: RawData): GameData {
     logTemplates: parse('logTemplates', z.array(S.LogTemplate), raw.logTemplates),
     names: parse('names', S.NameParts, raw.names),
     starter: parse('starter', S.Starter, raw.starter),
+    tutorial: parse('tutorial', z.array(S.TutorialStep), raw.tutorial),
     contracts: parse('contracts', S.Contracts, raw.contracts),
     lore: byId('lore', parse('lore', z.array(S.LoreEntry), raw.lore)),
   };

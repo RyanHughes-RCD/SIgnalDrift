@@ -458,6 +458,23 @@ export const SignalChain = z.object({
 });
 
 /** A sound hook. `file` (under public/) wins when present; otherwise a tiny synth blip plays as a placeholder. */
+/** First-run guidance: steps shown in order until each one's condition is met. */
+export const TutorialStep = z.object({
+  id: Id,
+  title: z.string(),
+  text: z.string(),
+  /** Screen the "Show me" button opens. */
+  route: z.string(),
+  done: z.discriminatedUnion('type', [
+    z.object({ type: z.literal('visited'), route: z.string() }),
+    z.object({ type: z.literal('launched') }),
+    z.object({ type: z.literal('commsAnswered') }),
+    z.object({ type: z.literal('returned') }),
+    z.object({ type: z.literal('pulled') }),
+    z.object({ type: z.literal('builtRoom') }),
+  ]),
+});
+
 /** Reward map: material ids, plus "$factionCache" (the contract's faction's cache) and "$anyCache" (split across today's factions). */
 const Reward = z.record(z.string(), z.number().int().positive());
 
@@ -533,6 +550,7 @@ export type Trait = z.infer<typeof Trait>;
 export type SignalStep = z.infer<typeof SignalStep>;
 export type SignalChain = z.infer<typeof SignalChain>;
 export type SoundDef = z.infer<typeof SoundDef>;
+export type TutorialStep = z.infer<typeof TutorialStep>;
 export type FactionSpecial = z.infer<typeof FactionSpecial>;
 export type LoreEntry = z.infer<typeof LoreEntry>;
 export type ContractTemplate = z.infer<typeof ContractTemplate>;
