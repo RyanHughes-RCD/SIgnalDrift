@@ -1,3 +1,5 @@
+import { WeaponIcon } from '../components/WeaponIcon';
+import type { WeaponDef } from '../../data/schemas';
 // Exotic Signals: decode in the Signal Decoder, then follow each breadcrumb step. Also exports the compact tracker.
 import { useGame } from '../hooks';
 import { store } from '../../state/store';
@@ -15,15 +17,18 @@ function SignalIcon({ data, size }: { data: GameData; size: number }) {
   return a ? <img class="sprite pixel" src={artUrl(a)} width={size} height={size} alt="" draggable={false} /> : null;
 }
 
-/** The reward weapon, dark until the chain is done and filling in as fragments come back. */
-function RewardSilhouette({ art, step, total }: { art?: string; step: number; total: number }) {
-  if (!art) return null;
+/** The reward weapon, dark until the chain is done and filling in as fragments come back. Its particle effect grows with it. */
+function RewardSilhouette({ data, def, step, total }: { data: GameData; def?: WeaponDef; step: number; total: number }) {
+  if (!def) return null;
   const p = step / total;
+  if (!def.art) return <WeaponIcon data={data} def={def} size={48} intensity={p} silhouette />;
   return (
-    <span class="reward-sil" style={{ width: '48px', height: '48px' }}>
-      <img class="sprite pixel" src={artUrl(art)} width={48} height={48} alt="" draggable={false} style={{ filter: 'brightness(0) drop-shadow(0 0 2px var(--exotic))' }} />
-      <img class="sprite pixel" src={artUrl(art)} width={48} height={48} alt="" draggable={false} style={{ clipPath: `inset(${(1 - p) * 100}% 0 0 0)` }} />
-    </span>
+    <WeaponIcon data={data} def={def} size={48} intensity={p}>
+      <span class="reward-sil" style={{ width: '48px', height: '48px' }}>
+        <img class="sprite pixel" src={artUrl(def.art)} width={48} height={48} alt="" draggable={false} style={{ filter: 'brightness(0) drop-shadow(0 0 2px var(--exotic))' }} />
+        <img class="sprite pixel" src={artUrl(def.art)} width={48} height={48} alt="" draggable={false} style={{ clipPath: `inset(${(1 - p) * 100}% 0 0 0)` }} />
+      </span>
+    </WeaponIcon>
   );
 }
 
@@ -91,7 +96,7 @@ export function Signals() {
           <Card key={sig.uid} class="signal-card">
             <div class="row">
               <span class="row gap" style={{ color: 'var(--exotic)', justifyContent: 'flex-start' }}>
-                {sig.status === 'active' ? <RewardSilhouette art={w?.art} step={sig.step} total={chain.steps.length} /> : <SignalIcon data={data} size={48} />}
+                {sig.status === 'active' ? <RewardSilhouette data={data} def={w} step={sig.step} total={chain.steps.length} /> : <SignalIcon data={data} size={48} />}
                 {chain.name}
               </span>
               <RarityTag rarity="exotic" />

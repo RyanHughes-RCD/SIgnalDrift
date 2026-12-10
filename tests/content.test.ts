@@ -58,3 +58,14 @@ test('nebula uses only the top factions of the day', () => {
   expect(style.colors).toContain(data.factions.get('hollow')!.nebula[0]);
   expect(style.colors).toContain(data.factions.get('raiders')!.nebula[0]);
 });
+
+test('every exotic has a moving particle effect and a flavour line', () => {
+  const exotics = [...data.weapons.values()].filter((w) => w.rarity === 'exotic');
+  expect(exotics.length).toBeGreaterThanOrEqual(10);
+  for (const w of exotics) {
+    expect(w.fx, w.id).toBeDefined();
+    expect(w.flavor, w.id).toBeTruthy();
+  }
+  // Every exotic looks different.
+  expect(new Set(exotics.map((w) => w.fx!.style)).size).toBe(exotics.length);
+});
