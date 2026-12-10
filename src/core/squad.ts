@@ -42,6 +42,8 @@ export function squadStats(
   jumpshipUid: string,
   robotUids: string[],
   factionId: string,
+  /** The squad is fighting this week's Incursion faction: apply balance.incursion.modifiers. */
+  opts: { incursion?: boolean } = {},
 ): SquadStats {
   const ship = state.jumpships.find((j) => j.uid === jumpshipUid);
   if (!ship) throw new Error(`Unknown jumpship ${jumpshipUid}`);
@@ -52,7 +54,7 @@ export function squadStats(
   const squadSize = robots.length;
   const { balance } = data;
 
-  const shipMods: Modifier[] = [...cls.modifiers, ...shipDef.affinity];
+  const shipMods: Modifier[] = [...cls.modifiers, ...shipDef.affinity, ...(opts.incursion ? data.balance.incursion.modifiers : [])];
   // Squad-wide (non-power) modifiers. Robot-sourced ones are resolved against that robot's context first.
   const allMods: Modifier[] = [...shipMods];
   let cargoBase = shipDef.cargo;

@@ -5,7 +5,7 @@ import type { GameData } from '../data';
 import type { ContractTemplate } from '../data/schemas';
 import type { Expedition, SaveState } from '../state/types';
 import { Rng } from './rng';
-import { dayKeyFor, rotationFor } from './rotation';
+import { dayKeyFor, rotationFor, weekKeyFor } from './rotation';
 import type { SquadStats } from './squad';
 
 export interface Contract {
@@ -16,13 +16,7 @@ export interface Contract {
   location?: string;
 }
 
-/** The dayKey of the first day of the week that holds dayKey. */
-export function weekKeyFor(dayKey: string, weekStartsOn: number): string {
-  const d = new Date(dayKey + 'T00:00:00Z');
-  const back = (d.getUTCDay() - weekStartsOn + 7) % 7;
-  d.setUTCDate(d.getUTCDate() - back);
-  return d.toISOString().slice(0, 10);
-}
+export { weekKeyFor };
 
 function rotationOf(data: GameData, state: SaveState, dayKey: string) {
   return rotationFor(data, state.rotation.seedSalt, state.rotation.overrides, dayKey);

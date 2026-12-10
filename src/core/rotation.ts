@@ -116,11 +116,44 @@ export function generatedRotation(data: GameData, salt: string, dayKey: string):
   return c.days[idx - c.start];
 }
 
+/** The dayKey of the first day of the week that holds dayKey. */
+export function weekKeyFor(dayKey: string, weekStartsOn: number): string {
+  const d = new Date(dayKey + 'T00:00:00Z');
+  const back = (d.getUTCDay() - weekStartsOn + 7) % 7;
+  d.setUTCDate(d.getUTCDate() - back);
+  return d.toISOString().slice(0, 10);
+}
+
+export interface Incursion {
+  weekKey: string;
+  factionId: string;
+  /** Locations the Incursion faction is forced onto this week. */
+  locations: string[];
+}
+
+/** This week's Incursion: a faction picked from the week's seed, plus the locations it takes over. */
+export function incursionFor(data: GameData, salt: string, dayKey: string): Incursion | null {
+  const cfg = data.balance.incursion;
+  if (!cfg.enabled) return null;
+  const weekKey = weekKeyFor(dayKey, cfg.weekStartsOn);
+  const rng = new Rng(`incursion:${salt}:${weekKey}`);
+  const factions = [...data.factions.values()].filter((f) => f.enabled).map((f) => f.id);
+  if (!factions.length) return null;
+  const factionId = rng.pick(factions);
+  const pool = [...data.locations.keys()].filter((l) => enabledRoster(data, l).includes(factionId));
+  const locations: string[] = [];
+  while (locations.length < cfg.locations && pool.length) locations.push(pool.splice(Math.floor(rng.next() * pool.length), 1)[0]);
+  return { weekKey, factionId, locations };
+}
+
 export function rotationFor(
   data: GameData,
   salt: string,
   overrides: Record<string, Record<string, string>>,
   dayKey: string,
 ): Rotation {
-  return { ...generatedRotation(data, salt, dayKey), ...(overrides[dayKey] ?? {}) };
+  const rot = { ...generatedRotation(data, salt, dayKey) };
+  const inc = incursionFor(data, salt, dayKey);
+  if (inc) for (const l of inc.locations) rot[l] = inc.factionId;
+  return { ...rot, ...(overrides[dayKey] ?? {}) };
 }

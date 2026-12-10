@@ -119,6 +119,8 @@ export const Expedition = z.object({
   extractReason: ExtractReason.optional(),
   divertsThisWindow: z.number().int(),
   adapted: z.boolean(),
+  /** Launched against this week's Incursion faction. */
+  incursion: z.boolean().optional(),
   /** Log templates already used on this run, so lines don't repeat. */
   usedTemplates: z.array(z.string()).optional(),
   lostOnForced: Hold.optional(),

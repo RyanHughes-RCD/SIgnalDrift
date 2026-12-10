@@ -146,6 +146,17 @@ export const Balance = z.object({
   /** Local notifications (only while the app is still running in the background). */
   notifications: z.object({ criticalWarningHours: z.number().nonnegative() }),
   dev: z.object({ timeMultipliers: z.array(z.number().positive()) }),
+  /** Weekly Incursion: one faction per week is boosted across several locations, with a premium banner. */
+  incursion: z.object({
+    enabled: z.boolean(),
+    /** 0 = Sunday, 1 = Monday. The Incursion changes at the rotation reset on this day. */
+    weekStartsOn: z.number().int().min(0).max(6),
+    /** Extra locations the Incursion faction is forced onto (where its roster allows). */
+    locations: z.number().int().min(0),
+    /** Applied to squads fighting the Incursion faction: e.g. power x0.8 (tougher enemies), loot x1.5. */
+    modifiers: z.array(Modifier),
+    banner: z.object({ name: z.string(), cachesPerPull: z.number().int().min(1), featuredShare: z.number().min(0).max(1), legendaryHard: z.number().int().min(1) }),
+  }),
 });
 
 // Path to a sprite under public/, e.g. "art/weapons/static_lance.png". Optional: without it the placeholder is drawn.

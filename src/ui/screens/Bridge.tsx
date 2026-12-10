@@ -6,7 +6,8 @@ import { go } from '../router';
 import { Card, ElementTag, FactionName } from '../components/bits';
 import { artUrl } from '../components/Sprite';
 import { todaysRotation } from '../../core/expedition';
-import { nextResetAt, rotationFor, dayKeyFor } from '../../core/rotation';
+import { nextResetAt, rotationFor, dayKeyFor, incursionFor } from '../../core/rotation';
+import { describeMod } from './Hangar';
 import { shipEffects } from '../../core/ship';
 import { HOUR } from '../../core/clock';
 import { formatDuration } from '../../core/clock';
@@ -18,6 +19,8 @@ export function Bridge() {
   const reset = nextResetAt(now, data.balance.rotation.resetHourLocal);
   const overridden = state.rotation.overrides[dayKey];
   const fx = shipEffects(data, state);
+  const inc = incursionFor(data, state.rotation.seedSalt, dayKey);
+  const incOnMap = inc && Object.values(rotation).includes(inc.factionId) ? inc : null;
   const preview = Array.from({ length: fx.previewDays }, (_, i) => {
     const key = dayKeyFor(now + (i + 1) * 24 * HOUR, data.balance.rotation.resetHourLocal);
     return { key, rot: rotationFor(data, state.rotation.seedSalt, state.rotation.overrides, key) };
@@ -35,6 +38,15 @@ export function Bridge() {
         Today's rotation ({dayKey}). Reroll in {formatDuration(reset - now)}.
         {overridden && <span class="warn"> Dev override active.</span>}
       </p>
+      {incOnMap && (
+        <Card alert>
+          <div class="row"><strong class="warn">Weekly Incursion</strong><FactionName data={data} id={incOnMap.factionId} /></div>
+          <div class="tiny" style={{ marginTop: 4 }}>
+            Out in force at {incOnMap.locations.map((l) => data.locations.get(l)!.name).join(', ')} until the week resets. Runs against them: {data.balance.incursion.modifiers.map((m) => describeMod(data, m)).join(', ')}.
+          </div>
+          <div class="tiny muted" style={{ marginTop: 4 }}>A premium Incursion banner is open in Decrypt.</div>
+        </Card>
+      )}
       {fx.has('bridge') && <ContractsCard />}
       <QuestTracker />
       {systems.map(([system, locs]) => (
@@ -56,6 +68,7 @@ export function Bridge() {
                 {loc.art && <img class="sprite" src={artUrl(loc.art)} width={32} height={32} alt="" />}
                 <strong>{loc.name}</strong>
                 {signalHere && <span class="tag" style={{ color: 'var(--exotic)' }}>◆ signal step</span>}
+                {incOnMap && incOnMap.factionId === fid && <span class="tag warn">Incursion</span>}
               </span>
               <FactionName data={data} id={fid} />
             </div>

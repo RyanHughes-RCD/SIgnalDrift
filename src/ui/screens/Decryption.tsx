@@ -62,7 +62,7 @@ export function Decryption() {
             <Sprite kind="cache" color={color} accent="#111" size={40} art={cacheArt} />
             <span class="col">
               <strong style={{ color }}>{banner.name}</strong>
-              <span class="tiny muted">{faction ? `Rotates out in ${formatDuration(reset - now)} unless ${faction.name} hold a sector tomorrow.` : 'Always open. Any faction cache works.'}</span>
+              <span class="tiny muted">{banner.id === 'incursion' ? `Premium: legendary guaranteed by pull ${banner.legendaryHard}. Open all Incursion week.` : faction ? `Rotates out in ${formatDuration(reset - now)} unless ${faction.name} hold a sector tomorrow.` : 'Always open. Any faction cache works.'}</span>
             </span>
           </span>
         </div>
@@ -72,7 +72,7 @@ export function Decryption() {
         </div>
         {featured.length > 0 && (
           <div style={{ marginTop: 10 }}>
-            <div class="tiny muted">Featured ({Math.round(g.featuredShare * 100)}% of results at each rarity come from {faction?.name} tech)</div>
+            <div class="tiny muted">Featured ({Math.round((banner.featuredShare ?? g.featuredShare) * 100)}% of results at each rarity come from {faction?.name} tech)</div>
             {featured.map((w) => (
               <div class="row tiny" key={w.id} style={{ marginTop: 4 }}>
                 <span class="row gap" style={{ justifyContent: 'flex-start' }}><WeaponIcon data={data} def={w} size={20} />{w.name} <ElementTag data={data} id={w.element} /></span>
@@ -90,7 +90,7 @@ export function Decryption() {
 
       <h2>Pity (this banner)</h2>
       <Card>
-        <div class="row small"><span>Legendary guaranteed in</span><strong>{g.pity.legendaryHard - pity.sinceLegendary} pulls</strong></div>
+        <div class="row small"><span>Legendary guaranteed in</span><strong>{Math.max(1, (banner.legendaryHard ?? g.pity.legendaryHard) - pity.sinceLegendary)} pulls</strong></div>
         <div class="row small" style={{ marginTop: 4 }}><span>Pulls since Exotic</span><strong>{pity.sinceExotic} / {g.pity.exoticHard}</strong></div>
         <div class="row small" style={{ marginTop: 4 }}><span>Next pull Exotic chance</span><strong>{(exoticChance(data, pity) * 100).toFixed(1)}%</strong></div>
         <div class="tiny muted" style={{ marginTop: 6 }}>Soft pity from pull {g.pity.exoticSoftStart} (+{Math.round(g.pity.exoticSoftStep * 100)}% per pull). Pity is kept per banner, even when it rotates out. Total pulls here: {pity.pulls}.</div>

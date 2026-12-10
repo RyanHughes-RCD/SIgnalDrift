@@ -9,7 +9,7 @@ import { blueprintChance, pickBlueprint, acquireBlueprint } from './hangar';
 import { addToHold, emptyHold, isEmptyHold, rollTable, mergeHold, describeHold, holdLoad } from './loot';
 import { logLine } from './log';
 import { squadStats, lootMultFor, threatGainFor, damageChanceFor, isAdapted } from './squad';
-import { dayKeyFor, rotationFor } from './rotation';
+import { dayKeyFor, incursionFor, rotationFor } from './rotation';
 import { checkTraits, grantTrait, startCriticalTimer } from './engineering';
 import { shipEffects } from './ship';
 import { acquireSignal, advanceSignals, rollSignalDrop } from './signals';
@@ -110,7 +110,8 @@ export function launch(data: GameData, state: SaveState, req: LaunchRequest, now
   if (problems.length) throw new Error(problems.join(' '));
   const { rotation } = todaysRotation(data, state, now);
   const factionId = rotation[req.locationId];
-  const stats = squadStats(data, state, req.jumpshipUid, req.robotUids, factionId);
+  const incursion = isIncursion(data, state, factionId, now);
+  const stats = squadStats(data, state, req.jumpshipUid, req.robotUids, factionId, { incursion });
   const adapted = isAdapted(data, state, factionId, stats.loadoutKey);
 
   // Remember this loadout for factions that adapt.
@@ -136,14 +137,27 @@ export function launch(data: GameData, state: SaveState, req: LaunchRequest, now
     divertsThisWindow: 0,
     adapted,
   };
+  if (incursion) exp.incursion = true;
   startPhase(data, exp, now, stats.phaseTimeMult);
   const ship = state.jumpships.find((j) => j.uid === req.jumpshipUid)!;
   const loc = data.locations.get(req.locationId)!;
   const faction = data.factions.get(factionId)!;
   log(exp, now, `${ship.name} launched for ${loc.name}. ${faction.name} hold the sector.`, 'info');
   if (adapted) log(exp, now, `${faction.name} recognise this loadout. Expect faster Threat.`, 'bad');
+  if (incursion) log(exp, now, `Incursion: ${faction.name} are out in force this week. Tougher fights, richer holds.`, 'event');
   state.expeditions.push(exp);
   return exp;
+}
+
+/** Squad stats for a run, with the Incursion modifiers if it launched against the Incursion faction. */
+export function expStats(data: GameData, state: SaveState, exp: Expedition) {
+  return squadStats(data, state, exp.jumpshipUid, exp.robotUids, exp.factionId, { incursion: !!exp.incursion });
+}
+
+/** Is this faction this week's Incursion faction (at game time now)? */
+export function isIncursion(data: GameData, state: SaveState, factionId: string, now: number) {
+  const { dayKey } = todaysRotation(data, state, now);
+  return incursionFor(data, state.rotation.seedSalt, dayKey)?.factionId === factionId;
 }
 
 function robotsOf(state: SaveState, exp: Expedition): Robot[] {
@@ -156,7 +170,7 @@ function damageRobot(r: Robot, toCritical = false) {
 }
 
 function forcedThreshold(data: GameData, state: SaveState, exp: Expedition) {
-  const stats = squadStats(data, state, exp.jumpshipUid, exp.robotUids, exp.factionId);
+  const stats = expStats(data, state, exp);
   return data.balance.expedition.threatMax + stats.threatTolerance;
 }
 
@@ -178,7 +192,7 @@ export function resolveEncounter(data: GameData, state: SaveState, exp: Expediti
   const faction = data.factions.get(exp.factionId)!;
   const ship = state.jumpships.find((j) => j.uid === exp.jumpshipUid)!;
   const robots = robotsOf(state, exp);
-  const stats = squadStats(data, state, exp.jumpshipUid, exp.robotUids, exp.factionId);
+  const stats = expStats(data, state, exp);
   const ratio = stats.power / loc.phaseDifficulty[exp.phase - 1];
   exp.encounter = k;
 
@@ -231,7 +245,7 @@ export function resolvePhase(data: GameData, state: SaveState, exp: Expedition, 
   const loc = data.locations.get(exp.locationId)!;
   const ship = state.jumpships.find((j) => j.uid === exp.jumpshipUid)!;
   const robots = robotsOf(state, exp);
-  const stats = squadStats(data, state, exp.jumpshipUid, exp.robotUids, exp.factionId);
+  const stats = expStats(data, state, exp);
   const ratio = stats.power / loc.phaseDifficulty[exp.phase - 1];
   const outcome = outcomeFor(data, ratio);
   ship.durability = Math.max(0, ship.durability - (outcome === 'struggling' ? balance.expedition.durabilityLossStrugglingPhase : balance.expedition.durabilityLossPerPhase));
@@ -332,7 +346,7 @@ export function chooseComms(data: GameData, state: SaveState, expId: string, cho
   }
   if (choice === 'push') {
     if (exp.phase >= data.balance.expedition.maxPhases) throw new Error('Already at the deepest phase.');
-    const stats = squadStats(data, state, exp.jumpshipUid, exp.robotUids, exp.factionId);
+    const stats = expStats(data, state, exp);
     exp.phase++;
     exp.status = 'inPhase';
     exp.commsDeadline = undefined;
@@ -345,7 +359,7 @@ export function chooseComms(data: GameData, state: SaveState, expId: string, cho
 
 export function canDivert(data: GameData, exp: Expedition, state?: SaveState) {
   // Affinities like "+1 comms window" add extra diverts per window.
-  const extra = state ? Math.round(squadStats(data, state, exp.jumpshipUid, exp.robotUids, exp.factionId).commsWindows) : 0;
+  const extra = state ? Math.round(expStats(data, state, exp).commsWindows) : 0;
   return exp.status === 'awaitingComms' && exp.divertsThisWindow < data.balance.expedition.maxDivertsPerWindow + extra;
 }
 
@@ -361,7 +375,7 @@ function divert(data: GameData, state: SaveState, exp: Expedition, at: number) {
   log(exp, at, outcome.text, outcome.threat && outcome.threat >= 12 ? 'bad' : 'info');
   if (outcome.loot) {
     const tableId = outcome.loot.table === '@faction' ? data.factions.get(exp.factionId)!.lootTable : outcome.loot.table;
-    const stats = squadStats(data, state, exp.jumpshipUid, exp.robotUids, exp.factionId);
+    const stats = expStats(data, state, exp);
     const added = addToHold(data, exp.hold, rollTable(data, tableId, exp.phase, outcome.loot.rolls, rng), stats.cargo);
     log(exp, at, isEmptyHold(added) ? 'Nothing fit in the hold.' : 'Recovered:', 'good', undefined, added);
   }
@@ -430,7 +444,7 @@ export function completeReturn(data: GameData, state: SaveState, exp: Expedition
     if (p.unlocked) log(exp, at, `${data.weapons.get(p.weaponDefId)?.name} unlocked! It is in your armoury.`, 'event');
   }
 
-  const stats = squadStats(data, state, exp.jumpshipUid, exp.robotUids, exp.factionId);
+  const stats = expStats(data, state, exp);
   for (const done of checkContracts(data, state, exp, stats, at)) {
     log(exp, at, `Contract complete: ${done.contract.text} +${done.contract.template.points} pts.`, 'event', undefined, { items: done.reward, weapons: [], blueprints: [], signals: [] });
   }
