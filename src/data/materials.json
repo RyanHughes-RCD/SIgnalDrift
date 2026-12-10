@@ -127,6 +127,7 @@
   },
   {
     "id": "riveted_plating",
+    "art": "art/materials/riveted_plating.png",
     "name": "Riveted Plating",
     "kind": "material",
     "rarity": "common",
@@ -135,6 +136,7 @@
   },
   {
     "id": "contraband",
+    "art": "art/materials/contraband.png",
     "name": "Contraband",
     "kind": "material",
     "rarity": "rare",
@@ -143,6 +145,7 @@
   },
   {
     "id": "targeting_chip",
+    "art": "art/materials/targeting_chip.png",
     "name": "Stolen Targeting Chip",
     "kind": "material",
     "rarity": "rare",
@@ -151,6 +154,7 @@
   },
   {
     "id": "ashwake_warbanner",
+    "art": "art/materials/ashwake_warbanner.png",
     "name": "Ashwake Warbanner",
     "kind": "component",
     "rarity": "exotic",
@@ -159,6 +163,7 @@
   },
   {
     "id": "cache_raiders",
+    "art": "art/caches/cache_raiders.png",
     "name": "Raider Strongbox",
     "kind": "cache",
     "rarity": "rare",
@@ -167,6 +172,7 @@
   },
   {
     "id": "hymn_glass",
+    "art": "art/materials/hymn_glass.png",
     "name": "Hymn Glass",
     "kind": "material",
     "rarity": "common",
@@ -175,6 +181,7 @@
   },
   {
     "id": "resonant_filament",
+    "art": "art/materials/resonant_filament.png",
     "name": "Resonant Filament",
     "kind": "material",
     "rarity": "rare",
@@ -183,6 +190,7 @@
   },
   {
     "id": "memory_seed",
+    "art": "art/materials/memory_seed.png",
     "name": "Choir Memory Seed",
     "kind": "material",
     "rarity": "rare",
@@ -191,6 +199,7 @@
   },
   {
     "id": "cantor_heart",
+    "art": "art/materials/cantor_heart.png",
     "name": "Cantor Heart",
     "kind": "component",
     "rarity": "exotic",
@@ -199,6 +208,7 @@
   },
   {
     "id": "cache_choir",
+    "art": "art/caches/cache_choir.png",
     "name": "Choir Reliquary",
     "kind": "cache",
     "rarity": "rare",
@@ -207,6 +217,7 @@
   },
   {
     "id": "static_ash",
+    "art": "art/materials/static_ash.png",
     "name": "Static Ash",
     "kind": "material",
     "rarity": "common",
@@ -215,6 +226,7 @@
   },
   {
     "id": "void_pearl",
+    "art": "art/materials/void_pearl.png",
     "name": "Void Pearl",
     "kind": "material",
     "rarity": "rare",
@@ -223,6 +235,7 @@
   },
   {
     "id": "null_thread",
+    "art": "art/materials/null_thread.png",
     "name": "Null Thread",
     "kind": "material",
     "rarity": "rare",
@@ -231,6 +244,7 @@
   },
   {
     "id": "hollow_eye",
+    "art": "art/materials/hollow_eye.png",
     "name": "Hollow Eye",
     "kind": "component",
     "rarity": "exotic",
@@ -239,6 +253,7 @@
   },
   {
     "id": "cache_hollow",
+    "art": "art/caches/cache_hollow.png",
     "name": "Hollow Cache",
     "kind": "cache",
     "rarity": "rare",

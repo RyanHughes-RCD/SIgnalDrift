@@ -240,6 +240,16 @@ export const LootTable = z.object({
     .min(1),
 });
 
+/** Moving particle effect drawn over a weapon's sprite (exotics). Styles are drawn in src/render/exoticFx.ts. */
+export const WeaponFx = z.object({
+  style: z.enum(['embers', 'bubbles', 'sparks', 'lightning', 'chain', 'burst', 'notes', 'inward', 'orbit', 'flock', 'rays', 'rings', 'bounce']),
+  colors: z.array(z.string().regex(/^#[0-9a-fA-F]{6}$/)).min(1),
+  /** Particle count multiplier. */
+  density: z.number().positive().optional(),
+  /** Animation speed multiplier. */
+  speed: z.number().positive().optional(),
+});
+
 export const WeaponDef = z.object({
   id: Id,
   name: z.string(),
@@ -249,6 +259,9 @@ export const WeaponDef = z.object({
   baseDamage: z.number().positive(),
   faction: Id.nullable(),
   intrinsicPerk: Id.nullable(),
+  /** Lore line shown with the weapon. */
+  flavor: z.string().optional(),
+  fx: WeaponFx.optional(),
   art: Art.optional(),
 });
 
@@ -419,6 +432,7 @@ export type Location = z.infer<typeof Location>;
 export type Material = z.infer<typeof Material>;
 export type LootTable = z.infer<typeof LootTable>;
 export type WeaponDef = z.infer<typeof WeaponDef>;
+export type WeaponFx = z.infer<typeof WeaponFx>;
 export type Perk = z.infer<typeof Perk>;
 export type RoomDef = z.infer<typeof RoomDef>;
 export type Blueprint = z.infer<typeof Blueprint>;

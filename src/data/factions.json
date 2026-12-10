@@ -58,6 +58,7 @@
   },
   {
     "id": "raiders",
+    "art": "art/factions/raiders.png",
     "name": "Ashwake Raiders",
     "theme": "Pirates in fire-scorched salvage, stealing from everyone",
     "tags": [
@@ -83,6 +84,7 @@
   },
   {
     "id": "choir",
+    "art": "art/factions/choir.png",
     "name": "The Choir",
     "theme": "Precursor AI waking up, one verse at a time",
     "tags": [
@@ -111,6 +113,7 @@
   },
   {
     "id": "hollow",
+    "art": "art/factions/hollow.png",
     "name": "The Hollow",
     "theme": "Lightless things pouring out of the Static",
     "tags": [

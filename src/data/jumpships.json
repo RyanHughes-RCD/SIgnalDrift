@@ -73,6 +73,7 @@
   },
   {
     "id": "kestrel_runner",
+    "art": "art/jumpships/kestrel_runner.png",
     "name": "Kestrel-class Runner",
     "class": "scout",
     "seats": 2,
@@ -99,6 +100,7 @@
   },
   {
     "id": "cinder_barge",
+    "art": "art/jumpships/cinder_barge.png",
     "name": "Cinder Barge",
     "class": "hauler",
     "seats": 2,
@@ -117,6 +119,7 @@
   },
   {
     "id": "psalm_skiff",
+    "art": "art/jumpships/psalm_skiff.png",
     "name": "Psalm-class Skiff",
     "class": "stealth",
     "seats": 2,
@@ -143,6 +146,7 @@
   },
   {
     "id": "lamplighter",
+    "art": "art/jumpships/lamplighter.png",
     "name": "Lamplighter",
     "class": "gunship",
     "seats": 2,
@@ -169,6 +173,7 @@
   },
   {
     "id": "gravewake",
+    "art": "art/jumpships/gravewake.png",
     "name": "Gravewake",
     "class": "gunship",
     "seats": 3,

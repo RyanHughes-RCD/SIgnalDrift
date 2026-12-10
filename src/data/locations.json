@@ -37,6 +37,7 @@
   },
   {
     "id": "tollgate_ring",
+    "art": "art/locations/tollgate_ring.png",
     "name": "Tollgate Ring",
     "system": "Cindra",
     "tier": 1,
@@ -49,6 +50,7 @@
   },
   {
     "id": "glasswater_shoals",
+    "art": "art/locations/glasswater_shoals.png",
     "name": "Glasswater Shoals",
     "system": "Cindra",
     "tier": 1,
@@ -61,6 +63,7 @@
   },
   {
     "id": "the_orchard",
+    "art": "art/locations/the_orchard.png",
     "name": "The Orchard",
     "system": "Cindra",
     "tier": 1,
@@ -73,6 +76,7 @@
   },
   {
     "id": "lantern_buoys",
+    "art": "art/locations/lantern_buoys.png",
     "name": "Lantern Buoys",
     "system": "Cindra",
     "tier": 1,
@@ -85,6 +89,7 @@
   },
   {
     "id": "scrapfall_belt",
+    "art": "art/locations/scrapfall_belt.png",
     "name": "Scrapfall Belt",
     "system": "Cindra",
     "tier": 1,
@@ -97,6 +102,7 @@
   },
   {
     "id": "cindra_corona",
+    "art": "art/locations/cindra_corona.png",
     "name": "Cindra's Corona",
     "system": "Cindra",
     "tier": 2,
@@ -109,6 +115,7 @@
   },
   {
     "id": "the_orrery",
+    "art": "art/locations/the_orrery.png",
     "name": "The Orrery",
     "system": "Cindra",
     "tier": 2,
@@ -121,6 +128,7 @@
   },
   {
     "id": "tsel_comet",
+    "art": "art/locations/tsel_comet.png",
     "name": "Comet Tsel",
     "system": "Cindra",
     "tier": 2,
@@ -133,6 +141,7 @@
   },
   {
     "id": "drowned_arc",
+    "art": "art/locations/drowned_arc.png",
     "name": "The Drowned Arc",
     "system": "Cindra",
     "tier": 2,
@@ -145,6 +154,7 @@
   },
   {
     "id": "ashwake_anchorage",
+    "art": "art/locations/ashwake_anchorage.png",
     "name": "Ashwake Anchorage",
     "system": "Cindra",
     "tier": 3,
@@ -157,6 +167,7 @@
   },
   {
     "id": "silent_lighthouse",
+    "art": "art/locations/silent_lighthouse.png",
     "name": "The Silent Lighthouse",
     "system": "Cindra",
     "tier": 3,
@@ -169,6 +180,7 @@
   },
   {
     "id": "static_maw",
+    "art": "art/locations/static_maw.png",
     "name": "The Static Maw",
     "system": "Cindra",
     "tier": 3,

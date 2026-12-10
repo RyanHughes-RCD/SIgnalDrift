@@ -171,3 +171,9 @@ ol.steps li { margin: 6px 0; }
 ol.steps li.current { color: var(--text); }
 ol.steps li.locked { opacity: .6; }
 body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after { animation: none !important; transition: none !important; }
+
+/* Weapon icons: exotic particle effects sit on a canvas that overflows the icon, under and over the sprite. */
+.weapon-icon { position: relative; display: inline-flex; flex: none; }
+.weapon-icon > span { position: relative; z-index: 1; }
+.weapon-fx { position: absolute; z-index: 2; pointer-events: none; image-rendering: pixelated; }
+.weapon-flavor { font-style: italic; color: color-mix(in srgb, var(--exotic) 70%, var(--muted)); margin-top: 4px; }
