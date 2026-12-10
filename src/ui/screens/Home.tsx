@@ -34,6 +34,7 @@ const OPEN_ROUTE: Record<string, Route['name']> = {
   hangar: 'hangar',
   signal_decoder: 'hangar',
   cargo_hold: 'inventory',
+  trophy_deck: 'trophies',
 };
 
 type Sel =
@@ -238,6 +239,7 @@ function roomEffectText(data: GameData, fx: ShipEffects, roomId: string, level: 
     case 'cargo_hold': return `Storage cap is now ${fx.storageCap} per material.`;
     case 'signal_decoder': return `Decodes exotic blueprints in ${fx.decodeHours?.toFixed(1)} h.`;
     case 'reactor': return 'Neighbouring rooms run 10% more efficiently.';
+    case 'trophy_deck': return `Displays up to ${fx.trophySlots} exotics; each gives every squad its trophy bonus.`;
     default: return '';
   }
 }
