@@ -19,3 +19,15 @@ test('element synergy lowers the forced-extraction rate at Europa vs the Brood',
   expect(plain.forcedPct).toBeGreaterThan(15);
   expect(arc.forcedPct).toBeLessThan(plain.forcedPct);
 });
+
+test('Raiders are not a free ride: no-synergy deep pushes get forced out sometimes', () => {
+  const s = fresh();
+  s.weapons.forEach((w) => (w.perks = []));
+  // Arc is neutral against the Raiders.
+  const arcs = s.weapons.filter((w) => data.weapons.get(w.defId)!.element === 'arc');
+  equipWeapon(s, s.robots[0].uid, arcs[0].uid);
+  equipWeapon(s, s.robots[1].uid, arcs[1].uid);
+  s.rotation.seedSalt = 'no-incursion-check';
+  const rep = simulateRuns(data, s, { locationId: 'europa_rift', factionId: 'raiders', jumpshipUid: s.jumpships[0].uid, robotUids: [s.robots[0].uid, s.robots[1].uid], runs: 300 });
+  expect(rep.forcedPct).toBeGreaterThan(5);
+});

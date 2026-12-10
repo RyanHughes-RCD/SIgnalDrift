@@ -73,7 +73,8 @@
       "thermal": 0.6
     },
     "threatBehaviour": {
-      "type": "steady"
+      "type": "escalating",
+      "perPhaseIncrease": 0.08
     },
     "specials": [
       {
