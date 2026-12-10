@@ -52,6 +52,8 @@ export const Robot = z.object({
   destroyAt: z.number().optional(),
   /** Names of the robots whose Memory Cores this one carries, oldest first. */
   lineage: z.array(z.string()),
+  /** Times ascended (reset from max level). Defaulted, so older saves load without a migration. */
+  rank: z.number().int().default(0),
 });
 
 /** What a destroyed robot leaves behind. */
@@ -163,6 +165,8 @@ export const SaveState = z.object({
     volume: z.number().min(0).max(1),
     haptics: z.boolean(),
     notifications: z.boolean(),
+    /** Real time of the last save export, for the backup reminder. */
+    lastExportAt: z.number().default(0),
   }),
   pity: z.record(z.string(), PityState),
   signals: z.array(ExoticSignal),
@@ -179,6 +183,8 @@ export const SaveState = z.object({
   workshop: z.array(WorkshopJob),
   /** First-run guidance progress. Older saves default to finished, so only new games see it. */
   tutorial: z.object({ done: z.array(z.string()), off: z.boolean() }).default({ done: [], off: true }),
+  /** Lifetime counters for the Logbook (core/stats.ts). Defaulted, so older saves load without a migration. */
+  stats: Counts.default({}),
   /** Star map: where the mothership is, and when each Static node was last cleared (dayKey). Defaulted. */
   starMap: z.object({ system: z.string().optional(), clearedAt: z.record(z.string(), z.string()), cleared: z.number().int() }).default({ clearedAt: {}, cleared: 0 }),
   /** Lore fragment ids recovered (lore.json), in order found. Defaulted, so older saves load without a migration. */

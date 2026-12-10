@@ -84,6 +84,8 @@ export const Balance = z.object({
     xpPerLevel: z.number().positive(),
     powerPerLevel: z.number(),
     maxLevel: z.number().int(),
+    /** A max-level robot can ascend: back to level 1 with a permanent rank and a power bonus per rank. */
+    ascension: z.object({ maxRank: z.number().int().min(1), powerPerRank: z.number(), cost: z.array(Cost).min(1) }),
     repairCost: z.object({ damaged: Cost, critical: Cost }),
     /** Minutes in the Engineering Bay, before the room's efficiency. */
     repairMinutes: z.object({ damaged: z.number().positive(), critical: z.number().positive() }),
@@ -146,6 +148,8 @@ export const Balance = z.object({
   /** Local notifications (only while the app is still running in the background). */
   notifications: z.object({ criticalWarningHours: z.number().nonnegative() }),
   dev: z.object({ timeMultipliers: z.array(z.number().positive()) }),
+  /** Show the "export a backup" card on the ship after this many real days without an export. */
+  backupReminderDays: z.number().positive(),
   /** Star systems: the mothership sits in one; the Bridge's jumpRange sets how many links away squads can launch. */
   starMap: z.object({ startSystem: z.string(), links: z.record(z.string(), z.array(z.string())), jumpCost: Cost }),
   /** The Static: spreads to one node every few days; contested nodes are harder and pay better, and the faction lives only there. */
@@ -348,6 +352,14 @@ export const TraitEarn = z.discriminatedUnion('type', [
   z.object({ type: z.literal('lastStanding'), count: z.number().int().min(1) }),
   // Runs finished carrying a weapon of this element.
   z.object({ type: z.literal('runsWithElement'), element: Id, count: z.number().int().min(1) }),
+  // Runs finished in total.
+  z.object({ type: z.literal('totalRuns'), count: z.number().int().min(1) }),
+  // Runs that ended in a forced extraction (Threat hit the limit).
+  z.object({ type: z.literal('forcedExtractions'), count: z.number().int().min(1) }),
+  // Runs finished against this faction.
+  z.object({ type: z.literal('runsVsFaction'), faction: Id, count: z.number().int().min(1) }),
+  // Reached this robot level.
+  z.object({ type: z.literal('levelReached'), level: z.number().int().min(2) }),
 ]);
 
 export const Trait = z.object({

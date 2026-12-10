@@ -30,7 +30,7 @@ export function newGame(data: GameData, realNow = Date.now(), seed: string = Str
     expeditions: [],
     reports: [],
     recentLoadouts: {},
-    settings: { devTools: import.meta.env?.DEV ?? false, reduceMotion: false, sound: true, volume: 0.5, haptics: true, notifications: false },
+    settings: { devTools: import.meta.env?.DEV ?? false, reduceMotion: false, sound: true, volume: 0.5, haptics: true, notifications: false, lastExportAt: 0 },
     pity: {},
     signals: [],
     gachaPulls: 0,
@@ -40,6 +40,7 @@ export function newGame(data: GameData, realNow = Date.now(), seed: string = Str
     memoryCores: [],
     workshop: [],
     tutorial: { done: [], off: false },
+    stats: {},
     contracts: { dayKey: '', done: [], weekKey: '', points: 0, claimed: [] },
     lore: [],
     starMap: { system: data.balance.starMap.startSystem, clearedAt: {}, cleared: 0 },
@@ -57,7 +58,7 @@ export function newGame(data: GameData, realNow = Date.now(), seed: string = Str
     }
     const name = robotName(data, rng, taken);
     taken.add(name);
-    const robot: Robot = { uid: newId('bot'), name, chassisId: r.chassis, level: 1, xp: 0, weaponUid, condition: 'ok', history: [], counters: {}, traits: [], pendingTraits: [], lineage: [] };
+    const robot: Robot = { uid: newId('bot'), name, chassisId: r.chassis, level: 1, xp: 0, weaponUid, condition: 'ok', history: [], counters: {}, traits: [], pendingTraits: [], lineage: [], rank: 0 };
     state.robots.push(robot);
   }
   for (const w of data.starter.weapons) state.weapons.push({ uid: newId('wpn'), defId: w, level: 1, perks: rollPerks(data, w, rng) });
