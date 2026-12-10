@@ -41,6 +41,7 @@ export function newGame(data: GameData, realNow = Date.now(), seed: string = Str
     workshop: [],
     contracts: { dayKey: '', done: [], weekKey: '', points: 0, claimed: [] },
     lore: [],
+    starMap: { system: data.balance.starMap.startSystem, clearedAt: {}, cleared: 0 },
   };
   for (const defId of data.starter.jumpships) {
     const def = data.jumpships.get(defId)!;

@@ -26,6 +26,7 @@ test('the Incursion is fixed for a week and takes over its locations', () => {
 test('runs against the Incursion faction get its modifiers', () => {
   const s = fresh();
   const inc = incursionFor(data, s.rotation.seedSalt, DAY)!;
+  s.starMap.system = data.locations.get(inc.locations[0])!.system;
   const req = { locationId: inc.locations[0], jumpshipUid: s.jumpships[0].uid, robotUids: [s.robots[0].uid] };
   const exp = launch(data, s, req, T0, 'e1');
   expect(exp.factionId).toBe(inc.factionId);

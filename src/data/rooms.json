@@ -10,7 +10,7 @@
     "unique": true,
     "enabled": true,
     "color": "#4fe3ff",
-    "description": "Shows the rotation and launches expeditions. Upgrades preview upcoming rotations.",
+    "description": "Shows the rotation and launches expeditions. Upgrades preview upcoming rotations and extend jump range.",
     "costs": [
       {
         "scrap": 100,
@@ -38,6 +38,11 @@
         0,
         1,
         2
+      ],
+      "jumpRange": [
+        0,
+        1,
+        1
       ]
     }
   },
@@ -337,18 +342,40 @@
       1
     ],
     "unique": true,
-    "enabled": false,
+    "enabled": true,
     "color": "#3ff0ff",
-    "description": "Finds Static anomalies (later).",
+    "description": "Tracks the Static: shows where it will spread next, and boosts loot from Static-contested runs.",
     "costs": [
       {
         "scrap": 300,
-        "credits": 1500
+        "credits": 1500,
+        "power_cell": 6
+      },
+      {
+        "scrap": 600,
+        "credits": 3500,
+        "static_ash": 10,
+        "logic_core": 8
+      },
+      {
+        "scrap": 1200,
+        "credits": 8000,
+        "static_ash": 25,
+        "void_pearl": 10,
+        "hollow_eye": 1
       }
     ],
     "power": [
-      3
+      3,
+      4,
+      5
     ],
-    "effects": {}
+    "effects": {
+      "contestedLoot": [
+        1.1,
+        1.2,
+        1.3
+      ]
+    }
   }
 ]

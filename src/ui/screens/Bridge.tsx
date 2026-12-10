@@ -6,7 +6,7 @@ import { go } from '../router';
 import { Card, ElementTag, FactionName } from '../components/bits';
 import { artUrl } from '../components/Sprite';
 import { todaysRotation } from '../../core/expedition';
-import { nextResetAt, rotationFor, dayKeyFor, incursionFor } from '../../core/rotation';
+import { nextResetAt, rotationForState, dayKeyFor, incursionFor } from '../../core/rotation';
 import { describeMod } from './Hangar';
 import { shipEffects } from '../../core/ship';
 import { HOUR } from '../../core/clock';
@@ -24,7 +24,7 @@ export function Bridge() {
   const incOnMap = inc && Object.values(rotation).includes(inc.factionId) ? inc : null;
   const preview = Array.from({ length: fx.previewDays }, (_, i) => {
     const key = dayKeyFor(now + (i + 1) * 24 * HOUR, data.balance.rotation.resetHourLocal);
-    return { key, rot: rotationFor(data, state.rotation.seedSalt, state.rotation.overrides, key) };
+    return { key, rot: rotationForState(data, state, key) };
   });
   // Locations grouped by star system (in data order), easiest tier first.
   const bySystem = new Map<string, Location[]>();

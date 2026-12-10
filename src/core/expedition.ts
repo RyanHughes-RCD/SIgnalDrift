@@ -9,12 +9,13 @@ import { blueprintChance, pickBlueprint, acquireBlueprint } from './hangar';
 import { addToHold, emptyHold, isEmptyHold, rollTable, mergeHold, describeHold, holdLoad } from './loot';
 import { logLine } from './log';
 import { squadStats, lootMultFor, threatGainFor, damageChanceFor, isAdapted } from './squad';
-import { dayKeyFor, incursionFor, rotationFor } from './rotation';
+import { dayKeyFor, incursionFor, rotationForState } from './rotation';
 import { checkTraits, grantTrait, startCriticalTimer } from './engineering';
 import { shipEffects } from './ship';
 import { acquireSignal, advanceSignals, rollSignalDrop } from './signals';
 import { robotWeapon } from './squad';
 import { checkContracts } from './contracts';
+import { inRange, isContested, tryClearNode } from './starMap';
 import { encounterSpecials, extractionSpecials } from './factionSpecials';
 
 export type CommsChoice = 'push' | 'divert' | 'extract';
@@ -36,7 +37,7 @@ export function busyUids(state: SaveState): Set<string> {
 
 export function todaysRotation(data: GameData, state: SaveState, now: number) {
   const dayKey = dayKeyFor(now, data.balance.rotation.resetHourLocal);
-  return { dayKey, rotation: rotationFor(data, state.rotation.seedSalt, state.rotation.overrides, dayKey) };
+  return { dayKey, rotation: rotationForState(data, state, dayKey) };
 }
 
 export interface LaunchRequest {
@@ -55,6 +56,7 @@ export function launchProblems(data: GameData, state: SaveState, req: LaunchRequ
     problems.push(fx.dockingBays === 0 ? 'Build a Hangar to dock jumpships.' : `All ${fx.dockingBays} docking bay${fx.dockingBays > 1 ? 's are' : ' is'} in use. Upgrade the Hangar for more.`);
   const ship = state.jumpships.find((j) => j.uid === req.jumpshipUid);
   if (!data.locations.has(req.locationId)) problems.push('Unknown location.');
+  else if (!inRange(data, state, req.locationId)) problems.push(`${data.locations.get(req.locationId)!.system} is out of jump range. Jump the mothership there or upgrade the Bridge.`);
   if (!ship) return [...problems, 'Pick a jumpship.'];
   const def = data.jumpships.get(ship.defId)!;
   if (busy.has(ship.uid)) problems.push(`${ship.name} is already on an expedition.`);
@@ -112,7 +114,8 @@ export function launch(data: GameData, state: SaveState, req: LaunchRequest, now
   const { rotation } = todaysRotation(data, state, now);
   const factionId = rotation[req.locationId];
   const incursion = isIncursion(data, state, factionId, now);
-  const stats = squadStats(data, state, req.jumpshipUid, req.robotUids, factionId, { incursion });
+  const contested = isContested(data, state, req.locationId, now);
+  const stats = squadStats(data, state, req.jumpshipUid, req.robotUids, factionId, { incursion, contested });
   const adapted = isAdapted(data, state, factionId, stats.loadoutKey);
 
   // Remember this loadout for factions that adapt.
@@ -139,12 +142,14 @@ export function launch(data: GameData, state: SaveState, req: LaunchRequest, now
     adapted,
   };
   if (incursion) exp.incursion = true;
+  if (contested) exp.contested = true;
   startPhase(data, exp, now, stats.phaseTimeMult);
   const ship = state.jumpships.find((j) => j.uid === req.jumpshipUid)!;
   const loc = data.locations.get(req.locationId)!;
   const faction = data.factions.get(factionId)!;
   log(exp, now, `${ship.name} launched for ${loc.name}. ${faction.name} hold the sector.`, 'info');
   if (adapted) log(exp, now, `${faction.name} recognise this loadout. Expect faster Threat.`, 'bad');
+  if (contested) log(exp, now, `The Static has swallowed ${loc.name}. Reach phase ${data.balance.static.clearMinPhase} and extract cleanly to push it back.`, 'event');
   if (incursion) log(exp, now, `Incursion: ${faction.name} are out in force this week. Tougher fights, richer holds.`, 'event');
   state.expeditions.push(exp);
   return exp;
@@ -152,7 +157,7 @@ export function launch(data: GameData, state: SaveState, req: LaunchRequest, now
 
 /** Squad stats for a run, with the Incursion modifiers if it launched against the Incursion faction. */
 export function expStats(data: GameData, state: SaveState, exp: Expedition) {
-  return squadStats(data, state, exp.jumpshipUid, exp.robotUids, exp.factionId, { incursion: !!exp.incursion });
+  return squadStats(data, state, exp.jumpshipUid, exp.robotUids, exp.factionId, { incursion: !!exp.incursion, contested: !!exp.contested });
 }
 
 /** Is this faction this week's Incursion faction (at game time now)? */
@@ -448,6 +453,8 @@ export function completeReturn(data: GameData, state: SaveState, exp: Expedition
   }
 
   const stats = expStats(data, state, exp);
+  const clear = tryClearNode(data, state, exp, at);
+  if (clear) log(exp, at, `The Static recedes from ${data.locations.get(exp.locationId)!.name}! Permanent upgrade: ${clear.label}.`, 'event');
   for (const done of checkContracts(data, state, exp, stats, at)) {
     log(exp, at, `Contract complete: ${done.contract.text} +${done.contract.template.points} pts.`, 'event', undefined, { items: done.reward, weapons: [], blueprints: [], signals: [] });
   }

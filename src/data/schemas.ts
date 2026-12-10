@@ -146,6 +146,21 @@ export const Balance = z.object({
   /** Local notifications (only while the app is still running in the background). */
   notifications: z.object({ criticalWarningHours: z.number().nonnegative() }),
   dev: z.object({ timeMultipliers: z.array(z.number().positive()) }),
+  /** Star systems: the mothership sits in one; the Bridge's jumpRange sets how many links away squads can launch. */
+  starMap: z.object({ startSystem: z.string(), links: z.record(z.string(), z.array(z.string())), jumpCost: Cost }),
+  /** The Static: spreads to one node every few days; contested nodes are harder and pay better, and the faction lives only there. */
+  static: z.object({
+    enabled: z.boolean(),
+    /** The faction that holds every contested node and appears nowhere else. */
+    faction: Id,
+    startNode: Id,
+    spreadEveryDays: z.number().int().min(1),
+    /** A run that reaches this phase at a contested node without a forced extraction clears it. */
+    clearMinPhase: z.number().int().min(1),
+    modifiers: z.array(Modifier),
+    /** Permanent fleet-wide upgrades, one per node cleared, in order. */
+    rewards: z.array(z.object({ label: z.string(), modifiers: z.array(Modifier) })),
+  }),
   /** Weekly Incursion: one faction per week is boosted across several locations, with a premium banner. */
   incursion: z.object({
     enabled: z.boolean(),
@@ -181,6 +196,10 @@ export const RoomDef = z.object({
     decodeHours: PerLevel.optional(),
     workshopSlots: PerLevel.optional(),
     signalDecodeHours: PerLevel.optional(),
+    /** Bridge: how many star-map links away squads can launch. */
+    jumpRange: PerLevel.optional(),
+    /** Sensor Array: loot multiplier on Static-contested runs. */
+    contestedLoot: PerLevel.optional(),
   }),
   art: Art.optional(),
 });

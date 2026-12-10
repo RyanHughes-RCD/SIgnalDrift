@@ -5,7 +5,7 @@ import type { GameData } from '../data';
 import type { ContractTemplate } from '../data/schemas';
 import type { Expedition, SaveState } from '../state/types';
 import { Rng } from './rng';
-import { dayKeyFor, rotationFor, weekKeyFor } from './rotation';
+import { dayKeyFor, rotationForState, weekKeyFor } from './rotation';
 import type { SquadStats } from './squad';
 
 export interface Contract {
@@ -19,7 +19,7 @@ export interface Contract {
 export { weekKeyFor };
 
 function rotationOf(data: GameData, state: SaveState, dayKey: string) {
-  return rotationFor(data, state.rotation.seedSalt, state.rotation.overrides, dayKey);
+  return rotationForState(data, state, dayKey);
 }
 
 export function contractsFor(data: GameData, state: SaveState, dayKey: string): Contract[] {

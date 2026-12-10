@@ -123,6 +123,8 @@ export const Expedition = z.object({
   stolen: Counts.optional(),
   /** Launched against this week's Incursion faction. */
   incursion: z.boolean().optional(),
+  /** Launched at a Static-contested node. */
+  contested: z.boolean().optional(),
   /** Log templates already used on this run, so lines don't repeat. */
   usedTemplates: z.array(z.string()).optional(),
   lostOnForced: Hold.optional(),
@@ -170,6 +172,8 @@ export const SaveState = z.object({
   constructions: z.array(Construction),
   memoryCores: z.array(MemoryCore),
   workshop: z.array(WorkshopJob),
+  /** Star map: where the mothership is, and when each Static node was last cleared (dayKey). Defaulted. */
+  starMap: z.object({ system: z.string().optional(), clearedAt: z.record(z.string(), z.string()), cleared: z.number().int() }).default({ clearedAt: {}, cleared: 0 }),
   /** Lore fragment ids recovered (lore.json), in order found. Defaulted, so older saves load without a migration. */
   lore: z.array(z.string()).default([]),
   /** Daily contracts done today and this week's track (core/contracts.ts). Defaulted, so older saves load without a migration. */
