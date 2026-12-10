@@ -161,7 +161,12 @@ export const SaveState = z.object({
   pity: z.record(z.string(), PityState),
   signals: z.array(ExoticSignal),
   gachaPulls: z.number().int(),
-  ship: z.object({ segments: z.number().int(), rooms: z.array(RoomInstance) }),
+  ship: z.object({
+    segments: z.number().int(),
+    rooms: z.array(RoomInstance),
+    /** Exotic weapon ids on display in the Trophy Deck. Defaulted, so older saves load without a migration. */
+    trophies: z.array(z.string()).default([]),
+  }),
   blueprints: z.array(BlueprintEntry),
   constructions: z.array(Construction),
   memoryCores: z.array(MemoryCore),

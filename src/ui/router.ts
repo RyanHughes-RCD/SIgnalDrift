@@ -9,6 +9,7 @@ export type Route =
   | { name: 'decrypt' }
   | { name: 'hangar' }
   | { name: 'signals' }
+  | { name: 'trophies' }
   | { name: 'settings' };
 
 let current: Route = { name: 'home' };
