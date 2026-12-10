@@ -11,8 +11,8 @@
     "commsTimeoutMinutes": 360,
     "threatMax": 100,
     "threatNoise": [
-      0.8,
-      1.25
+      0.7,
+      1.35
     ],
     "durabilityLossPerPhase": 3,
     "durabilityLossStrugglingPhase": 6,
@@ -36,15 +36,15 @@
   "loot": {
     "blueprintChanceByPhase": [
       0,
-      0.005,
-      0.03,
-      0.06
+      0.01,
+      0.05,
+      0.09
     ],
     "blueprintBonusPerThreatAbove50": 0.0005,
     "rareComponent": {
       "minPhase": 4,
-      "minThreat": 70,
-      "chance": 0.15
+      "minThreat": 0,
+      "chance": 0.11
     },
     "logLinesPerPhase": [
       1,
@@ -55,7 +55,7 @@
     "damagedPowerMult": 0.6,
     "xpPerPhase": 10,
     "xpPerLevel": 100,
-    "powerPerLevel": 0.05,
+    "powerPerLevel": 0.03,
     "maxLevel": 20,
     "repairCost": {
       "damaged": {
@@ -227,7 +227,23 @@
         "mult": 1.1,
         "label": "+10% efficiency"
       }
-    ]
+    ],
+    "nebula": {
+      "baseColors": [
+        "#2f5bff",
+        "#7b3cff"
+      ],
+      "clouds": 34,
+      "alpha": [
+        0.16,
+        0.36
+      ],
+      "radius": [
+        14,
+        52
+      ],
+      "factionsShown": 2
+    }
   },
   "blueprints": {
     "duplicateSalvage": {

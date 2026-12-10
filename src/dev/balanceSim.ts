@@ -18,6 +18,8 @@ export interface SimReport {
   blueprintRuns: number;
   damagedRobotPct: number;
   criticalRobotPct: number;
+  /** Average units of each item brought home per run. */
+  avgItems: Record<string, number>;
 }
 
 export function simulateRuns(
@@ -26,6 +28,7 @@ export function simulateRuns(
   opts: { locationId: string; factionId: string; jumpshipUid: string; robotUids: string[]; runs: number; pushTo?: number },
 ): SimReport {
   const pushTo = opts.pushTo ?? data.balance.expedition.maxPhases;
+  const items: Record<string, number> = {};
   let blueprints = 0, forced = 0, phases = 0, threat = 0, cargo = 0, credits = 0, caches = 0, rare = 0, damaged = 0, critical = 0, robotRuns = 0;
   for (let i = 0; i < opts.runs; i++) {
     const s = structuredClone(base);
@@ -55,6 +58,7 @@ export function simulateRuns(
     cargo += holdLoad(data, rep.hold);
     credits += rep.hold.items.credits ?? 0;
     for (const [id, q] of Object.entries(rep.hold.items)) {
+      items[id] = (items[id] ?? 0) + q;
       const m = data.materials.get(id);
       if (m?.kind === 'cache') caches += q;
       if (m?.kind === 'component' && q > 0) rare++;
@@ -79,5 +83,6 @@ export function simulateRuns(
     blueprintRuns: blueprints,
     damagedRobotPct: (damaged / robotRuns) * 100,
     criticalRobotPct: (critical / robotRuns) * 100,
+    avgItems: Object.fromEntries(Object.entries(items).map(([k, v]) => [k, v / n])),
   };
 }

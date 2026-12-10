@@ -28,26 +28,66 @@ function sprite(path: string | undefined): HTMLImageElement | null {
 // ---- Space backdrop: soft nebula in blue, purple and green, drawn once at low resolution and smoothed when scaled up ----
 const NEB_W = 120;
 const NEB_H = 240;
-const NEBULA_COLORS = ['#2f5bff', '#2bb3ff', '#7b3cff', '#b03cff', '#1fd18a', '#3cff9e'];
+/** Changes every time the game is opened; the dev panel can reroll it. */
+let nebulaSeed = Math.floor(Math.random() * 2147483646) + 1;
+export function rerollNebula() {
+  nebulaSeed = Math.floor(Math.random() * 2147483646) + 1;
+}
 
-function makeNebula(): HTMLCanvasElement {
+export interface NebulaStyle {
+  colors: string[];
+  clouds: number;
+  alpha: [number, number];
+  radius: [number, number];
+}
+
+/**
+ * Nebula palette for today: the base colours plus the colours of the factions that hold the most
+ * locations today (balance.ship.nebula.factionsShown). Ties are broken by a hash of the day's
+ * rotation, so the mix changes from day to day even when every faction is out.
+ */
+export function nebulaStyleFor(data: GameData, rotation: Record<string, string>): NebulaStyle {
+  const n = data.balance.ship.nebula;
+  const counts = new Map<string, number>();
+  for (const fid of Object.values(rotation)) counts.set(fid, (counts.get(fid) ?? 0) + 1);
+  const dayHash = Object.entries(rotation).sort().map(([l, f]) => `${l}=${f}`).join(',');
+  const tie = (fid: string) => hashString(`${dayHash}|${fid}`);
+  const shown = [...counts.keys()]
+    .sort((a, b) => counts.get(b)! - counts.get(a)! || tie(a) - tie(b))
+    .slice(0, n.factionsShown);
+  const colors = [...n.baseColors];
+  for (const fid of shown) {
+    const fc = data.factions.get(fid)?.nebula ?? [];
+    for (let i = 0; i < counts.get(fid)!; i++) colors.push(...fc);
+  }
+  return { colors, clouds: n.clouds, alpha: n.alpha, radius: n.radius };
+}
+
+function hashString(s: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  return h >>> 0;
+}
+
+function makeNebula(style: NebulaStyle, seed: number): HTMLCanvasElement {
   const c = document.createElement('canvas');
   c.width = NEB_W;
   c.height = NEB_H;
   const g = c.getContext('2d')!;
-  let seed = 7;
-  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  let st = seed;
+  const rnd = () => ((st = (st * 16807) % 2147483647) / 2147483647);
+  const hex = (a: number) => Math.round(Math.max(0, Math.min(1, a)) * 255).toString(16).padStart(2, '0');
   // Soft clouds. Drawn three times shifted by the height so the texture tiles vertically.
-  for (let i = 0; i < 34; i++) {
+  for (let i = 0; i < style.clouds; i++) {
     const x = rnd() * NEB_W;
     const y = rnd() * NEB_H;
-    const r = 14 + rnd() * 38;
-    const col = NEBULA_COLORS[Math.floor(rnd() * NEBULA_COLORS.length)];
-    const a = 0.16 + rnd() * 0.2;
+    const r = style.radius[0] + rnd() * (style.radius[1] - style.radius[0]);
+    const col = style.colors[Math.floor(rnd() * style.colors.length)];
+    const a = style.alpha[0] + rnd() * (style.alpha[1] - style.alpha[0]);
     for (const dy of [-NEB_H, 0, NEB_H]) {
       const grd = g.createRadialGradient(x, y + dy, 0, x, y + dy, r);
-      grd.addColorStop(0, col + Math.round(a * 255).toString(16).padStart(2, '0'));
-      grd.addColorStop(0.5, col + Math.round(a * 0.45 * 255).toString(16).padStart(2, '0'));
+      grd.addColorStop(0, col + hex(a));
+      grd.addColorStop(0.5, col + hex(a * 0.45));
       grd.addColorStop(1, col + '00');
       g.fillStyle = grd;
       g.fillRect(x - r, y + dy - r, r * 2, r * 2);
@@ -93,6 +133,8 @@ export interface CanvasProps {
   targets: { x: number; y: number }[];
   planetColor?: string;
   planetArt?: string;
+  /** Today's nebula colours and shape settings. */
+  nebula: NebulaStyle;
   reduceMotion: boolean;
   onTap: (cell: { x: number; y: number } | null) => void;
   onLongPress: (cell: { x: number; y: number }) => void;
@@ -127,7 +169,8 @@ export function MothershipCanvas(props: CanvasProps) {
     const canvas = ref.current!;
     const ctx = canvas.getContext('2d')!;
     const stars = Array.from({ length: 170 }, () => ({ x: Math.random(), y: Math.random(), z: 0.2 + Math.random() * 0.8, tint: STAR_TINTS[Math.floor(Math.random() * STAR_TINTS.length)] }));
-    const nebula = makeNebula();
+    let nebula: HTMLCanvasElement | null = null;
+    let nebulaKey = '';
     const plating = makePlating();
     let nebY = 0;
     let planetY = -0.2;
@@ -156,6 +199,12 @@ export function MothershipCanvas(props: CanvasProps) {
       sky.addColorStop(1, '#030a0c');
       ctx.fillStyle = sky;
       ctx.fillRect(0, 0, W, H);
+      // Regenerate when the palette (rotation) or seed changes.
+      const key = `${nebulaSeed}|${p.nebula.colors.join(',')}`;
+      if (key !== nebulaKey || !nebula) {
+        nebula = makeNebula(p.nebula, nebulaSeed);
+        nebulaKey = key;
+      }
       if (moving) nebY += 0.00012 * dt;
       if (nebY > 1) nebY -= 1;
       {
