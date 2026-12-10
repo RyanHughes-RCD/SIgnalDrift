@@ -162,5 +162,214 @@
         }
       }
     ]
+  },
+  {
+    "id": "veteran",
+    "name": "Veteran",
+    "description": "Finished 25 runs. Steady hands.",
+    "color": "#d9d9d9",
+    "enabled": true,
+    "earn": {
+      "type": "totalRuns",
+      "count": 25
+    },
+    "modifiers": [
+      {
+        "stat": "power",
+        "op": "mult",
+        "value": 1.05
+      }
+    ]
+  },
+  {
+    "id": "scorched_hull",
+    "name": "Scorched Hull",
+    "description": "Dragged home from 3 forced extractions. Takes more heat, carries less.",
+    "color": "#ff8a5c",
+    "enabled": true,
+    "earn": {
+      "type": "forcedExtractions",
+      "count": 3
+    },
+    "modifiers": [
+      {
+        "stat": "threatTolerance",
+        "op": "add",
+        "value": 5
+      },
+      {
+        "stat": "cargo",
+        "op": "add",
+        "value": -2
+      }
+    ]
+  },
+  {
+    "id": "acid_tuned",
+    "name": "Acid-Tuned",
+    "description": "10 runs carrying an Acid weapon. More Acid damage.",
+    "color": "#7cf27c",
+    "enabled": true,
+    "earn": {
+      "type": "runsWithElement",
+      "element": "acid",
+      "count": 10
+    },
+    "modifiers": [
+      {
+        "stat": "power",
+        "op": "mult",
+        "value": 1.2,
+        "when": {
+          "element": "acid"
+        }
+      }
+    ]
+  },
+  {
+    "id": "kinetic_tuned",
+    "name": "Kinetic-Tuned",
+    "description": "10 runs carrying a Kinetic weapon. More Kinetic damage.",
+    "color": "#e0d3b8",
+    "enabled": true,
+    "earn": {
+      "type": "runsWithElement",
+      "element": "kinetic",
+      "count": 10
+    },
+    "modifiers": [
+      {
+        "stat": "power",
+        "op": "mult",
+        "value": 1.15,
+        "when": {
+          "element": "kinetic"
+        }
+      }
+    ]
+  },
+  {
+    "id": "void_touched",
+    "name": "Void-Touched",
+    "description": "5 runs carrying a Void weapon. Hits harder, draws attention.",
+    "color": "#9a6cff",
+    "enabled": true,
+    "earn": {
+      "type": "runsWithElement",
+      "element": "void",
+      "count": 5
+    },
+    "modifiers": [
+      {
+        "stat": "power",
+        "op": "mult",
+        "value": 1.12,
+        "when": {
+          "element": "void"
+        }
+      },
+      {
+        "stat": "threatGain",
+        "op": "mult",
+        "value": 1.05
+      }
+    ]
+  },
+  {
+    "id": "concord_breaker",
+    "name": "Concord-Breaker",
+    "description": "10 runs against the Concord. Knows where the seams are.",
+    "color": "#4fe3ff",
+    "enabled": true,
+    "earn": {
+      "type": "runsVsFaction",
+      "faction": "concord",
+      "count": 10
+    },
+    "modifiers": [
+      {
+        "stat": "power",
+        "op": "mult",
+        "value": 1.1,
+        "when": {
+          "faction": "concord"
+        }
+      }
+    ]
+  },
+  {
+    "id": "raider_wise",
+    "name": "Raider-Wise",
+    "description": "8 runs against the Ashwake Raiders. Guards the hold.",
+    "color": "#ff9f43",
+    "enabled": true,
+    "earn": {
+      "type": "runsVsFaction",
+      "faction": "raiders",
+      "count": 8
+    },
+    "modifiers": [
+      {
+        "stat": "cargo",
+        "op": "add",
+        "value": 4,
+        "when": {
+          "faction": "raiders"
+        }
+      },
+      {
+        "stat": "damageChance",
+        "op": "mult",
+        "value": 0.8,
+        "when": {
+          "faction": "raiders"
+        }
+      }
+    ]
+  },
+  {
+    "id": "choir_listener",
+    "name": "Choir-Listener",
+    "description": "8 runs against the Choir. Hears what the signals mean.",
+    "color": "#f5e6a8",
+    "enabled": true,
+    "earn": {
+      "type": "runsVsFaction",
+      "faction": "choir",
+      "count": 8
+    },
+    "modifiers": [
+      {
+        "stat": "loot",
+        "op": "mult",
+        "value": 1.1,
+        "when": {
+          "faction": "choir"
+        }
+      }
+    ]
+  },
+  {
+    "id": "ace",
+    "name": "Ace",
+    "description": "Reached level 10. Calm under fire.",
+    "color": "#ffd34d",
+    "enabled": true,
+    "earn": {
+      "type": "levelReached",
+      "level": 10
+    },
+    "modifiers": [
+      {
+        "stat": "power",
+        "op": "mult",
+        "value": 1.05
+      },
+      {
+        "stat": "threatGain",
+        "op": "mult",
+        "value": 0.95
+      }
+    ]
   }
 ]

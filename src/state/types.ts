@@ -52,6 +52,8 @@ export const Robot = z.object({
   destroyAt: z.number().optional(),
   /** Names of the robots whose Memory Cores this one carries, oldest first. */
   lineage: z.array(z.string()),
+  /** Times ascended (reset from max level). Defaulted, so older saves load without a migration. */
+  rank: z.number().int().default(0),
 });
 
 /** What a destroyed robot leaves behind. */
