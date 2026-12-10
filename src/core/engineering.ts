@@ -35,6 +35,14 @@ export function traitProgress(robot: Robot, traitId: string, earn: TraitEarn): [
       return [c.fullHolds ?? 0, earn.count];
     case 'runsWithElement':
       return [c[`runs_${earn.element}`] ?? 0, earn.count];
+    case 'totalRuns':
+      return [c.runs ?? 0, earn.count];
+    case 'forcedExtractions':
+      return [c.forcedExtractions ?? 0, earn.count];
+    case 'runsVsFaction':
+      return [c[`vs_${earn.faction}`] ?? 0, earn.count];
+    case 'levelReached':
+      return [robot.level, earn.level];
     default:
       return [c[progressKey(traitId)] ?? 0, earn.count];
   }
@@ -43,6 +51,8 @@ export function traitProgress(robot: Robot, traitId: string, earn: TraitEarn): [
 /** Update trait counters for a finished run, then return the traits this robot just qualified for. */
 export function checkTraits(data: GameData, robot: Robot, run: RunFacts): string[] {
   const earned: string[] = [];
+  const vs = `vs_${run.factionId}`;
+  robot.counters[vs] = (robot.counters[vs] ?? 0) + 1;
   for (const t of data.traits.values()) {
     if (!t.enabled) continue;
     const e = t.earn;
@@ -224,6 +234,7 @@ export function finishJob(data: GameData, state: SaveState, job: WorkshopJob): R
     traits: job.coreTrait ? [job.coreTrait] : [],
     pendingTraits: [],
     lineage: core ? [...core.lineage, core.robotName] : [],
+    rank: 0,
   };
   state.robots.push(robot);
   return robot;
@@ -248,4 +259,32 @@ export function processEngineeringEvent(data: GameData, state: SaveState, ev: { 
   } else {
     destroyRobot(state, ev.id, ev.at);
   }
+}
+
+// ---------- Ascension ----------
+
+/** Cost to ascend this robot, or null when it can't (not max level, or max rank). */
+export function ascendCost(data: GameData, robot: Robot): Record<string, number> | null {
+  const a = data.balance.robots.ascension;
+  if (robot.level < data.balance.robots.maxLevel || robot.rank >= a.maxRank) return null;
+  return a.cost[Math.min(robot.rank, a.cost.length - 1)];
+}
+
+/** Power multiplier from rank. */
+export function rankPowerMult(data: GameData, robot: Robot): number {
+  return 1 + data.balance.robots.ascension.powerPerRank * robot.rank;
+}
+
+/** Reset a max-level robot to level 1 for a permanent rank. Traits, history and weapon stay. */
+export function ascendRobot(data: GameData, state: SaveState, robotUid: string, deployed: Set<string>) {
+  const r = state.robots.find((x) => x.uid === robotUid);
+  if (!r) throw new Error('Unknown robot.');
+  if (deployed.has(r.uid)) throw new Error(`${r.name} is out on a run.`);
+  const cost = ascendCost(data, r);
+  if (!cost) throw new Error(r.rank >= data.balance.robots.ascension.maxRank ? `${r.name} is already at max rank.` : `${r.name} must reach level ${data.balance.robots.maxLevel} first.`);
+  if (!canAfford(state, cost)) throw new Error('Not enough materials.');
+  pay(state, cost);
+  r.rank++;
+  r.level = 1;
+  r.xp = 0;
 }

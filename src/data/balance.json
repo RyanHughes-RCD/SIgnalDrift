@@ -57,6 +57,30 @@
     "xpPerLevel": 100,
     "powerPerLevel": 0.03,
     "maxLevel": 20,
+    "ascension": {
+      "maxRank": 3,
+      "powerPerRank": 0.06,
+      "cost": [
+        {
+          "scrap": 400,
+          "credits": 2000,
+          "logic_core": 10
+        },
+        {
+          "scrap": 800,
+          "credits": 4500,
+          "logic_core": 20,
+          "brood_resin": 10
+        },
+        {
+          "scrap": 1500,
+          "credits": 9000,
+          "logic_core": 30,
+          "brood_resin": 20,
+          "concord_prime_core": 1
+        }
+      ]
+    },
     "repairCost": {
       "damaged": {
         "scrap": 20,
