@@ -153,8 +153,9 @@ export const Balance = z.object({
     enabled: z.boolean(),
     /** The faction that holds every contested node and appears nowhere else. */
     faction: Id,
-    startNode: Id,
     spreadEveryDays: z.number().int().min(1),
+    /** A node stays contested while one of the last this-many pulses landed on it (unless cleared since). */
+    activePulses: z.number().int().min(1),
     /** A run that reaches this phase at a contested node without a forced extraction clears it. */
     clearMinPhase: z.number().int().min(1),
     modifiers: z.array(Modifier),

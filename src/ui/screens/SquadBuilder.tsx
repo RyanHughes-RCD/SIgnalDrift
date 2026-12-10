@@ -10,6 +10,7 @@ import { equipWeapon } from '../../core/maintenance';
 import { synergyPips } from '../../core/synergy';
 import { chainFor, currentStep } from '../../core/signals';
 import { sfx } from '../../platform/sfx';
+import { isContested } from '../../core/starMap';
 
 export function SquadBuilder({ locationId }: { locationId: string }) {
   const { state, data, now } = useGame();
@@ -34,7 +35,8 @@ export function SquadBuilder({ locationId }: { locationId: string }) {
   const req = { locationId, jumpshipUid: shipUid, robotUids: robots };
   const problems = launchProblems(data, state, req);
   const incursion = isIncursion(data, state, factionId, now);
-  const stats = ship && robots.length ? squadStats(data, state, shipUid, robots, factionId, { incursion }) : null;
+  const contested = isContested(data, state, locationId, now);
+  const stats = ship && robots.length ? squadStats(data, state, shipUid, robots, factionId, { incursion, contested }) : null;
   const proj = stats ? projectRun(data, state, locationId, factionId, stats) : null;
   const pips = stats ? synergyPips(data, state, shipUid, robots, factionId) : [];
   const signalSteps = state.signals.flatMap((sig) => {
@@ -55,6 +57,7 @@ export function SquadBuilder({ locationId }: { locationId: string }) {
       <h1 style={{ marginTop: 10 }}>
         {loc.name} · <FactionName data={data} id={factionId} />
       </h1>
+      {contested && <p class="small warn">The Static holds this sector: tougher, richer. Reach phase {data.balance.static.clearMinPhase} and extract cleanly to clear it.</p>}
       {incursion && <p class="small warn">Incursion week: tougher fights, richer holds. Projections include it.</p>}
 
       <h2>Jumpship</h2>

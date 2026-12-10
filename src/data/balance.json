@@ -311,8 +311,8 @@
   "static": {
     "enabled": true,
     "faction": "hollow",
-    "startNode": "static_maw",
     "spreadEveryDays": 3,
+    "activePulses": 3,
     "clearMinPhase": 3,
     "modifiers": [
       {

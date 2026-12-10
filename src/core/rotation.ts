@@ -150,8 +150,8 @@ export function incursionFor(data: GameData, salt: string, dayKey: string): Incu
 
 // ---------- The Static ----------
 // Every spreadEveryDays the Static pulses to one node it can reach (a location whose roster has the
-// Static faction), seeded by the pulse. A node is contested from its latest pulse until a squad clears
-// it; the next pulse that lands on it contests it again. Pure, so every screen agrees.
+// Static faction), seeded by the pulse. A node is contested while one of the last `activePulses`
+// pulses landed on it, unless a squad cleared it after that pulse. Pure, so every screen agrees.
 
 /** Locations the Static can contest. */
 export function staticPool(data: GameData): string[] {
@@ -164,12 +164,12 @@ function pulseTarget(data: GameData, salt: string, pulse: number): string {
   return new Rng(`static:${salt}:${pulse}`).pick(pool);
 }
 
-/** Most recent pulse day index that landed on loc, at or before day index idx (or undefined). */
+/** Most recent active pulse (as a day index) that landed on loc, at or before day index idx. */
 function lastPulseOn(data: GameData, salt: string, loc: string, idx: number): number | undefined {
-  const every = data.balance.static.spreadEveryDays;
+  const { spreadEveryDays: every, activePulses } = data.balance.static;
   const latest = Math.floor(idx / every);
-  for (let p = latest; p > latest - 200 && p >= 0; p--) if (pulseTarget(data, salt, p) === loc) return p * every;
-  return loc === data.balance.static.startNode ? 0 : undefined;
+  for (let p = latest; p > latest - activePulses && p >= 0; p--) if (pulseTarget(data, salt, p) === loc) return p * every;
+  return undefined;
 }
 
 /** Contested nodes on a day, given when each was last cleared. */
@@ -202,6 +202,9 @@ export function rotationFor(
   staticCleared?: Record<string, string>,
 ): Rotation {
   const rot = { ...generatedRotation(data, salt, dayKey) };
+  const inc = incursionFor(data, salt, dayKey);
+  if (inc) for (const l of inc.locations) rot[l] = inc.factionId;
+  // The Static wins over the Incursion: a contested node always belongs to its faction.
   if (staticCleared && data.balance.static.enabled) {
     const sf = data.balance.static.faction;
     const contested = new Set(contestedNodes(data, salt, staticCleared, dayKey));
@@ -214,12 +217,10 @@ export function rotationFor(
       }
     }
   }
-  const inc = incursionFor(data, salt, dayKey);
-  if (inc) for (const l of inc.locations) rot[l] = inc.factionId;
   return { ...rot, ...(overrides[dayKey] ?? {}) };
 }
 
-/** The rotation as the player sees it: Static applied, then the Incursion, then dev overrides. */
+/** The rotation as the player sees it: Incursion, then the Static, then dev overrides. */
 export function rotationForState(data: GameData, state: { rotation: { seedSalt: string; overrides: Record<string, Record<string, string>> }; starMap: { clearedAt: Record<string, string> } }, dayKey: string): Rotation {
   return rotationFor(data, state.rotation.seedSalt, state.rotation.overrides, dayKey, state.starMap.clearedAt);
 }

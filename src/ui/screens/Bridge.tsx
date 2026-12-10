@@ -3,10 +3,13 @@ import { QuestTracker } from './Signals';
 import { currentStep } from '../../core/signals';
 import { useGame } from '../hooks';
 import { go } from '../router';
-import { Card, ElementTag, FactionName } from '../components/bits';
+import { Card, Cost, ElementTag, FactionName } from '../components/bits';
 import { artUrl } from '../components/Sprite';
 import { todaysRotation } from '../../core/expedition';
-import { nextResetAt, rotationForState, dayKeyFor, incursionFor } from '../../core/rotation';
+import { nextResetAt, rotationForState, dayKeyFor, incursionFor, contestedNodes, nextPulse } from '../../core/rotation';
+import { allSystems, currentSystem, jumpTo, systemsInRange } from '../../core/starMap';
+import { canAfford } from '../../core/maintenance';
+import { store } from '../../state/store';
 import { describeMod } from './Hangar';
 import { shipEffects } from '../../core/ship';
 import { HOUR } from '../../core/clock';
@@ -22,6 +25,12 @@ export function Bridge() {
   const fx = shipEffects(data, state);
   const inc = incursionFor(data, state.rotation.seedSalt, dayKey);
   const incOnMap = inc && Object.values(rotation).includes(inc.factionId) ? inc : null;
+  const here = currentSystem(data, state);
+  const reach = systemsInRange(data, state);
+  const contested = new Set(contestedNodes(data, state.rotation.seedSalt, state.starMap.clearedAt, dayKey));
+  const pulse = nextPulse(data, state.rotation.seedSalt, dayKey);
+  const S = data.balance.static;
+  const earned = S.rewards.slice(0, state.starMap.cleared);
   const preview = Array.from({ length: fx.previewDays }, (_, i) => {
     const key = dayKeyFor(now + (i + 1) * 24 * HOUR, data.balance.rotation.resetHourLocal);
     return { key, rot: rotationForState(data, state, key) };
@@ -48,11 +57,40 @@ export function Bridge() {
           <div class="tiny muted" style={{ marginTop: 4 }}>A premium Incursion banner is open in Decrypt.</div>
         </Card>
       )}
+      <Card>
+        <div class="row"><strong>Star map</strong><span class="tiny muted">Mothership in {here} · jump range {fx.jumpRange}</span></div>
+        <div class="row small wrap" style={{ marginTop: 6, gap: 6 }}>
+          {allSystems(data).map((sys) => {
+            const linked = (data.balance.starMap.links[here] ?? []).includes(sys);
+            return (
+              <span key={sys} class="row gap">
+                <span class={sys === here ? 'good' : reach.has(sys) ? '' : 'muted'}>{sys}{sys === here ? ' (here)' : reach.has(sys) ? ' (in range)' : ''}</span>
+                {linked && <button class="btn sm" disabled={!canAfford(state, data.balance.starMap.jumpCost)} onClick={() => store.act((st, d) => jumpTo(d, st, sys))}>Jump</button>}
+              </span>
+            );
+          })}
+        </div>
+        <div class="tiny muted" style={{ marginTop: 4 }}>Jump cost: <Cost data={data} cost={data.balance.starMap.jumpCost} />. Upgrade the Bridge to launch further without jumping.</div>
+      </Card>
+      {S.enabled && (
+        <Card alert={contested.size > 0}>
+          <div class="row"><strong style={{ color: data.factions.get(S.faction)?.color }}>The Static</strong><span class="tiny muted">{contested.size} contested · {state.starMap.cleared} cleared</span></div>
+          <div class="tiny" style={{ marginTop: 4 }}>
+            {contested.size ? <>Contested: {[...contested].map((l) => data.locations.get(l)!.name).join(', ')}. </> : 'No sector is contested right now. '}
+            Only there does {data.factions.get(S.faction)?.name} appear. Runs there: {S.modifiers.map((m) => describeMod(data, m)).join(', ')}{fx.contestedLoot > 1 ? ` (Sensor Array: loot ×${fx.contestedLoot})` : ''}.
+          </div>
+          <div class="tiny" style={{ marginTop: 4 }}>Reach phase {S.clearMinPhase} at a contested node and extract cleanly to push the Static back for a permanent upgrade.</div>
+          <div class="tiny muted" style={{ marginTop: 4 }}>
+            Next spread {pulse.dayKey}{fx.has('sensor_array') ? ` → ${data.locations.get(pulse.location)!.name}` : ' (build a Sensor Array to see where)'}.
+          </div>
+          {earned.length > 0 && <div class="tiny good" style={{ marginTop: 4 }}>Upgrades: {earned.map((r) => r.label).join(', ')}.</div>}
+        </Card>
+      )}
       {fx.has('bridge') && <ContractsCard />}
       <QuestTracker />
       {systems.map(([system, locs]) => (
         <div key={system}>
-          <h2>{system} system</h2>
+          <h2>{system} system{!reach.has(system) && <span class="tiny muted"> · out of jump range</span>}</h2>
           {locs.map((loc) => {
         const fid = rotation[loc.id];
         const signalHere = state.signals.some((sig) => {
@@ -70,6 +108,7 @@ export function Bridge() {
                 <strong>{loc.name}</strong>
                 {signalHere && <span class="tag" style={{ color: 'var(--exotic)' }}>◆ signal step</span>}
                 {incOnMap && incOnMap.factionId === fid && <span class="tag warn">Incursion</span>}
+                {contested.has(loc.id) && <span class="tag" style={{ color: data.factions.get(S.faction)?.color }}>Static</span>}
               </span>
               <FactionName data={data} id={fid} />
             </div>
@@ -85,7 +124,7 @@ export function Bridge() {
             </div>
             <div class="row" style={{ marginTop: 10 }}>
               <span class="tiny muted">Tier {loc.tier} · Difficulty {loc.phaseDifficulty.join(' / ')} · {loc.phaseMinutes} min phases</span>
-              <button class="btn sm primary" disabled={!fx.has('bridge')} onClick={() => go({ name: 'squad', locationId: loc.id })}>Launch</button>
+              <button class="btn sm primary" disabled={!fx.has('bridge') || !reach.has(loc.system)} onClick={() => go({ name: 'squad', locationId: loc.id })}>{reach.has(loc.system) ? 'Launch' : 'Out of range'}</button>
             </div>
           </Card>
         );
