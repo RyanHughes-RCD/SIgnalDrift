@@ -6,7 +6,15 @@ export const CURRENT_VERSION = 6;
 
 const Counts = z.record(z.string(), z.number());
 
-export const LogEntry = z.object({ at: z.number(), text: z.string(), tone: z.enum(['info', 'good', 'bad', 'event']).optional(), art: z.string().optional() });
+/** What one log line found. Rare finds show as "?" until the squad is home. */
+export const LogFinds = z.object({ items: Counts, weapons: z.array(z.string()), blueprints: z.array(z.string()), signals: z.array(z.string()) });
+export const LogEntry = z.object({
+  at: z.number(),
+  text: z.string(),
+  tone: z.enum(['info', 'good', 'bad', 'event']).optional(),
+  art: z.string().optional(),
+  finds: LogFinds.optional(),
+});
 
 export const WeaponInstance = z.object({ uid: z.string(), defId: z.string(), level: z.number().int(), perks: z.array(z.string()) });
 
@@ -97,6 +105,11 @@ export const Expedition = z.object({
   phase: z.number().int(),
   status: ExpeditionStatus,
   phaseEndsAt: z.number().optional(),
+  /** Encounters: the current phase started at phaseStartedAt and is split into encountersInPhase equal steps. */
+  phaseStartedAt: z.number().optional(),
+  encountersInPhase: z.number().int().optional(),
+  /** Encounters already resolved in the current phase. */
+  encounter: z.number().int().optional(),
   commsDeadline: z.number().optional(),
   returnAt: z.number().optional(),
   completedAt: z.number().optional(),

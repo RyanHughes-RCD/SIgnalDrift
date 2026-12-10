@@ -4,8 +4,8 @@ import { useGame } from '../hooks';
 import { go } from '../router';
 import { store } from '../../state/store';
 import { Bar, Card, FactionName, Timer, clockTime } from '../components/bits';
-import { canDivert, chooseComms } from '../../core/expedition';
-import { holdLoad, describeHold } from '../../core/loot';
+import { canDivert, chooseComms, nextEncounterAt } from '../../core/expedition';
+import { holdLoad, describeHoldMasked, findChips } from '../../core/loot';
 import { squadStats } from '../../core/squad';
 import { statusLine } from './Home';
 
@@ -29,6 +29,9 @@ export function ExpeditionScreen({ id }: { id: string }) {
   const forcedAt = data.balance.expedition.threatMax + stats.threatTolerance;
   const phaseMs = loc.phaseMinutes * 60_000 * stats.phaseTimeMult;
   const phaseProgress = exp.status === 'inPhase' && exp.phaseEndsAt ? 1 - (exp.phaseEndsAt - now) / phaseMs : exp.status === 'inPhase' ? 0 : 1;
+  // Rarer finds stay "?" until the squad is home.
+  const revealed = exp.status === 'complete';
+  const nextEnc = nextEncounterAt(exp);
   const act = (c: 'push' | 'divert' | 'extract') => store.act((s, d, t) => chooseComms(d, s, exp.id, c, t));
 
   return (
@@ -41,7 +44,12 @@ export function ExpeditionScreen({ id }: { id: string }) {
 
       <Card class="" >
         <div class="small" style={{ marginBottom: 6 }}>{statusLine(exp, data, now)}</div>
-        <div class="tiny muted">Phase {exp.phase} of {max}</div>
+        <div class="row tiny muted">
+          <span>Phase {exp.phase} of {max}</span>
+          {exp.status === 'inPhase' && exp.encountersInPhase !== undefined && (
+            <span>Encounter {(exp.encounter ?? 0) + 1} of {exp.encountersInPhase}{nextEnc !== undefined && <> · next in <Timer until={nextEnc} now={now} /></>}</span>
+          )}
+        </div>
         <Bar value={(exp.phase - 1 + Math.max(0, Math.min(1, phaseProgress))) } max={max} />
         <div class="row tiny" style={{ marginTop: 10 }}>
           <span>Threat <strong class={exp.threat >= forcedAt * 0.75 ? 'bad' : ''}>{Math.round(exp.threat)}</strong> / {forcedAt}</span>
@@ -64,8 +72,9 @@ export function ExpeditionScreen({ id }: { id: string }) {
 
       <h2>Hold ({holdLoad(data, exp.hold)}/{stats.cargo})</h2>
       <Card>
-        <div class="small">{describeHold(data, exp.hold)}</div>
-        {exp.lostOnForced && <div class="tiny bad" style={{ marginTop: 6 }}>Lost in forced extraction: {describeHold(data, exp.lostOnForced)}</div>}
+        <div class="small">{describeHoldMasked(data, exp.hold, revealed)}</div>
+        {!revealed && <div class="tiny muted" style={{ marginTop: 4 }}>Rarer finds show as ? until the squad is home.</div>}
+        {exp.lostOnForced && <div class="tiny bad" style={{ marginTop: 6 }}>Lost in forced extraction: {describeHoldMasked(data, exp.lostOnForced, revealed)}</div>}
       </Card>
 
       <h2>Log</h2>
@@ -75,6 +84,17 @@ export function ExpeditionScreen({ id }: { id: string }) {
             <span class="t">{clockTime(l.at)}</span>
             {l.art && <img class="sprite pixel log-art" src={artUrl(l.art)} width={32} height={32} alt="" draggable={false} />}
             {l.text}
+            {l.finds && (
+              <span class="finds">
+                {findChips(data, l.finds, revealed).map((c, i) =>
+                  c.hidden ? (
+                    <span key={i} class="find hidden" title="Revealed when the squad gets home">?</span>
+                  ) : (
+                    <span key={i} class={`find ${revealed && findChips(data, l.finds!, false)[i].hidden ? 'revealed' : ''}`}>{c.label}</span>
+                  ),
+                )}
+              </span>
+            )}
           </div>
         ))}
       </div>

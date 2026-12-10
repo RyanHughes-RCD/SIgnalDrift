@@ -20,7 +20,7 @@ import type { GameData } from '../../data';
 export function statusLine(exp: Expedition, data: GameData, now: number) {
   const max = data.balance.expedition.maxPhases;
   switch (exp.status) {
-    case 'inPhase': return <span>Phase {exp.phase}/{max} · <Timer until={exp.phaseEndsAt} now={now} /></span>;
+    case 'inPhase': return <span>Phase {exp.phase}/{max}{exp.encountersInPhase !== undefined && ` · encounter ${(exp.encounter ?? 0) + 1}/${exp.encountersInPhase}`} · <Timer until={exp.phaseEndsAt} now={now} /></span>;
     case 'awaitingComms': return <span class="event">Comms window open · auto-extract in <Timer until={exp.commsDeadline} now={now} /></span>;
     case 'returning': return <span>{exp.extractReason === 'forced' ? <span class="bad">Forced extraction</span> : 'Returning'} · home in <Timer until={exp.returnAt} now={now} /></span>;
     default: return <span class="muted">Complete</span>;
