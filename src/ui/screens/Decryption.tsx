@@ -1,3 +1,4 @@
+import { WeaponIcon } from '../components/WeaponIcon';
 import { useState } from 'preact/hooks';
 import { useGame } from '../hooks';
 import { store } from '../../state/store';
@@ -74,7 +75,7 @@ export function Decryption() {
             <div class="tiny muted">Featured ({Math.round(g.featuredShare * 100)}% of results at each rarity come from {faction?.name} tech)</div>
             {featured.map((w) => (
               <div class="row tiny" key={w.id} style={{ marginTop: 4 }}>
-                <span>{w.name} <ElementTag data={data} id={w.element} /></span>
+                <span class="row gap" style={{ justifyContent: 'flex-start' }}><WeaponIcon data={data} def={w} size={20} />{w.name} <ElementTag data={data} id={w.element} /></span>
                 <span><RarityTag rarity={w.rarity} /> {ownsWeaponOrSignal(state, w.id) && <span class="muted">owned</span>}</span>
               </div>
             ))}
