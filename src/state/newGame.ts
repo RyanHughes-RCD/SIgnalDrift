@@ -4,6 +4,7 @@ import { CURRENT_VERSION, type SaveState, type Robot } from './types';
 import { newId, Rng } from '../core/rng';
 import { rollPerks } from '../core/weapons';
 import { starterShip } from '../core/ship';
+import { starterBlueprints } from '../core/hangar';
 
 export function robotName(data: GameData, rng: Rng, taken: Set<string>): string {
   for (let i = 0; i < 50; i++) {
@@ -29,11 +30,15 @@ export function newGame(data: GameData, realNow = Date.now(), seed: string = Str
     expeditions: [],
     reports: [],
     recentLoadouts: {},
-    settings: { devTools: import.meta.env?.DEV ?? false, reduceMotion: false },
+    settings: { devTools: import.meta.env?.DEV ?? false, reduceMotion: false, sound: true, volume: 0.5, haptics: true, notifications: false },
     pity: {},
     signals: [],
     gachaPulls: 0,
     ship: starterShip(data),
+    blueprints: starterBlueprints(data, realNow),
+    constructions: [],
+    memoryCores: [],
+    workshop: [],
   };
   for (const defId of data.starter.jumpships) {
     const def = data.jumpships.get(defId)!;
@@ -48,7 +53,7 @@ export function newGame(data: GameData, realNow = Date.now(), seed: string = Str
     }
     const name = robotName(data, rng, taken);
     taken.add(name);
-    const robot: Robot = { uid: newId('bot'), name, chassisId: r.chassis, level: 1, xp: 0, weaponUid, condition: 'ok', history: [], counters: {} };
+    const robot: Robot = { uid: newId('bot'), name, chassisId: r.chassis, level: 1, xp: 0, weaponUid, condition: 'ok', history: [], counters: {}, traits: [], pendingTraits: [], lineage: [] };
     state.robots.push(robot);
   }
   for (const w of data.starter.weapons) state.weapons.push({ uid: newId('wpn'), defId: w, level: 1, perks: rollPerks(data, w, rng) });

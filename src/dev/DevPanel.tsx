@@ -8,6 +8,17 @@ import { advance, nextAutoTimer, nextCommsWindow } from '../core/simulate';
 import { todaysRotation } from '../core/expedition';
 import { simulateRuns, type SimReport } from './balanceSim';
 import { simulateGacha, unlockSignal, type GachaSimReport } from '../core/gacha';
+import { acquireBlueprint, remaining } from '../core/hangar';
+import { destroyRobot, grantTrait, startCriticalTimer } from '../core/engineering';
+import { busyUids } from '../core/expedition';
+import { acquireSignal, signalCandidates, chainFor } from '../core/signals';
+import { unlockSignal as unlockSig } from '../core/gacha';
+import { sfx } from '../platform/sfx';
+import { newWeapon } from '../core/weapons';
+import { Rng } from '../core/rng';
+import { rerollNebula } from '../render/MothershipCanvas';
+import { showNotification } from '../platform/notify';
+import { SoundId } from '../data/schemas';
 
 export function DevPanel() {
   const { state, data, now } = useGame();
@@ -82,6 +93,7 @@ export function DevPanel() {
         ))}
         <div class="btn-row" style={{ marginTop: 8 }}>
           <button class="btn sm" onClick={() => store.act((s) => { delete s.rotation.overrides[dayKey]; })}>Clear override</button>
+          <button class="btn sm" onClick={() => { rerollNebula(); store.notify('New nebula generated (shape only; colours follow the rotation).'); }}>Reroll nebula</button>
           <button class="btn sm" onClick={() => store.act((s) => { s.rotation.seedSalt = Math.random().toString(36).slice(2, 8); })}>Reroll date seed</button>
           <button class="btn sm" onClick={() => store.act((s) => { s.rotation.seedSalt = 'signal-drift'; })}>Default seed</button>
         </div>
@@ -98,8 +110,65 @@ export function DevPanel() {
           <button class="btn sm" onClick={() => store.act((s, d) => { [...s.signals].forEach((sig) => unlockSignal(d, s, sig.uid)); })}>Unlock all Exotic Signals ({state.signals.length})</button>
           <button class="btn sm" onClick={() => store.act((s) => { s.pity = {}; })}>Reset pity</button>
           <button class="btn sm" onClick={() => store.act((s, d) => { if (s.ship.segments < d.balance.ship.maxSegments) s.ship.segments++; })}>+1 hull segment (free)</button>
-          <button class="btn sm" onClick={() => store.act((s, d) => { s.robots.forEach((r) => (r.condition = 'ok')); s.jumpships.forEach((j) => (j.durability = d.jumpships.get(j.defId)!.maxDurability)); })}>Heal all</button>
+          {[...data.blueprints.values()].filter((b) => b.dropWeight > 0).map((b) => (
+            <button key={b.id} class="btn sm" onClick={() => store.act((s, d, t) => { const r = acquireBlueprint(d, s, b.id, t); store.notify(`${d.jumpships.get(b.jumpship)!.name} blueprint: ${r}`); })}>Force blueprint: {data.jumpships.get(b.jumpship)!.name}</button>
+          ))}
+          <button class="btn sm" onClick={() => store.act((s, d) => { for (const c of s.constructions) Object.entries(remaining(d, c)).forEach(([id, n]) => (c.deposited[id] = (c.deposited[id] ?? 0) + n)); })}>Fill all constructions</button>
+          <button class="btn sm" onClick={() => store.act((s, d) => { s.robots.forEach((r) => { r.condition = 'ok'; r.destroyAt = undefined; }); s.jumpships.forEach((j) => (j.durability = d.jumpships.get(j.defId)!.maxDurability)); })}>Heal all</button>
         </div>
+      </Card>
+
+      <Card class="devbox">
+        <div class="small">Exotic Signals and polish (Milestone 6)</div>
+        <div class="btn-row" style={{ marginTop: 6 }}>
+          <button class="btn sm" onClick={() => store.act((s, d, t) => {
+            const pool = signalCandidates(d, s);
+            if (!pool.length) throw new Error('You already have or track every exotic.');
+            acquireSignal(d, s, pool[0], t);
+          })}>Grant an Exotic Signal</button>
+          <button class="btn sm" onClick={() => store.act((s, d, t) => {
+            const rng = new Rng(`dev-exotics:${t}`);
+            for (const w of d.weapons.values()) if (w.rarity === 'exotic' && !s.weapons.some((x) => x.defId === w.id)) s.weapons.push(newWeapon(d, w.id, rng));
+          })}>Grant every exotic weapon</button>
+          <button class="btn sm" onClick={() => store.act((s) => {
+            for (const sig of s.signals) {
+              if (sig.status === 'encrypted' || sig.status === 'decoding') { sig.status = 'active'; sig.step = 0; sig.decodeEndsAt = undefined; }
+            }
+          })}>Decode all signals now</button>
+          <button class="btn sm" onClick={() => store.act((s, d) => {
+            for (const sig of [...s.signals]) {
+              if (sig.status !== 'active') continue;
+              sig.step++;
+              if (sig.step >= chainFor(d, sig.weaponDefId).steps.length) unlockSig(d, s, sig.uid);
+            }
+          })}>Complete current signal steps</button>
+          <button class="btn sm" onClick={() => SoundId.options.forEach((id, i) => setTimeout(() => sfx(id), i * 700))}>Play every sound</button>
+          <button class="btn sm" onClick={() => showNotification('Comms window open', 'Dev test: squad at Luna Outpost is waiting for orders.', 'dev')}>Test notification</button>
+        </div>
+        <div class="tiny muted" style={{ marginTop: 4 }}>Real notifications only fire while the app is in the background, and only if enabled under Settings → App.</div>
+      </Card>
+
+      <Card class="devbox">
+        <div class="small">Robots (Milestone 5)</div>
+        <div class="btn-row" style={{ marginTop: 6 }}>
+          <button class="btn sm" onClick={() => store.act((s, d, t) => {
+            const busy = busyUids(s);
+            const r = s.robots.find((x) => !busy.has(x.uid) && x.condition !== 'critical');
+            if (!r) throw new Error('No idle healthy robot.');
+            r.condition = 'critical';
+            startCriticalTimer(d, r, t);
+          })}>Make an idle robot critical</button>
+          <button class="btn sm" onClick={() => store.act((s, _d, t) => {
+            const doomed = s.robots.filter((r) => r.destroyAt !== undefined && !s.workshop.some((j) => j.kind === 'repair' && j.robotUid === r.uid));
+            if (!doomed.length) throw new Error('No robot is counting down.');
+            doomed.forEach((r) => destroyRobot(s, r.uid, t));
+          })}>Destroy counting-down robots now</button>
+          <button class="btn sm" onClick={() => store.act((s, _d, t) => { s.workshop.forEach((j) => (j.endsAt = Math.min(j.endsAt, t))); })}>Finish workshop jobs</button>
+          {[...data.traits.values()].map((tr) => (
+            <button key={tr.id} class="btn sm" onClick={() => store.act((s, d) => { s.robots.forEach((r) => grantTrait(d, r, tr.id)); })}>Give all: {tr.name}</button>
+          ))}
+        </div>
+        <div class="tiny muted" style={{ marginTop: 4 }}>"Finish all timers" also completes workshop jobs, but never runs a 24h countdown out. Use +1 day or the button above for that.</div>
       </Card>
 
       {state.expeditions.length > 0 && (
@@ -159,7 +228,7 @@ export function DevPanel() {
             Forced extraction: {sim.r.forcedPct.toFixed(1)}%{'\n'}
             Avg phase reached: {sim.r.avgPhaseReached.toFixed(2)} · avg final Threat {sim.r.avgThreat.toFixed(1)}{'\n'}
             Avg cargo units: {sim.r.avgCargoUnits.toFixed(1)} · credits {sim.r.avgCredits.toFixed(0)} · caches {sim.r.avgCaches.toFixed(2)}{'\n'}
-            Runs with a rare component: {sim.r.rareComponentRuns}{'\n'}
+            Runs with a rare component: {sim.r.rareComponentRuns} · with a blueprint: {sim.r.blueprintRuns}{'\n'}
             Robots damaged: {sim.r.damagedRobotPct.toFixed(1)}% · critical: {sim.r.criticalRobotPct.toFixed(1)}%
           </pre>
         )}

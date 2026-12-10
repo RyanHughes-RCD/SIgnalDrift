@@ -1,6 +1,8 @@
 import { useState } from 'preact/hooks';
+import { QuestTracker } from './Signals';
 import { useGame } from '../hooks';
 import { Card, ElementTag, RarityTag } from '../components/bits';
+import { WeaponIcon } from '../components/WeaponIcon';
 import { Sprite } from '../components/Sprite';
 import { WeaponDetail } from '../components/WeaponDetail';
 import { shipEffects } from '../../core/ship';
@@ -34,7 +36,7 @@ export function Inventory() {
               {mats.map((m) => (
                 <div class="row small" key={m.id} style={{ padding: '3px 0' }}>
                   <span class="row gap">
-                    {kind === 'cache' ? <Sprite kind="cache" color={m.color} accent="#111" size={16} /> : <i class="dot" style={{ background: m.color }} />}
+                    {m.art ? <Sprite kind="item" color={m.color} size={24} art={m.art} alt="" /> : kind === 'cache' ? <Sprite kind="cache" color={m.color} accent="#111" size={16} /> : <i class="dot" style={{ background: m.color }} />}
                     {m.name}
                   </span>
                   <span class={(state.materials[m.id] ?? 0) > 0 ? '' : 'muted'}>{state.materials[m.id] ?? 0}</span>
@@ -44,17 +46,7 @@ export function Inventory() {
           </div>
         );
       })}
-      {state.signals.length > 0 && (
-        <>
-          <h2>Exotic Signals ({state.signals.length})</h2>
-          {state.signals.map((sig) => (
-            <Card key={sig.uid}>
-              <div class="row"><span style={{ color: 'var(--exotic)' }}>Encrypted signal</span><RarityTag rarity="exotic" /></div>
-              <div class="tiny muted" style={{ marginTop: 4 }}>Decodes into {data.weapons.get(sig.weaponDefId)?.name}. Needs the Signal Decoder room (coming with the mothership rooms and quest chain).</div>
-            </Card>
-          ))}
-        </>
-      )}
+      <QuestTracker />
       <h2>Weapons ({state.weapons.length})</h2>
       <div class="row gap" style={{ marginBottom: 8 }}>
         <select value={el} onChange={(e) => setEl((e.target as HTMLSelectElement).value)}>
@@ -71,7 +63,7 @@ export function Inventory() {
         return (
           <Card key={w.uid} onClick={() => setOpen(open === w.uid ? null : w.uid)}>
             <div class="row">
-              <span>{d.name}{w.level > 1 && <span class="warn tiny"> MW{w.level}</span>}</span>
+              <span class="row gap"><WeaponIcon data={data} def={d} size={32} /><span>{d.name}{w.level > 1 && <span class="warn tiny"> MW{w.level}</span>}</span></span>
               <span class="row gap"><ElementTag data={data} id={d.element} /><RarityTag rarity={d.rarity} /></span>
             </div>
             <div class="row tiny muted" style={{ marginTop: 4 }}>

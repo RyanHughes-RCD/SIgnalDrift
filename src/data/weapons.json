@@ -1,6 +1,7 @@
 [
   {
     "id": "static_lance",
+    "art": "art/weapons/static_lance.png",
     "name": "Static Lance",
     "element": "arc",
     "rarity": "common",
@@ -11,6 +12,7 @@
   },
   {
     "id": "ion_repeater",
+    "art": "art/weapons/ion_repeater.png",
     "name": "Ion Repeater",
     "element": "arc",
     "rarity": "common",
@@ -21,6 +23,7 @@
   },
   {
     "id": "tempest_coil",
+    "art": "art/weapons/tempest_coil.png",
     "name": "Tempest Coil",
     "element": "arc",
     "rarity": "rare",
@@ -31,6 +34,7 @@
   },
   {
     "id": "spitter_carbine",
+    "art": "art/weapons/spitter_carbine.png",
     "name": "Spitter Carbine",
     "element": "acid",
     "rarity": "common",
@@ -41,6 +45,7 @@
   },
   {
     "id": "corrosion_lobber",
+    "art": "art/weapons/corrosion_lobber.png",
     "name": "Corrosion Lobber",
     "element": "acid",
     "rarity": "common",
@@ -51,6 +56,7 @@
   },
   {
     "id": "hive_needler",
+    "art": "art/weapons/hive_needler.png",
     "name": "Hive Needler",
     "element": "acid",
     "rarity": "rare",
@@ -61,6 +67,7 @@
   },
   {
     "id": "arc_carbine",
+    "art": "art/weapons/arc_carbine.png",
     "name": "Arc Carbine",
     "element": "arc",
     "rarity": "common",
@@ -71,6 +78,7 @@
   },
   {
     "id": "etch_pistol",
+    "art": "art/weapons/etch_pistol.png",
     "name": "Etch Pistol",
     "element": "acid",
     "rarity": "common",
@@ -81,6 +89,7 @@
   },
   {
     "id": "volt_spear",
+    "art": "art/weapons/volt_spear.png",
     "name": "Volt Spear",
     "element": "arc",
     "rarity": "rare",
@@ -91,6 +100,7 @@
   },
   {
     "id": "blister_cannon",
+    "art": "art/weapons/blister_cannon.png",
     "name": "Blister Cannon",
     "element": "acid",
     "rarity": "rare",
@@ -101,6 +111,7 @@
   },
   {
     "id": "stormcaller",
+    "art": "art/weapons/stormcaller.png",
     "name": "Stormcaller",
     "element": "arc",
     "rarity": "legendary",
@@ -111,6 +122,7 @@
   },
   {
     "id": "meridian_rail",
+    "art": "art/weapons/meridian_rail.png",
     "name": "Meridian Rail",
     "element": "arc",
     "rarity": "legendary",
@@ -121,6 +133,7 @@
   },
   {
     "id": "queens_spite",
+    "art": "art/weapons/queens_spite.png",
     "name": "Queen's Spite",
     "element": "acid",
     "rarity": "legendary",
@@ -131,6 +144,7 @@
   },
   {
     "id": "gallowglass",
+    "art": "art/weapons/gallowglass.png",
     "name": "Gallowglass",
     "element": "acid",
     "rarity": "legendary",
@@ -147,7 +161,17 @@
     "family": "rifle",
     "baseDamage": 22,
     "faction": "concord",
-    "intrinsicPerk": "chain_surge"
+    "intrinsicPerk": "chain_surge",
+    "flavor": "Fired once in a storm over Europa. The storm hasn't stopped.",
+    "fx": {
+      "style": "lightning",
+      "colors": [
+        "#cfe8ff",
+        "#7fd0ff",
+        "#ffffff"
+      ]
+    },
+    "art": "art/weapons/skyfracture.png"
   },
   {
     "id": "ninefold_bloom",
@@ -157,6 +181,678 @@
     "family": "launcher",
     "baseDamage": 22,
     "faction": "brood",
-    "intrinsicPerk": "corrosive_bloom"
+    "intrinsicPerk": "corrosive_bloom",
+    "flavor": "Each shell opens like a flower. Nine petals, nine burns.",
+    "fx": {
+      "style": "burst",
+      "colors": [
+        "#7cff4f",
+        "#e6ff00",
+        "#3dff9a"
+      ]
+    },
+    "art": "art/weapons/ninefold_bloom.png"
+  },
+  {
+    "id": "ember_scattergun",
+    "art": "art/weapons/ember_scattergun.png",
+    "name": "Ember Scattergun",
+    "element": "thermal",
+    "rarity": "common",
+    "family": "shotgun",
+    "baseDamage": 10,
+    "faction": "raiders",
+    "intrinsicPerk": null
+  },
+  {
+    "id": "torchline_auto",
+    "art": "art/weapons/torchline_auto.png",
+    "name": "Torchline Autorifle",
+    "element": "thermal",
+    "rarity": "common",
+    "family": "autorifle",
+    "baseDamage": 9,
+    "faction": "raiders",
+    "intrinsicPerk": null
+  },
+  {
+    "id": "flarewick_pistol",
+    "art": "art/weapons/flarewick_pistol.png",
+    "name": "Flarewick Pistol",
+    "element": "thermal",
+    "rarity": "common",
+    "family": "sidearm",
+    "baseDamage": 9,
+    "faction": "raiders",
+    "intrinsicPerk": null
+  },
+  {
+    "id": "hymn_driver",
+    "art": "art/weapons/hymn_driver.png",
+    "name": "Hymn Driver",
+    "element": "kinetic",
+    "rarity": "common",
+    "family": "rifle",
+    "baseDamage": 10,
+    "faction": "choir",
+    "intrinsicPerk": null
+  },
+  {
+    "id": "cantor_slugger",
+    "art": "art/weapons/cantor_slugger.png",
+    "name": "Cantor Slugger",
+    "element": "kinetic",
+    "rarity": "common",
+    "family": "shotgun",
+    "baseDamage": 10,
+    "faction": "choir",
+    "intrinsicPerk": null
+  },
+  {
+    "id": "litany_smg",
+    "art": "art/weapons/litany_smg.png",
+    "name": "Litany SMG",
+    "element": "kinetic",
+    "rarity": "common",
+    "family": "smg",
+    "baseDamage": 9,
+    "faction": "choir",
+    "intrinsicPerk": null
+  },
+  {
+    "id": "hush_carbine",
+    "art": "art/weapons/hush_carbine.png",
+    "name": "Hush Carbine",
+    "element": "void",
+    "rarity": "common",
+    "family": "rifle",
+    "baseDamage": 10,
+    "faction": "hollow",
+    "intrinsicPerk": null
+  },
+  {
+    "id": "null_scatter",
+    "art": "art/weapons/null_scatter.png",
+    "name": "Null Scatter",
+    "element": "void",
+    "rarity": "common",
+    "family": "shotgun",
+    "baseDamage": 9,
+    "faction": "hollow",
+    "intrinsicPerk": null
+  },
+  {
+    "id": "murk_pistol",
+    "art": "art/weapons/murk_pistol.png",
+    "name": "Murk Pistol",
+    "element": "void",
+    "rarity": "common",
+    "family": "sidearm",
+    "baseDamage": 9,
+    "faction": "hollow",
+    "intrinsicPerk": null
+  },
+  {
+    "id": "mandible_shotgun",
+    "art": "art/weapons/mandible_shotgun.png",
+    "name": "Mandible Shotgun",
+    "element": "acid",
+    "rarity": "common",
+    "family": "shotgun",
+    "baseDamage": 10,
+    "faction": "brood",
+    "intrinsicPerk": null
+  },
+  {
+    "id": "relay_autorifle",
+    "art": "art/weapons/relay_autorifle.png",
+    "name": "Relay Autorifle",
+    "element": "arc",
+    "rarity": "common",
+    "family": "autorifle",
+    "baseDamage": 9,
+    "faction": "concord",
+    "intrinsicPerk": null
+  },
+  {
+    "id": "tinder_smg",
+    "art": "art/weapons/tinder_smg.png",
+    "name": "Tinder SMG",
+    "element": "thermal",
+    "rarity": "common",
+    "family": "smg",
+    "baseDamage": 9,
+    "faction": null,
+    "intrinsicPerk": null
+  },
+  {
+    "id": "rivet_driver",
+    "art": "art/weapons/rivet_driver.png",
+    "name": "Rivet Driver",
+    "element": "kinetic",
+    "rarity": "common",
+    "family": "autorifle",
+    "baseDamage": 9,
+    "faction": null,
+    "intrinsicPerk": null
+  },
+  {
+    "id": "longshot_mk2",
+    "art": "art/weapons/longshot_mk2.png",
+    "name": "Longshot Mk II",
+    "element": "kinetic",
+    "rarity": "common",
+    "family": "sniper",
+    "baseDamage": 10,
+    "faction": null,
+    "intrinsicPerk": null
+  },
+  {
+    "id": "glim_pistol",
+    "art": "art/weapons/glim_pistol.png",
+    "name": "Glim Pistol",
+    "element": "arc",
+    "rarity": "common",
+    "family": "sidearm",
+    "baseDamage": 9,
+    "faction": null,
+    "intrinsicPerk": null
+  },
+  {
+    "id": "brine_autorifle",
+    "art": "art/weapons/brine_autorifle.png",
+    "name": "Brine Autorifle",
+    "element": "acid",
+    "rarity": "common",
+    "family": "autorifle",
+    "baseDamage": 9,
+    "faction": null,
+    "intrinsicPerk": null
+  },
+  {
+    "id": "dusk_repeater",
+    "art": "art/weapons/dusk_repeater.png",
+    "name": "Dusk Repeater",
+    "element": "void",
+    "rarity": "common",
+    "family": "smg",
+    "baseDamage": 9,
+    "faction": null,
+    "intrinsicPerk": null
+  },
+  {
+    "id": "cinder_lobber",
+    "art": "art/weapons/cinder_lobber.png",
+    "name": "Cinder Lobber",
+    "element": "thermal",
+    "rarity": "common",
+    "family": "launcher",
+    "baseDamage": 9,
+    "faction": null,
+    "intrinsicPerk": null
+  },
+  {
+    "id": "pilot_light",
+    "art": "art/weapons/pilot_light.png",
+    "name": "Pilot Light",
+    "element": "thermal",
+    "rarity": "common",
+    "family": "sniper",
+    "baseDamage": 10,
+    "faction": null,
+    "intrinsicPerk": null
+  },
+  {
+    "id": "sinkhole_launcher",
+    "art": "art/weapons/sinkhole_launcher.png",
+    "name": "Sinkhole Launcher",
+    "element": "void",
+    "rarity": "common",
+    "family": "launcher",
+    "baseDamage": 9,
+    "faction": null,
+    "intrinsicPerk": null
+  },
+  {
+    "id": "static_needle",
+    "art": "art/weapons/static_needle.png",
+    "name": "Static Needle",
+    "element": "arc",
+    "rarity": "common",
+    "family": "sniper",
+    "baseDamage": 10,
+    "faction": null,
+    "intrinsicPerk": null
+  },
+  {
+    "id": "brassjaw_revolver",
+    "art": "art/weapons/brassjaw_revolver.png",
+    "name": "Brassjaw Revolver",
+    "element": "kinetic",
+    "rarity": "common",
+    "family": "sidearm",
+    "baseDamage": 9,
+    "faction": null,
+    "intrinsicPerk": null
+  },
+  {
+    "id": "slagstorm",
+    "art": "art/weapons/slagstorm.png",
+    "name": "Slagstorm",
+    "element": "thermal",
+    "rarity": "rare",
+    "family": "launcher",
+    "baseDamage": 13,
+    "faction": "raiders",
+    "intrinsicPerk": null
+  },
+  {
+    "id": "boarding_breacher",
+    "art": "art/weapons/boarding_breacher.png",
+    "name": "Boarding Breacher",
+    "element": "thermal",
+    "rarity": "rare",
+    "family": "shotgun",
+    "baseDamage": 12,
+    "faction": "raiders",
+    "intrinsicPerk": null
+  },
+  {
+    "id": "requiem_rail",
+    "art": "art/weapons/requiem_rail.png",
+    "name": "Requiem Rail",
+    "element": "kinetic",
+    "rarity": "rare",
+    "family": "sniper",
+    "baseDamage": 13,
+    "faction": "choir",
+    "intrinsicPerk": null
+  },
+  {
+    "id": "psalm_repeater",
+    "art": "art/weapons/psalm_repeater.png",
+    "name": "Psalm Repeater",
+    "element": "kinetic",
+    "rarity": "rare",
+    "family": "autorifle",
+    "baseDamage": 12,
+    "faction": "choir",
+    "intrinsicPerk": null
+  },
+  {
+    "id": "eventide",
+    "art": "art/weapons/eventide.png",
+    "name": "Eventide",
+    "element": "void",
+    "rarity": "rare",
+    "family": "sniper",
+    "baseDamage": 13,
+    "faction": "hollow",
+    "intrinsicPerk": null
+  },
+  {
+    "id": "gloam_swarmer",
+    "art": "art/weapons/gloam_swarmer.png",
+    "name": "Gloam Swarmer",
+    "element": "void",
+    "rarity": "rare",
+    "family": "smg",
+    "baseDamage": 12,
+    "faction": "hollow",
+    "intrinsicPerk": null
+  },
+  {
+    "id": "chitin_shredder",
+    "art": "art/weapons/chitin_shredder.png",
+    "name": "Chitin Shredder",
+    "element": "acid",
+    "rarity": "rare",
+    "family": "autorifle",
+    "baseDamage": 12,
+    "faction": "brood",
+    "intrinsicPerk": null
+  },
+  {
+    "id": "capacitor_scattergun",
+    "art": "art/weapons/capacitor_scattergun.png",
+    "name": "Capacitor Scattergun",
+    "element": "arc",
+    "rarity": "rare",
+    "family": "shotgun",
+    "baseDamage": 12,
+    "faction": "concord",
+    "intrinsicPerk": null
+  },
+  {
+    "id": "kiln_rifle",
+    "art": "art/weapons/kiln_rifle.png",
+    "name": "Kiln Rifle",
+    "element": "thermal",
+    "rarity": "rare",
+    "family": "rifle",
+    "baseDamage": 12,
+    "faction": null,
+    "intrinsicPerk": null
+  },
+  {
+    "id": "ironclad_slugger",
+    "art": "art/weapons/ironclad_slugger.png",
+    "name": "Ironclad Slugger",
+    "element": "kinetic",
+    "rarity": "rare",
+    "family": "shotgun",
+    "baseDamage": 13,
+    "faction": null,
+    "intrinsicPerk": null
+  },
+  {
+    "id": "quietus",
+    "art": "art/weapons/quietus.png",
+    "name": "Quietus",
+    "element": "void",
+    "rarity": "rare",
+    "family": "rifle",
+    "baseDamage": 12,
+    "faction": null,
+    "intrinsicPerk": null
+  },
+  {
+    "id": "thunderclap",
+    "art": "art/weapons/thunderclap.png",
+    "name": "Thunderclap",
+    "element": "arc",
+    "rarity": "rare",
+    "family": "autorifle",
+    "baseDamage": 13,
+    "faction": null,
+    "intrinsicPerk": null
+  },
+  {
+    "id": "etchmark",
+    "art": "art/weapons/etchmark.png",
+    "name": "Etchmark",
+    "element": "acid",
+    "rarity": "rare",
+    "family": "sniper",
+    "baseDamage": 13,
+    "faction": null,
+    "intrinsicPerk": null
+  },
+  {
+    "id": "wrecking_lobber",
+    "art": "art/weapons/wrecking_lobber.png",
+    "name": "Wrecking Lobber",
+    "element": "kinetic",
+    "rarity": "rare",
+    "family": "launcher",
+    "baseDamage": 12,
+    "faction": null,
+    "intrinsicPerk": null
+  },
+  {
+    "id": "ashwake_ensign",
+    "art": "art/weapons/ashwake_ensign.png",
+    "name": "Ashwake Ensign",
+    "element": "thermal",
+    "rarity": "legendary",
+    "family": "autorifle",
+    "baseDamage": 17,
+    "faction": "raiders",
+    "intrinsicPerk": null
+  },
+  {
+    "id": "last_hymn",
+    "art": "art/weapons/last_hymn.png",
+    "name": "Last Hymn",
+    "element": "kinetic",
+    "rarity": "legendary",
+    "family": "sniper",
+    "baseDamage": 17,
+    "faction": "choir",
+    "intrinsicPerk": null
+  },
+  {
+    "id": "nightfall_engine",
+    "art": "art/weapons/nightfall_engine.png",
+    "name": "Nightfall Engine",
+    "element": "void",
+    "rarity": "legendary",
+    "family": "launcher",
+    "baseDamage": 17,
+    "faction": "hollow",
+    "intrinsicPerk": null
+  },
+  {
+    "id": "crucible",
+    "art": "art/weapons/crucible.png",
+    "name": "Crucible",
+    "element": "thermal",
+    "rarity": "legendary",
+    "family": "shotgun",
+    "baseDamage": 16,
+    "faction": null,
+    "intrinsicPerk": null
+  },
+  {
+    "id": "dead_reckoning",
+    "art": "art/weapons/dead_reckoning.png",
+    "name": "Dead Reckoning",
+    "element": "kinetic",
+    "rarity": "legendary",
+    "family": "sidearm",
+    "baseDamage": 16,
+    "faction": null,
+    "intrinsicPerk": null
+  },
+  {
+    "id": "vesper",
+    "art": "art/weapons/vesper.png",
+    "name": "Vesper",
+    "element": "void",
+    "rarity": "legendary",
+    "family": "rifle",
+    "baseDamage": 16,
+    "faction": null,
+    "intrinsicPerk": null
+  },
+  {
+    "id": "wildfork",
+    "name": "Zhalo",
+    "element": "arc",
+    "rarity": "exotic",
+    "family": "autorifle",
+    "baseDamage": 22,
+    "faction": "concord",
+    "intrinsicPerk": "forked_current",
+    "flavor": "Concord engineers named it after the sound it makes: a hiss, then a crack that never ends. One trigger pull, and the lightning decides how many it was for.",
+    "fx": {
+      "style": "chain",
+      "colors": [
+        "#cfe8ff",
+        "#7fd0ff",
+        "#d9a8ff"
+      ]
+    },
+    "art": "art/weapons/wildfork.png"
+  },
+  {
+    "id": "red_tithe",
+    "name": "Red Tithe",
+    "element": "thermal",
+    "rarity": "exotic",
+    "family": "shotgun",
+    "baseDamage": 22,
+    "faction": "raiders",
+    "intrinsicPerk": "tithe_taker",
+    "flavor": "Every Raider owes the Tithe. Most pay in credits.",
+    "fx": {
+      "style": "embers",
+      "colors": [
+        "#ff5e3d",
+        "#ff8a3d",
+        "#ffd34d"
+      ]
+    },
+    "art": "art/weapons/red_tithe.png"
+  },
+  {
+    "id": "cantors_verse",
+    "name": "Cantor's Verse",
+    "element": "kinetic",
+    "rarity": "exotic",
+    "family": "sniper",
+    "baseDamage": 22,
+    "faction": "choir",
+    "intrinsicPerk": "perfect_pitch",
+    "flavor": "It hums the note the Choir sang before the stars went out.",
+    "fx": {
+      "style": "notes",
+      "colors": [
+        "#e6ccff",
+        "#ff9ae6",
+        "#ffffff"
+      ]
+    },
+    "art": "art/weapons/cantors_verse.png"
+  },
+  {
+    "id": "eclipse_mouth",
+    "name": "Eclipse Mouth",
+    "element": "void",
+    "rarity": "exotic",
+    "family": "launcher",
+    "baseDamage": 22,
+    "faction": "hollow",
+    "intrinsicPerk": "event_horizon",
+    "flavor": "It doesn't fire. It swallows, and then everything is quiet.",
+    "fx": {
+      "style": "inward",
+      "colors": [
+        "#a77bff",
+        "#6a5cff",
+        "#d9c8ff"
+      ]
+    },
+    "art": "art/weapons/eclipse_mouth.png"
+  },
+  {
+    "id": "lodestar",
+    "name": "Lodestar",
+    "element": "kinetic",
+    "rarity": "exotic",
+    "family": "autorifle",
+    "baseDamage": 22,
+    "faction": null,
+    "intrinsicPerk": "magnetic_drift",
+    "flavor": "Every loose bolt in the room wants to be near it.",
+    "fx": {
+      "style": "orbit",
+      "colors": [
+        "#e8e0c8",
+        "#8fb6d9",
+        "#ffd34d"
+      ]
+    },
+    "art": "art/weapons/lodestar.png"
+  },
+  {
+    "id": "murmuration",
+    "art": "art/weapons/murmuration.png",
+    "name": "Murmuration",
+    "element": "void",
+    "rarity": "exotic",
+    "family": "smg",
+    "baseDamage": 22,
+    "faction": "hollow",
+    "intrinsicPerk": "starling_flight",
+    "flavor": "Ten thousand void-darts, one mind. They come back when called. Mostly.",
+    "fx": {
+      "style": "flock",
+      "colors": [
+        "#a77bff",
+        "#d9c8ff",
+        "#6a5cff"
+      ]
+    }
+  },
+  {
+    "id": "sunwrights_lantern",
+    "art": "art/weapons/sunwrights_lantern.png",
+    "name": "Sunwright's Lantern",
+    "element": "thermal",
+    "rarity": "exotic",
+    "family": "sidearm",
+    "baseDamage": 22,
+    "faction": null,
+    "intrinsicPerk": "daybreak",
+    "flavor": "The Sunwrights lit their way out of the Static with these. One of them made it.",
+    "fx": {
+      "style": "rays",
+      "colors": [
+        "#ffd34d",
+        "#ff9a3d",
+        "#fff3b0"
+      ]
+    }
+  },
+  {
+    "id": "tuning_fork",
+    "art": "art/weapons/tuning_fork.png",
+    "name": "Tuning Fork",
+    "element": "acid",
+    "rarity": "exotic",
+    "family": "sniper",
+    "baseDamage": 22,
+    "faction": null,
+    "intrinsicPerk": "resonance_cascade",
+    "flavor": "Strike it once and listen. Every machine in range is already humming along.",
+    "fx": {
+      "style": "rings",
+      "colors": [
+        "#7cff4f",
+        "#c8ff9a",
+        "#3ff0ff"
+      ]
+    }
+  },
+  {
+    "id": "grudgemother",
+    "art": "art/weapons/grudgemother.png",
+    "name": "Grudgemother",
+    "element": "acid",
+    "rarity": "exotic",
+    "family": "launcher",
+    "baseDamage": 22,
+    "faction": "brood",
+    "intrinsicPerk": "brood_grudge",
+    "flavor": "The grubs hatch mid-flight. They are very, very angry about it.",
+    "fx": {
+      "style": "bubbles",
+      "colors": [
+        "#a6ff3d",
+        "#3dff9a",
+        "#e6ff00"
+      ]
+    }
+  },
+  {
+    "id": "ricochet_saint",
+    "art": "art/weapons/ricochet_saint.png",
+    "name": "Ricochet Saint",
+    "element": "kinetic",
+    "rarity": "exotic",
+    "family": "shotgun",
+    "baseDamage": 22,
+    "faction": "raiders",
+    "intrinsicPerk": "pinball_gospel",
+    "flavor": "Blessed by a Raider chaplain who never hit what he aimed at, and never once missed.",
+    "fx": {
+      "style": "bounce",
+      "colors": [
+        "#e8e0c8",
+        "#ffb03d",
+        "#ff5e3d"
+      ]
+    }
   }
 ]

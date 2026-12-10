@@ -2,7 +2,8 @@ import { expect, test } from 'vitest';
 import { data, fresh, T0, withRooms } from './helpers';
 import { buildRoom, canPlace, demolishRoom, extendHull, extensionCost, moveRoom, shipEffects, upgradeRoom, gridSize } from '../src/core/ship';
 import { launch, launchProblems } from '../src/core/expedition';
-import { robotRepairCost, repairRobot } from '../src/core/maintenance';
+import { robotRepairCost } from '../src/core/maintenance';
+import { startRepair } from '../src/core/engineering';
 import { activeBanners } from '../src/core/gacha';
 import { advance } from '../src/core/simulate';
 import { HOUR } from '../src/core/clock';
@@ -68,7 +69,7 @@ test('adjacency: Engineering next to Hangar cuts repair cost by 25%', () => {
 test('robot repairs need an Engineering Bay', () => {
   const s = withRooms([]);
   s.robots[0].condition = 'damaged';
-  expect(() => repairRobot(data, s, s.robots[0].uid)).toThrow(/Engineering Bay/);
+  expect(() => startRepair(data, s, s.robots[0].uid, T0)).toThrow(/Engineering Bay/);
 });
 
 test('docking bays cap concurrent expeditions; no Bridge means no launch', () => {

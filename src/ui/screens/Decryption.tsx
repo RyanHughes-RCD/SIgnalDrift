@@ -1,3 +1,4 @@
+import { WeaponIcon } from '../components/WeaponIcon';
 import { useState } from 'preact/hooks';
 import { useGame } from '../hooks';
 import { store } from '../../state/store';
@@ -14,19 +15,22 @@ export function Decryption() {
   const { state, data, now } = useGame();
   const banners = activeBanners(data, state, now);
   const [sel, setSel] = useState(banners[0]?.id);
-  const [reveal, setReveal] = useState<{ results: PullResult[]; color: string } | null>(null);
+  const [reveal, setReveal] = useState<{ results: PullResult[]; color: string; art?: string } | null>(null);
   const banner = banners.find((b) => b.id === sel) ?? banners[0];
   const g = data.balance.gacha;
   const pity = state.pity[banner.id] ?? emptyPity();
   const can = affordablePulls(state, banner);
   const faction = banner.factionId ? data.factions.get(banner.factionId) : undefined;
   const color = faction?.color ?? '#9fb3c8';
+  const cacheArt = faction
+    ? [...data.materials.values()].find((m) => m.kind === 'cache' && m.faction === faction.id)?.art
+    : g.standardBannerArt;
   const featured = banner.factionId
     ? [...data.weapons.values()].filter((w) => w.faction === banner.factionId && (w.rarity === 'legendary' || w.rarity === 'exotic'))
     : [];
   const doPull = (n: number) => {
     let results: PullResult[] = [];
-    if (store.act((s, d, t) => { results = pull(d, s, banner.id, n, t); })) setReveal({ results, color });
+    if (store.act((s, d, t) => { results = pull(d, s, banner.id, n, t); })) setReveal({ results, color, art: cacheArt });
   };
   const reset = nextResetAt(now, data.balance.rotation.resetHourLocal);
   if (!shipEffects(data, state).has('decryption_bay')) {
@@ -55,7 +59,7 @@ export function Decryption() {
       <Card>
         <div class="row">
           <span class="row gap">
-            <Sprite kind="cache" color={color} accent="#111" size={40} />
+            <Sprite kind="cache" color={color} accent="#111" size={40} art={cacheArt} />
             <span class="col">
               <strong style={{ color }}>{banner.name}</strong>
               <span class="tiny muted">{faction ? `Rotates out in ${formatDuration(reset - now)} unless ${faction.name} hold a sector tomorrow.` : 'Always open. Any faction cache works.'}</span>
@@ -71,7 +75,7 @@ export function Decryption() {
             <div class="tiny muted">Featured ({Math.round(g.featuredShare * 100)}% of results at each rarity come from {faction?.name} tech)</div>
             {featured.map((w) => (
               <div class="row tiny" key={w.id} style={{ marginTop: 4 }}>
-                <span>{w.name} <ElementTag data={data} id={w.element} /></span>
+                <span class="row gap" style={{ justifyContent: 'flex-start' }}><WeaponIcon data={data} def={w} size={20} />{w.name} <ElementTag data={data} id={w.element} /></span>
                 <span><RarityTag rarity={w.rarity} /> {ownsWeaponOrSignal(state, w.id) && <span class="muted">owned</span>}</span>
               </div>
             ))}
@@ -100,7 +104,7 @@ export function Decryption() {
         <div class="tiny muted" style={{ marginTop: 6 }}>Duplicates are kept as extra copies. Shard any weapon in the Hold for Masterwork Shards and Reroll Tokens. A new Exotic arrives as an Exotic Signal to decode.</div>
       </Card>
 
-      {reveal && <Reveal data={data} results={reveal.results} cacheColor={reveal.color} reduceMotion={state.settings.reduceMotion} onClose={() => setReveal(null)} />}
+      {reveal && <Reveal data={data} results={reveal.results} cacheColor={reveal.color} cacheArt={reveal.art} reduceMotion={state.settings.reduceMotion} onClose={() => setReveal(null)} />}
     </div>
   );
 }

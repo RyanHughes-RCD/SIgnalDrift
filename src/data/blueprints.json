@@ -1,0 +1,150 @@
+[
+  {
+    "id": "bp_mule_skiff",
+    "art": "art/blueprints/blueprint.png",
+    "jumpship": "mule_skiff",
+    "rarity": "common",
+    "dropWeight": 0,
+    "minPhase": 1,
+    "requiresDecode": false,
+    "cost": {
+      "scrap": 60,
+      "credits": 200
+    }
+  },
+  {
+    "id": "bp_gnat_scout",
+    "art": "art/blueprints/blueprint.png",
+    "jumpship": "gnat_scout",
+    "rarity": "rare",
+    "dropWeight": 8,
+    "minPhase": 2,
+    "requiresDecode": false,
+    "cost": {
+      "scrap": 120,
+      "credits": 600,
+      "alloy_ingot": 15,
+      "power_cell": 8,
+      "chitin_plating": 10
+    }
+  },
+  {
+    "id": "bp_mantis_stealth",
+    "art": "art/blueprints/blueprint.png",
+    "jumpship": "mantis_stealth",
+    "rarity": "legendary",
+    "dropWeight": 3,
+    "minPhase": 3,
+    "requiresDecode": false,
+    "cost": {
+      "scrap": 200,
+      "credits": 1200,
+      "chitin_plating": 30,
+      "brood_resin": 15,
+      "acid_gland": 15,
+      "alloy_ingot": 20,
+      "logic_core": 10
+    }
+  },
+  {
+    "id": "bp_thunderhead",
+    "art": "art/blueprints/blueprint.png",
+    "jumpship": "thunderhead",
+    "rarity": "exotic",
+    "dropWeight": 1,
+    "minPhase": 4,
+    "requiresDecode": true,
+    "cost": {
+      "alloy_ingot": 60,
+      "power_cell": 40,
+      "logic_core": 30,
+      "chitin_plating": 60,
+      "brood_resin": 30,
+      "concord_prime_core": 2,
+      "brood_queen_sac": 2
+    }
+  },
+  {
+    "id": "bp_kestrel_runner",
+    "art": "art/blueprints/blueprint.png",
+    "jumpship": "kestrel_runner",
+    "rarity": "rare",
+    "dropWeight": 8,
+    "minPhase": 2,
+    "requiresDecode": false,
+    "cost": {
+      "scrap": 110,
+      "credits": 550,
+      "riveted_plating": 15,
+      "targeting_chip": 6
+    }
+  },
+  {
+    "id": "bp_cinder_barge",
+    "art": "art/blueprints/blueprint.png",
+    "jumpship": "cinder_barge",
+    "rarity": "rare",
+    "dropWeight": 6,
+    "minPhase": 2,
+    "requiresDecode": false,
+    "cost": {
+      "scrap": 150,
+      "credits": 650,
+      "riveted_plating": 20,
+      "alloy_ingot": 10,
+      "contraband": 6
+    }
+  },
+  {
+    "id": "bp_psalm_skiff",
+    "art": "art/blueprints/blueprint.png",
+    "jumpship": "psalm_skiff",
+    "rarity": "legendary",
+    "dropWeight": 3,
+    "minPhase": 3,
+    "requiresDecode": false,
+    "cost": {
+      "scrap": 200,
+      "credits": 1200,
+      "hymn_glass": 30,
+      "resonant_filament": 15,
+      "memory_seed": 10,
+      "alloy_ingot": 15
+    }
+  },
+  {
+    "id": "bp_lamplighter",
+    "art": "art/blueprints/blueprint.png",
+    "jumpship": "lamplighter",
+    "rarity": "legendary",
+    "dropWeight": 3,
+    "minPhase": 3,
+    "requiresDecode": false,
+    "cost": {
+      "scrap": 220,
+      "credits": 1300,
+      "riveted_plating": 25,
+      "static_ash": 30,
+      "void_pearl": 12,
+      "power_cell": 10
+    }
+  },
+  {
+    "id": "bp_gravewake",
+    "art": "art/blueprints/blueprint.png",
+    "jumpship": "gravewake",
+    "rarity": "exotic",
+    "dropWeight": 1,
+    "minPhase": 4,
+    "requiresDecode": true,
+    "cost": {
+      "static_ash": 60,
+      "void_pearl": 30,
+      "null_thread": 30,
+      "hymn_glass": 40,
+      "resonant_filament": 20,
+      "hollow_eye": 2,
+      "cantor_heart": 2
+    }
+  }
+]
