@@ -23,15 +23,6 @@ export function robotRepairCost(data: GameData, state: SaveState, robotUid: stri
   return scaleCost(data.balance.robots.repairCost[r.condition], mult ?? 1);
 }
 
-export function repairRobot(data: GameData, state: SaveState, robotUid: string) {
-  const cost = robotRepairCost(data, state, robotUid);
-  if (!cost) return;
-  if (!shipEffects(data, state).has('engineering_bay')) throw new Error('Build an Engineering Bay to repair robots.');
-  if (busyUids(state).has(robotUid)) throw new Error('Robot is deployed.');
-  pay(state, cost);
-  state.robots.find((x) => x.uid === robotUid)!.condition = 'ok';
-}
-
 export function shipRepairCost(data: GameData, state: SaveState, shipUid: string) {
   const s = state.jumpships.find((x) => x.uid === shipUid);
   if (!s) return null;

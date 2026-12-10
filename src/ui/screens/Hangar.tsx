@@ -16,12 +16,14 @@ export function describeMod(data: GameData, m: Modifier): string {
     power: 'damage', threatGain: 'Threat gain', loot: 'loot', cargo: 'cargo', phaseTime: 'phase time',
     threatTolerance: 'Threat tolerance', commsWindows: 'comms window (extra divert)', damageChance: 'robot damage chance',
   };
-  const amount = m.op === 'mult' ? pct(m.value) : `+${m.value}`;
+  const amount = m.op === 'mult' ? pct(m.value) : `${m.value >= 0 ? '+' : ''}${m.value}`;
   const element = m.when?.element ? `${data.elements.get(m.when.element)?.name} ` : '';
   const cond = [
     m.when?.faction ? `vs ${data.factions.get(m.when.faction)?.name}` : '',
     m.when?.weakness ? 'vs a weak target' : '',
+    m.when?.factionTag ? `vs ${m.when.factionTag} factions` : '',
     m.when?.solo ? 'when solo' : '',
+    m.when?.squadSizeMin ? `in a squad of ${m.when.squadSizeMin}+` : '',
   ].filter(Boolean);
   return [`${amount} ${element}${label[m.stat]}`, ...cond].join(' ');
 }

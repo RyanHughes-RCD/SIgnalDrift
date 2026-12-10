@@ -3,6 +3,14 @@ import type { GameData } from '../data';
 import type { SaveState } from '../state/types';
 import { matches } from './modifiers';
 import { robotWeapon } from './squad';
+import type { Modifier } from '../data/schemas';
+
+/** Does this modifier help the squad? Used to light the Traits pip only for traits that pay off here. */
+export function helps(m: Modifier): boolean {
+  const bad = m.stat === 'threatGain' || m.stat === 'damageChance' || m.stat === 'phaseTime';
+  const up = m.op === 'mult' ? m.value > 1 : m.value > 0;
+  return bad ? !up : up;
+}
 
 export interface Pip {
   id: 'element' | 'perks' | 'jumpship' | 'traits';
@@ -20,7 +28,7 @@ export function synergyPips(data: GameData, state: SaveState, jumpshipUid: strin
   const ctxs = robots.map((r) => {
     const w = robotWeapon(state, data, r);
     const element = w?.def.element;
-    return { robot: r, weapon: w, ctx: { element, faction: factionId, squadSize, weakness: element ? (faction.elementMultipliers[element] ?? 1) > 1 : false } };
+    return { robot: r, weapon: w, ctx: { element, faction: factionId, factionTags: faction.tags, squadSize, weakness: element ? (faction.elementMultipliers[element] ?? 1) > 1 : false } };
   });
   const armed = ctxs.filter((c) => c.weapon);
 
@@ -34,11 +42,24 @@ export function synergyPips(data: GameData, state: SaveState, jumpshipUid: strin
   const affinity = shipDef?.affinity ?? [];
   const affinityLit = affinity.length > 0 && affinity.some((m) => ctxs.some((c) => matches(m, c.ctx)));
 
+  const activeTraits = ctxs.flatMap((c) =>
+    c.robot.traits
+      .map((id) => data.traits.get(id)!)
+      .filter((t) => t && t.modifiers.some((m) => m.when && matches(m, c.ctx) && helps(m)))
+      .map((t) => `${c.robot.name}: ${t.name}`),
+  );
+  const anyTraits = robots.some((r) => r.traits.length > 0);
+
   const weakTo = Object.entries(faction.elementMultipliers).filter(([, m]) => m > 1).map(([e]) => data.elements.get(e)?.name ?? e);
   return [
     { id: 'element', label: 'Weakness', lit: elementLit, detail: elementLit ? `Every weapon hits ${faction.name}' weakness.` : `${faction.name} are weak to ${weakTo.join(', ') || 'nothing'}. Arm every robot with it.` },
     { id: 'perks', label: 'Perks', lit: activeConditional.length > 0, detail: activeConditional.length ? `Active: ${[...new Set(activeConditional)].join(', ')}.` : 'No conditional weapon perk applies to this target.' },
     { id: 'jumpship', label: 'Jumpship', lit: affinityLit, detail: affinityLit ? `${shipDef!.name} affinity applies.` : affinity.length ? `${shipDef!.name}'s affinity doesn't match this squad.` : `${shipDef?.name ?? 'This ship'} has no affinity.` },
-    { id: 'traits', label: 'Traits', lit: false, detail: 'Robot traits arrive in Milestone 5.' },
+    {
+      id: 'traits',
+      label: 'Traits',
+      lit: activeTraits.length > 0,
+      detail: activeTraits.length ? `Active: ${activeTraits.join(', ')}.` : anyTraits ? "No robot's traits are tuned for this target or squad size." : 'No traits yet. Robots earn them from what happens on runs.',
+    },
   ];
 }

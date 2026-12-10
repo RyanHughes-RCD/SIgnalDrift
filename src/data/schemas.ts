@@ -2,6 +2,8 @@
 // so the JSON files and the code can never drift apart silently.
 import { z } from 'zod';
 
+export const Art = z.string().regex(/^art\/[a-z0-9_\/-]+\.png$/);
+
 export const Id = z.string().min(1);
 export const Rarity = z.enum(['common', 'rare', 'legendary', 'exotic']);
 const Range = z.tuple([z.number(), z.number()]);
@@ -29,6 +31,8 @@ export const Modifier = z.object({
       solo: z.boolean().optional(),
       squadSizeMin: z.number().int().optional(),
       weakness: z.boolean().optional(),
+      /** The target faction has this tag (factions.json tags), e.g. "swarm". */
+      factionTag: z.string().optional(),
     })
     .optional(),
 });
@@ -78,6 +82,15 @@ export const Balance = z.object({
     powerPerLevel: z.number(),
     maxLevel: z.number().int(),
     repairCost: z.object({ damaged: Cost, critical: Cost }),
+    /** Minutes in the Engineering Bay, before the room's efficiency. */
+    repairMinutes: z.object({ damaged: z.number().positive(), critical: z.number().positive() }),
+    buildMinutes: z.number().positive(),
+    /** A critical robot is destroyed this long after it gets home unless a repair has started. */
+    criticalDestroyHours: z.number().positive(),
+    maxTraits: z.number().int().min(1),
+    maxHistory: z.number().int().min(1),
+    memoryCoreInstallCost: Cost,
+    memoryCoreArt: Art.optional(),
   }),
   jumpships: z.object({ repairCostPerPoint: Cost }),
   gacha: z.object({
@@ -111,17 +124,28 @@ export const Balance = z.object({
     unpoweredMinEfficiency: z.number().min(0).max(1),
     // Optional hull sprites for the mothership canvas; without them the hull is drawn as shapes.
     art: z.object({ bow: z.string().regex(/^art\/[a-z0-9_\/-]+\.png$/), stern: z.string().regex(/^art\/[a-z0-9_\/-]+\.png$/) }).optional(),
+    /** Backdrop nebula: always-present base colours plus the colours of today's factions (factions.json nebula). */
+    nebula: z.object({ baseColors: z.array(z.string()), /** How many of today's factions (most locations first) tint the nebula. */ factionsShown: z.number().int().min(1), clouds: z.number().int().min(1), alpha: Range, radius: Range }),
     baseStorageCap: z.number().int().min(0),
     adjacency: z.array(
       z.object({ room: z.string(), neighbour: Id, stat: z.enum(['decodeTime', 'repairCost', 'efficiency']), mult: z.number(), label: z.string() }),
     ),
   }),
   blueprints: z.object({ duplicateSalvage: Cost }),
+  signals: z.object({
+    /** Chance per phase (index = phase - 1) that a phase drops an Exotic Signal. */
+    dropChanceByPhase: z.array(z.number().min(0).max(1)),
+    /** What a signal for an exotic you already own or track turns into. */
+    duplicateSalvage: Cost,
+    /** Icon for an Exotic Signal (encrypted or decoding). */
+    art: Art.optional(),
+  }),
+  /** Local notifications (only while the app is still running in the background). */
+  notifications: z.object({ criticalWarningHours: z.number().nonnegative() }),
   dev: z.object({ timeMultipliers: z.array(z.number().positive()) }),
 });
 
 // Path to a sprite under public/, e.g. "art/weapons/static_lance.png". Optional: without it the placeholder is drawn.
-export const Art = z.string().regex(/^art\/[a-z0-9_\/-]+\.png$/);
 
 const PerLevel = z.array(z.number());
 export const RoomDef = z.object({
@@ -141,6 +165,8 @@ export const RoomDef = z.object({
     dockingBays: PerLevel.optional(),
     storageBonus: PerLevel.optional(),
     decodeHours: PerLevel.optional(),
+    workshopSlots: PerLevel.optional(),
+    signalDecodeHours: PerLevel.optional(),
   }),
   art: Art.optional(),
 });
@@ -157,12 +183,16 @@ export const Faction = z.object({
   id: Id,
   name: z.string(),
   theme: z.string(),
+  /** Free-form tags that modifiers can target with when.factionTag, e.g. "swarm". */
+  tags: z.array(z.string()).default([]),
   color: z.string(),
   elementMultipliers: z.record(z.string(), z.number()),
   threatBehaviour: ThreatBehaviour,
   lootTable: Id,
   rareComponent: Id.nullable(),
   enabled: z.boolean(),
+  /** Nebula colours used on the mothership backdrop while this faction is in the daily rotation. */
+  nebula: z.array(z.string()).min(1),
   art: Art.optional(),
 });
 
@@ -170,6 +200,9 @@ export const Location = z.object({
   id: Id,
   name: z.string(),
   system: z.string(),
+  /** Rough difficulty band shown on the Bridge (1 = easiest). */
+  tier: z.number().int().min(1).default(1),
+  description: z.string().optional(),
   factionRoster: z.array(Id).min(1),
   phaseMinutes: z.number().positive(),
   phaseDifficulty: z.array(z.number().positive()).min(1),
@@ -207,6 +240,16 @@ export const LootTable = z.object({
     .min(1),
 });
 
+/** Moving particle effect drawn over a weapon's sprite (exotics). Styles are drawn in src/render/exoticFx.ts. */
+export const WeaponFx = z.object({
+  style: z.enum(['embers', 'bubbles', 'sparks', 'lightning', 'chain', 'burst', 'notes', 'inward', 'orbit', 'flock', 'rays', 'rings', 'bounce']),
+  colors: z.array(z.string().regex(/^#[0-9a-fA-F]{6}$/)).min(1),
+  /** Particle count multiplier. */
+  density: z.number().positive().optional(),
+  /** Animation speed multiplier. */
+  speed: z.number().positive().optional(),
+});
+
 export const WeaponDef = z.object({
   id: Id,
   name: z.string(),
@@ -216,6 +259,9 @@ export const WeaponDef = z.object({
   baseDamage: z.number().positive(),
   faction: Id.nullable(),
   intrinsicPerk: Id.nullable(),
+  /** Lore line shown with the weapon. */
+  flavor: z.string().optional(),
+  fx: WeaponFx.optional(),
   art: Art.optional(),
 });
 
@@ -239,6 +285,29 @@ export const Chassis = z.object({
   color: z.string(),
   // Variants: each robot picks one from its uid, so a squad of the same chassis still looks mixed.
   art: z.array(Art).optional(),
+});
+
+/** How a robot earns a trait. Checked when it gets home from a run. */
+export const TraitEarn = z.discriminatedUnion('type', [
+  // Came home not critical from a run against this faction that reached this Threat.
+  z.object({ type: z.literal('survivedThreat'), faction: Id, threatMin: z.number(), count: z.number().int().min(1) }),
+  // Came home with the hold at cargo capacity.
+  z.object({ type: z.literal('fullHoldExtracts'), count: z.number().int().min(1) }),
+  // The only robot in a squad of 2+ that did not come home critical.
+  z.object({ type: z.literal('lastStanding'), count: z.number().int().min(1) }),
+  // Runs finished carrying a weapon of this element.
+  z.object({ type: z.literal('runsWithElement'), element: Id, count: z.number().int().min(1) }),
+]);
+
+export const Trait = z.object({
+  id: Id,
+  name: z.string(),
+  description: z.string(),
+  color: z.string(),
+  enabled: z.boolean(),
+  earn: TraitEarn,
+  modifiers: z.array(Modifier),
+  art: Art.optional(),
 });
 
 export const JumpshipClass = z.object({ id: Id, name: z.string(), modifiers: z.array(Modifier) });
@@ -271,7 +340,12 @@ export const DivertEvent = z.object({
   id: Id,
   name: z.string(),
   weight: z.number().positive(),
+  /** Only offered against these factions (omit = any). */
+  factions: z.array(Id).optional(),
+  /** Only offered at this phase or deeper. */
+  minPhase: z.number().int().min(1).optional(),
   text: z.string(),
+  art: Art.optional(),
   outcomes: z
     .array(
       z.object({
@@ -280,6 +354,10 @@ export const DivertEvent = z.object({
         threat: z.number().optional(),
         loot: z.object({ table: z.string(), rolls: z.number().int().min(0) }).optional(),
         robotDamageChance: z.number().min(0).max(1).optional(),
+        /** Jumpship durability lost. */
+        durability: z.number().optional(),
+        /** Chance the outcome recovers an Exotic Signal. */
+        signalChance: z.number().min(0).max(1).optional(),
       }),
     )
     .min(1),
@@ -292,6 +370,47 @@ export const LogTemplate = z.object({
   outcome: LogOutcome,
   text: z.string(),
 });
+
+/** One breadcrumb step: an expedition condition checked when the squad gets home. */
+export const SignalStep = z.object({
+  /** Location id, or "any". */
+  location: z.string(),
+  /** Faction id, or "any". */
+  faction: z.string(),
+  minPhase: z.number().int().min(1),
+  /** At least one robot must carry a weapon of this element. */
+  element: Id.optional(),
+  /** The run must not end in forced extraction. */
+  noForced: z.boolean().optional(),
+  /** Fragment text revealed when the step is completed. */
+  fragment: z.string(),
+});
+
+export const SignalChain = z.object({
+  /** Exotic weapon id, or "*" for the chain used by any exotic without its own. */
+  weapon: z.string(),
+  name: z.string(),
+  intro: z.string(),
+  steps: z.array(SignalStep).min(1),
+});
+
+/** A sound hook. `file` (under public/) wins when present; otherwise a tiny synth blip plays as a placeholder. */
+export const SoundDef = z.object({
+  file: z.string().optional(),
+  synth: z.object({
+    wave: z.enum(['sine', 'square', 'sawtooth', 'triangle']),
+    /** Frequencies in Hz; 0 is a rest. */
+    notes: z.array(z.number().nonnegative()).min(1),
+    noteMs: z.number().positive(),
+    gain: z.number().min(0).max(1),
+  }),
+  /** Vibration pattern in ms (Android). */
+  vibrate: z.array(z.number().int().nonnegative()).optional(),
+});
+export const SoundId = z.enum([
+  'tap', 'launch', 'commsOpen', 'returnHome', 'forced', 'pullCommon', 'pullRare', 'pullLegendary', 'pullExotic',
+  'traitEarned', 'robotDestroyed', 'signalStep', 'signalUnlocked', 'jobDone', 'error',
+]);
 
 export const NameParts = z.object({ prefixes: z.array(z.string()).min(1), numbers: Range });
 
@@ -313,10 +432,17 @@ export type Location = z.infer<typeof Location>;
 export type Material = z.infer<typeof Material>;
 export type LootTable = z.infer<typeof LootTable>;
 export type WeaponDef = z.infer<typeof WeaponDef>;
+export type WeaponFx = z.infer<typeof WeaponFx>;
 export type Perk = z.infer<typeof Perk>;
 export type RoomDef = z.infer<typeof RoomDef>;
 export type Blueprint = z.infer<typeof Blueprint>;
 export type Chassis = z.infer<typeof Chassis>;
+export type Trait = z.infer<typeof Trait>;
+export type SignalStep = z.infer<typeof SignalStep>;
+export type SignalChain = z.infer<typeof SignalChain>;
+export type SoundDef = z.infer<typeof SoundDef>;
+export type SoundId = z.infer<typeof SoundId>;
+export type TraitEarn = z.infer<typeof TraitEarn>;
 export type JumpshipClass = z.infer<typeof JumpshipClass>;
 export type JumpshipDef = z.infer<typeof JumpshipDef>;
 export type DivertEvent = z.infer<typeof DivertEvent>;
