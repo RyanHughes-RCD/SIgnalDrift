@@ -177,6 +177,7 @@
   },
   {
     "id": "ember_scattergun",
+    "art": "art/weapons/ember_scattergun.png",
     "name": "Ember Scattergun",
     "element": "thermal",
     "rarity": "common",
@@ -187,6 +188,7 @@
   },
   {
     "id": "torchline_auto",
+    "art": "art/weapons/torchline_auto.png",
     "name": "Torchline Autorifle",
     "element": "thermal",
     "rarity": "common",
@@ -197,6 +199,7 @@
   },
   {
     "id": "flarewick_pistol",
+    "art": "art/weapons/flarewick_pistol.png",
     "name": "Flarewick Pistol",
     "element": "thermal",
     "rarity": "common",
@@ -207,6 +210,7 @@
   },
   {
     "id": "hymn_driver",
+    "art": "art/weapons/hymn_driver.png",
     "name": "Hymn Driver",
     "element": "kinetic",
     "rarity": "common",
@@ -217,6 +221,7 @@
   },
   {
     "id": "cantor_slugger",
+    "art": "art/weapons/cantor_slugger.png",
     "name": "Cantor Slugger",
     "element": "kinetic",
     "rarity": "common",
@@ -227,6 +232,7 @@
   },
   {
     "id": "litany_smg",
+    "art": "art/weapons/litany_smg.png",
     "name": "Litany SMG",
     "element": "kinetic",
     "rarity": "common",
@@ -237,6 +243,7 @@
   },
   {
     "id": "hush_carbine",
+    "art": "art/weapons/hush_carbine.png",
     "name": "Hush Carbine",
     "element": "void",
     "rarity": "common",
@@ -247,6 +254,7 @@
   },
   {
     "id": "null_scatter",
+    "art": "art/weapons/null_scatter.png",
     "name": "Null Scatter",
     "element": "void",
     "rarity": "common",
@@ -257,6 +265,7 @@
   },
   {
     "id": "murk_pistol",
+    "art": "art/weapons/murk_pistol.png",
     "name": "Murk Pistol",
     "element": "void",
     "rarity": "common",
@@ -267,6 +276,7 @@
   },
   {
     "id": "mandible_shotgun",
+    "art": "art/weapons/mandible_shotgun.png",
     "name": "Mandible Shotgun",
     "element": "acid",
     "rarity": "common",
@@ -277,6 +287,7 @@
   },
   {
     "id": "relay_autorifle",
+    "art": "art/weapons/relay_autorifle.png",
     "name": "Relay Autorifle",
     "element": "arc",
     "rarity": "common",
@@ -287,6 +298,7 @@
   },
   {
     "id": "tinder_smg",
+    "art": "art/weapons/tinder_smg.png",
     "name": "Tinder SMG",
     "element": "thermal",
     "rarity": "common",
@@ -297,6 +309,7 @@
   },
   {
     "id": "rivet_driver",
+    "art": "art/weapons/rivet_driver.png",
     "name": "Rivet Driver",
     "element": "kinetic",
     "rarity": "common",
@@ -307,6 +320,7 @@
   },
   {
     "id": "longshot_mk2",
+    "art": "art/weapons/longshot_mk2.png",
     "name": "Longshot Mk II",
     "element": "kinetic",
     "rarity": "common",
@@ -317,6 +331,7 @@
   },
   {
     "id": "glim_pistol",
+    "art": "art/weapons/glim_pistol.png",
     "name": "Glim Pistol",
     "element": "arc",
     "rarity": "common",
@@ -327,6 +342,7 @@
   },
   {
     "id": "brine_autorifle",
+    "art": "art/weapons/brine_autorifle.png",
     "name": "Brine Autorifle",
     "element": "acid",
     "rarity": "common",
@@ -337,6 +353,7 @@
   },
   {
     "id": "dusk_repeater",
+    "art": "art/weapons/dusk_repeater.png",
     "name": "Dusk Repeater",
     "element": "void",
     "rarity": "common",
@@ -347,6 +364,7 @@
   },
   {
     "id": "cinder_lobber",
+    "art": "art/weapons/cinder_lobber.png",
     "name": "Cinder Lobber",
     "element": "thermal",
     "rarity": "common",
@@ -357,6 +375,7 @@
   },
   {
     "id": "pilot_light",
+    "art": "art/weapons/pilot_light.png",
     "name": "Pilot Light",
     "element": "thermal",
     "rarity": "common",
@@ -367,6 +386,7 @@
   },
   {
     "id": "sinkhole_launcher",
+    "art": "art/weapons/sinkhole_launcher.png",
     "name": "Sinkhole Launcher",
     "element": "void",
     "rarity": "common",
@@ -377,6 +397,7 @@
   },
   {
     "id": "static_needle",
+    "art": "art/weapons/static_needle.png",
     "name": "Static Needle",
     "element": "arc",
     "rarity": "common",
@@ -387,6 +408,7 @@
   },
   {
     "id": "brassjaw_revolver",
+    "art": "art/weapons/brassjaw_revolver.png",
     "name": "Brassjaw Revolver",
     "element": "kinetic",
     "rarity": "common",
@@ -397,6 +419,7 @@
   },
   {
     "id": "slagstorm",
+    "art": "art/weapons/slagstorm.png",
     "name": "Slagstorm",
     "element": "thermal",
     "rarity": "rare",
@@ -407,6 +430,7 @@
   },
   {
     "id": "boarding_breacher",
+    "art": "art/weapons/boarding_breacher.png",
     "name": "Boarding Breacher",
     "element": "thermal",
     "rarity": "rare",
@@ -417,6 +441,7 @@
   },
   {
     "id": "requiem_rail",
+    "art": "art/weapons/requiem_rail.png",
     "name": "Requiem Rail",
     "element": "kinetic",
     "rarity": "rare",
@@ -427,6 +452,7 @@
   },
   {
     "id": "psalm_repeater",
+    "art": "art/weapons/psalm_repeater.png",
     "name": "Psalm Repeater",
     "element": "kinetic",
     "rarity": "rare",
@@ -437,6 +463,7 @@
   },
   {
     "id": "eventide",
+    "art": "art/weapons/eventide.png",
     "name": "Eventide",
     "element": "void",
     "rarity": "rare",
@@ -447,6 +474,7 @@
   },
   {
     "id": "gloam_swarmer",
+    "art": "art/weapons/gloam_swarmer.png",
     "name": "Gloam Swarmer",
     "element": "void",
     "rarity": "rare",
@@ -457,6 +485,7 @@
   },
   {
     "id": "chitin_shredder",
+    "art": "art/weapons/chitin_shredder.png",
     "name": "Chitin Shredder",
     "element": "acid",
     "rarity": "rare",
@@ -467,6 +496,7 @@
   },
   {
     "id": "capacitor_scattergun",
+    "art": "art/weapons/capacitor_scattergun.png",
     "name": "Capacitor Scattergun",
     "element": "arc",
     "rarity": "rare",
@@ -477,6 +507,7 @@
   },
   {
     "id": "kiln_rifle",
+    "art": "art/weapons/kiln_rifle.png",
     "name": "Kiln Rifle",
     "element": "thermal",
     "rarity": "rare",
@@ -487,6 +518,7 @@
   },
   {
     "id": "ironclad_slugger",
+    "art": "art/weapons/ironclad_slugger.png",
     "name": "Ironclad Slugger",
     "element": "kinetic",
     "rarity": "rare",
@@ -497,6 +529,7 @@
   },
   {
     "id": "quietus",
+    "art": "art/weapons/quietus.png",
     "name": "Quietus",
     "element": "void",
     "rarity": "rare",
@@ -507,6 +540,7 @@
   },
   {
     "id": "thunderclap",
+    "art": "art/weapons/thunderclap.png",
     "name": "Thunderclap",
     "element": "arc",
     "rarity": "rare",
@@ -517,6 +551,7 @@
   },
   {
     "id": "etchmark",
+    "art": "art/weapons/etchmark.png",
     "name": "Etchmark",
     "element": "acid",
     "rarity": "rare",
@@ -527,6 +562,7 @@
   },
   {
     "id": "wrecking_lobber",
+    "art": "art/weapons/wrecking_lobber.png",
     "name": "Wrecking Lobber",
     "element": "kinetic",
     "rarity": "rare",
@@ -537,6 +573,7 @@
   },
   {
     "id": "ashwake_ensign",
+    "art": "art/weapons/ashwake_ensign.png",
     "name": "Ashwake Ensign",
     "element": "thermal",
     "rarity": "legendary",
@@ -547,6 +584,7 @@
   },
   {
     "id": "last_hymn",
+    "art": "art/weapons/last_hymn.png",
     "name": "Last Hymn",
     "element": "kinetic",
     "rarity": "legendary",
@@ -557,6 +595,7 @@
   },
   {
     "id": "nightfall_engine",
+    "art": "art/weapons/nightfall_engine.png",
     "name": "Nightfall Engine",
     "element": "void",
     "rarity": "legendary",
@@ -567,6 +606,7 @@
   },
   {
     "id": "crucible",
+    "art": "art/weapons/crucible.png",
     "name": "Crucible",
     "element": "thermal",
     "rarity": "legendary",
@@ -577,6 +617,7 @@
   },
   {
     "id": "dead_reckoning",
+    "art": "art/weapons/dead_reckoning.png",
     "name": "Dead Reckoning",
     "element": "kinetic",
     "rarity": "legendary",
@@ -587,6 +628,7 @@
   },
   {
     "id": "vesper",
+    "art": "art/weapons/vesper.png",
     "name": "Vesper",
     "element": "void",
     "rarity": "legendary",
@@ -597,6 +639,7 @@
   },
   {
     "id": "wildfork",
+    "art": "art/weapons/wildfork.png",
     "name": "Wildfork",
     "element": "arc",
     "rarity": "exotic",
@@ -607,6 +650,7 @@
   },
   {
     "id": "red_tithe",
+    "art": "art/weapons/red_tithe.png",
     "name": "Red Tithe",
     "element": "thermal",
     "rarity": "exotic",
@@ -617,6 +661,7 @@
   },
   {
     "id": "cantors_verse",
+    "art": "art/weapons/cantors_verse.png",
     "name": "Cantor's Verse",
     "element": "kinetic",
     "rarity": "exotic",
@@ -627,6 +672,7 @@
   },
   {
     "id": "eclipse_mouth",
+    "art": "art/weapons/eclipse_mouth.png",
     "name": "Eclipse Mouth",
     "element": "void",
     "rarity": "exotic",
@@ -637,6 +683,7 @@
   },
   {
     "id": "lodestar",
+    "art": "art/weapons/lodestar.png",
     "name": "Lodestar",
     "element": "kinetic",
     "rarity": "exotic",

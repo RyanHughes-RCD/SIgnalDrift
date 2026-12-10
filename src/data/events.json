@@ -169,6 +169,7 @@
   },
   {
     "id": "ransom_beacon",
+    "art": "art/events/ransom_beacon.png",
     "name": "Ransom Beacon",
     "weight": 2,
     "factions": [
@@ -195,6 +196,7 @@
   },
   {
     "id": "singing_vault",
+    "art": "art/events/singing_vault.png",
     "name": "Singing Vault",
     "weight": 2,
     "factions": [
@@ -227,6 +229,7 @@
   },
   {
     "id": "lightless_pocket",
+    "art": "art/events/lightless_pocket.png",
     "name": "Lightless Pocket",
     "weight": 2,
     "factions": [

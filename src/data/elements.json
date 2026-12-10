@@ -1,7 +1,7 @@
 [
   {"id": "arc", "art": "art/elements/arc.png", "name": "Arc", "color": "#cfe8ff"},
   {"id": "acid", "art": "art/elements/acid.png", "name": "Acid", "color": "#7cff4f"},
-  {"id": "thermal", "name": "Thermal", "color": "#ff7a3d"},
-  {"id": "void", "name": "Void", "color": "#a77bff"},
-  {"id": "kinetic", "name": "Kinetic", "color": "#e8e0c8"}
+  {"id": "thermal", "art": "art/elements/thermal.png", "name": "Thermal", "color": "#ff7a3d"},
+  {"id": "void", "art": "art/elements/void.png", "name": "Void", "color": "#a77bff"},
+  {"id": "kinetic", "art": "art/elements/kinetic.png", "name": "Kinetic", "color": "#e8e0c8"}
 ]

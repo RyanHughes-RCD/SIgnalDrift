@@ -110,6 +110,7 @@
   },
   {
     "id": "ember_veteran",
+    "art": "art/traits/ember_veteran.png",
     "name": "Ember Veteran",
     "description": "Finished 5 runs carrying a Thermal weapon. Runs hot.",
     "color": "#ff7a3d",
@@ -132,6 +133,7 @@
   },
   {
     "id": "static_sighted",
+    "art": "art/traits/static_sighted.png",
     "name": "Static-Sighted",
     "description": "Came home from a Hollow run at Threat 60+. Sees them coming.",
     "color": "#a77bff",
