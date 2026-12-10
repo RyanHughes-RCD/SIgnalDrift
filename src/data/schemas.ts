@@ -181,6 +181,8 @@ export const RoomDef = z.object({
     decodeHours: PerLevel.optional(),
     workshopSlots: PerLevel.optional(),
     signalDecodeHours: PerLevel.optional(),
+    /** Trophy Deck: how many exotics can be on display. */
+    trophySlots: PerLevel.optional(),
   }),
   art: Art.optional(),
 });
@@ -275,6 +277,8 @@ export const WeaponDef = z.object({
   intrinsicPerk: Id.nullable(),
   /** Lore line shown with the weapon. */
   flavor: z.string().optional(),
+  /** Exotics: the fleet-wide bonus this weapon gives while on display in the Trophy Deck. */
+  trophy: z.array(Modifier).optional(),
   fx: WeaponFx.optional(),
   art: Art.optional(),
 });

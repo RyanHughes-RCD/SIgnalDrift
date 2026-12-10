@@ -5,6 +5,7 @@ import type { SaveState, Robot } from '../state/types';
 import { applyMods, matches, type ModContext } from './modifiers';
 import { weaponPowerMult } from './weapons';
 import { traitMods } from './engineering';
+import { trophyMods } from './trophies';
 
 export interface RobotPower {
   uid: string;
@@ -54,7 +55,8 @@ export function squadStats(
   const squadSize = robots.length;
   const { balance } = data;
 
-  const shipMods: Modifier[] = [...cls.modifiers, ...shipDef.affinity, ...(opts.incursion ? data.balance.incursion.modifiers : [])];
+  // Trophy Deck bonuses apply to every squad, like the ship's own; Incursion modifiers only against that faction.
+  const shipMods: Modifier[] = [...cls.modifiers, ...shipDef.affinity, ...trophyMods(data, state), ...(opts.incursion ? data.balance.incursion.modifiers : [])];
   // Squad-wide (non-power) modifiers. Robot-sourced ones are resolved against that robot's context first.
   const allMods: Modifier[] = [...shipMods];
   let cargoBase = shipDef.cargo;
