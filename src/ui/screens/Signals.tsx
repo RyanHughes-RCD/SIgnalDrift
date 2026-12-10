@@ -132,7 +132,7 @@ export function Signals() {
           </Card>
         );
       })}
-      <h2>Choir Archive ({state.lore.length}/{data.lore.size})</h2>
+      <h2>{data.balance.signals.archiveArt && <img class="sprite pixel" src={artUrl(data.balance.signals.archiveArt)} width={24} height={24} alt="" draggable={false} style={{ verticalAlign: 'middle', marginRight: 6 }} />}Choir Archive ({state.lore.length}/{data.lore.size})</h2>
       {state.lore.length === 0 && <Card><div class="small muted">Nothing yet. The Choir sometimes sings into your comms during runs against them.</div></Card>}
       {state.lore.map((id) => {
         const l = data.lore.get(id);

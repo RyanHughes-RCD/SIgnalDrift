@@ -144,6 +144,8 @@ export const Balance = z.object({
     duplicateSalvage: Cost,
     /** Icon for an Exotic Signal (encrypted or decoding). */
     art: Art.optional(),
+    /** Icon for the Choir Archive (lore) list. */
+    archiveArt: Art.optional(),
   }),
   /** Local notifications (only while the app is still running in the background). */
   notifications: z.object({ criticalWarningHours: z.number().nonnegative() }),
@@ -151,9 +153,11 @@ export const Balance = z.object({
   /** Show the "export a backup" card on the ship after this many real days without an export. */
   backupReminderDays: z.number().positive(),
   /** Star systems: the mothership sits in one; the Bridge's jumpRange sets how many links away squads can launch. */
-  starMap: z.object({ startSystem: z.string(), links: z.record(z.string(), z.array(z.string())), jumpCost: Cost }),
+  starMap: z.object({ art: Art.optional(), startSystem: z.string(), links: z.record(z.string(), z.array(z.string())), jumpCost: Cost }),
   /** The Static: spreads to one node every few days; contested nodes are harder and pay better, and the faction lives only there. */
   static: z.object({
+    /** Badge for contested (Static) sectors. */
+    art: Art.optional(),
     enabled: z.boolean(),
     /** The faction that holds every contested node and appears nowhere else. */
     faction: Id,
@@ -168,6 +172,8 @@ export const Balance = z.object({
   }),
   /** Weekly Incursion: one faction per week is boosted across several locations, with a premium banner. */
   incursion: z.object({
+    /** Badge for the Weekly Incursion. */
+    art: Art.optional(),
     enabled: z.boolean(),
     /** 0 = Sunday, 1 = Monday. The Incursion changes at the rotation reset on this day. */
     weekStartsOn: z.number().int().min(0).max(6),
