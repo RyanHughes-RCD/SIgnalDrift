@@ -124,5 +124,140 @@
     "rarity": "rare",
     "faction": null,
     "color": "#c8a6ff"
+  },
+  {
+    "id": "riveted_plating",
+    "art": "art/materials/riveted_plating.png",
+    "name": "Riveted Plating",
+    "kind": "material",
+    "rarity": "common",
+    "faction": "raiders",
+    "color": "#c8743a"
+  },
+  {
+    "id": "contraband",
+    "art": "art/materials/contraband.png",
+    "name": "Contraband",
+    "kind": "material",
+    "rarity": "rare",
+    "faction": "raiders",
+    "color": "#ff5e3d"
+  },
+  {
+    "id": "targeting_chip",
+    "art": "art/materials/targeting_chip.png",
+    "name": "Stolen Targeting Chip",
+    "kind": "material",
+    "rarity": "rare",
+    "faction": "raiders",
+    "color": "#ffb03d"
+  },
+  {
+    "id": "ashwake_warbanner",
+    "art": "art/materials/ashwake_warbanner.png",
+    "name": "Ashwake Warbanner",
+    "kind": "component",
+    "rarity": "exotic",
+    "faction": "raiders",
+    "color": "#ff3d1f"
+  },
+  {
+    "id": "cache_raiders",
+    "art": "art/caches/cache_raiders.png",
+    "name": "Raider Strongbox",
+    "kind": "cache",
+    "rarity": "rare",
+    "faction": "raiders",
+    "color": "#ff8a3d"
+  },
+  {
+    "id": "hymn_glass",
+    "art": "art/materials/hymn_glass.png",
+    "name": "Hymn Glass",
+    "kind": "material",
+    "rarity": "common",
+    "faction": "choir",
+    "color": "#e6ccff"
+  },
+  {
+    "id": "resonant_filament",
+    "art": "art/materials/resonant_filament.png",
+    "name": "Resonant Filament",
+    "kind": "material",
+    "rarity": "rare",
+    "faction": "choir",
+    "color": "#c48cff"
+  },
+  {
+    "id": "memory_seed",
+    "art": "art/materials/memory_seed.png",
+    "name": "Choir Memory Seed",
+    "kind": "material",
+    "rarity": "rare",
+    "faction": "choir",
+    "color": "#ff9ae6"
+  },
+  {
+    "id": "cantor_heart",
+    "art": "art/materials/cantor_heart.png",
+    "name": "Cantor Heart",
+    "kind": "component",
+    "rarity": "exotic",
+    "faction": "choir",
+    "color": "#fff0ff"
+  },
+  {
+    "id": "cache_choir",
+    "art": "art/caches/cache_choir.png",
+    "name": "Choir Reliquary",
+    "kind": "cache",
+    "rarity": "rare",
+    "faction": "choir",
+    "color": "#d9a8ff"
+  },
+  {
+    "id": "static_ash",
+    "art": "art/materials/static_ash.png",
+    "name": "Static Ash",
+    "kind": "material",
+    "rarity": "common",
+    "faction": "hollow",
+    "color": "#6e6e8a"
+  },
+  {
+    "id": "void_pearl",
+    "art": "art/materials/void_pearl.png",
+    "name": "Void Pearl",
+    "kind": "material",
+    "rarity": "rare",
+    "faction": "hollow",
+    "color": "#4a3dff"
+  },
+  {
+    "id": "null_thread",
+    "art": "art/materials/null_thread.png",
+    "name": "Null Thread",
+    "kind": "material",
+    "rarity": "rare",
+    "faction": "hollow",
+    "color": "#9a9ad8"
+  },
+  {
+    "id": "hollow_eye",
+    "art": "art/materials/hollow_eye.png",
+    "name": "Hollow Eye",
+    "kind": "component",
+    "rarity": "exotic",
+    "faction": "hollow",
+    "color": "#1a1a2e"
+  },
+  {
+    "id": "cache_hollow",
+    "art": "art/caches/cache_hollow.png",
+    "name": "Hollow Cache",
+    "kind": "cache",
+    "rarity": "rare",
+    "faction": "hollow",
+    "color": "#8a8aa8"
   }
 ]

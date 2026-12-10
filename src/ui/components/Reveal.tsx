@@ -3,6 +3,7 @@ import { useEffect, useState } from 'preact/hooks';
 import type { GameData } from '../../data';
 import type { PullResult } from '../../core/gacha';
 import { RARITIES } from '../../core/gacha';
+import { WeaponIcon } from './WeaponIcon';
 import { Sprite } from './Sprite';
 import { ElementTag, RarityTag } from './bits';
 import { sfx } from '../../platform/sfx';
@@ -59,12 +60,13 @@ export function Reveal({ data, results, cacheColor, cacheArt, reduceMotion, onCl
               return (
                 <div class={`reveal-card rarity-${r.rarity}`} key={i}>
                   <RarityTag rarity={r.rarity} />
-                  {w.art && <Sprite kind="item" color="#9fb3c8" size={48} art={w.art} alt={w.name} />}
+                  <WeaponIcon data={data} def={w} size={48} />
                   <div class="wname">{w.name}</div>
+                  {w.flavor && r.rarity === 'exotic' && <div class="tiny weapon-flavor">{w.flavor}</div>}
                   <div><ElementTag data={data} id={w.element} /> {r.featured && <span class="tag" style={{ color: 'var(--warn)' }}>featured</span>}</div>
                   <div class="tiny" style={{ marginTop: 6 }}>
                     {r.outcome === 'new' && (r.copies > 1 ? <span class="muted">Copy #{r.copies} (shard it in the Hold)</span> : <span class="good">New weapon</span>)}
-                    {r.outcome === 'signal' && <span style={{ color: 'var(--exotic)' }}>Exotic Signal acquired</span>}
+                    {r.outcome === 'signal' && <span class="row gap" style={{ color: 'var(--exotic)', justifyContent: 'center' }}>{data.balance.signals.art && <Sprite kind="item" color="#ffd34d" size={24} art={data.balance.signals.art} />}Exotic Signal acquired</span>}
                   </div>
                 </div>
               );

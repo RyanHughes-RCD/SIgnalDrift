@@ -1,4 +1,5 @@
 import { useRef } from 'preact/hooks';
+import { artUrl } from '../components/Sprite';
 import { useGame } from '../hooks';
 import { go } from '../router';
 import { store } from '../../state/store';
@@ -72,6 +73,7 @@ export function ExpeditionScreen({ id }: { id: string }) {
         {exp.log.map((l, idx) => ({ l, idx })).reverse().map(({ l, idx }) => (
           <div key={idx} class={`${l.tone ?? ''} ${idx >= seenLog.current ? 'fresh' : ''}`}>
             <span class="t">{clockTime(l.at)}</span>
+            {l.art && <img class="sprite pixel log-art" src={artUrl(l.art)} width={32} height={32} alt="" draggable={false} />}
             {l.text}
           </div>
         ))}

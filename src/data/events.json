@@ -1,6 +1,7 @@
 [
   {
     "id": "salvage_cache",
+    "art": "art/events/salvage_cache.png",
     "name": "Salvage Cache",
     "weight": 3,
     "text": "Sensors ping a drifting supply pod off the main route.",
@@ -23,6 +24,7 @@
   },
   {
     "id": "ambush",
+    "art": "art/events/ambush.png",
     "name": "Ambush",
     "weight": 2,
     "text": "A patrol cuts across your vector. Engage or be engaged.",
@@ -47,6 +49,7 @@
   },
   {
     "id": "distress_beacon",
+    "art": "art/events/distress_beacon.png",
     "name": "Distress Beacon",
     "weight": 2,
     "text": "A weak distress call repeats on an old frequency.",
@@ -69,6 +72,7 @@
   },
   {
     "id": "brood_nest",
+    "art": "art/events/brood_nest.png",
     "name": "Brood Nest",
     "weight": 2,
     "factions": [
@@ -97,6 +101,7 @@
   },
   {
     "id": "concord_relay",
+    "art": "art/events/concord_relay.png",
     "name": "Concord Relay",
     "weight": 2,
     "factions": [
@@ -118,6 +123,7 @@
   },
   {
     "id": "derelict_jumpship",
+    "art": "art/events/derelict_jumpship.png",
     "name": "Derelict Jumpship",
     "weight": 2,
     "text": "A jumpship hull tumbles past, running lights long dead.",
@@ -142,6 +148,7 @@
   },
   {
     "id": "static_echo",
+    "art": "art/events/static_echo.png",
     "name": "Static Echo",
     "weight": 1,
     "minPhase": 3,
@@ -157,6 +164,93 @@
         "chance": 0.5,
         "text": "The static resolves into a scream. Every hostile in range turns to look.",
         "threat": 18
+      }
+    ]
+  },
+  {
+    "id": "ransom_beacon",
+    "art": "art/events/ransom_beacon.png",
+    "name": "Ransom Beacon",
+    "weight": 2,
+    "factions": [
+      "raiders"
+    ],
+    "text": "A Raider skiff hails the squad, offering to sell back cargo they stole last week.",
+    "outcomes": [
+      {
+        "chance": 0.6,
+        "text": "The deal is real. The crates are dented but full.",
+        "threat": 4,
+        "loot": {
+          "table": "raiders",
+          "rolls": 2
+        }
+      },
+      {
+        "chance": 0.4,
+        "text": "The skiff was bait. Three gunboats drop out of the dark.",
+        "threat": 14,
+        "robotDamageChance": 0.15
+      }
+    ]
+  },
+  {
+    "id": "singing_vault",
+    "art": "art/events/singing_vault.png",
+    "name": "Singing Vault",
+    "weight": 2,
+    "factions": [
+      "choir"
+    ],
+    "minPhase": 2,
+    "text": "A sealed Choir vault hums a chord the squad's processors almost understand.",
+    "outcomes": [
+      {
+        "chance": 0.5,
+        "text": "The squad hums back. The vault opens.",
+        "threat": 8,
+        "loot": {
+          "table": "choir",
+          "rolls": 3
+        }
+      },
+      {
+        "chance": 0.3,
+        "text": "Wrong note. Every Choir unit in range wakes up.",
+        "threat": 16
+      },
+      {
+        "chance": 0.2,
+        "text": "Inside, one verse repeats on a loop, carrying a signal.",
+        "threat": 10,
+        "signalChance": 0.2
+      }
+    ]
+  },
+  {
+    "id": "lightless_pocket",
+    "art": "art/events/lightless_pocket.png",
+    "name": "Lightless Pocket",
+    "weight": 2,
+    "factions": [
+      "hollow"
+    ],
+    "text": "Sensors find a pocket of space where light simply stops. Something glints inside.",
+    "outcomes": [
+      {
+        "chance": 0.5,
+        "text": "The squad dives in and out again before the dark notices.",
+        "threat": 10,
+        "loot": {
+          "table": "hollow",
+          "rolls": 2
+        }
+      },
+      {
+        "chance": 0.5,
+        "text": "The dark notices. The jumpship's hull frosts over.",
+        "threat": 20,
+        "durability": 8
       }
     ]
   }

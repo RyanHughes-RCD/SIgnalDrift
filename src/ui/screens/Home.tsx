@@ -2,7 +2,8 @@ import { QuestTracker } from './Signals';
 import { useGame } from '../hooks';
 import { go } from '../router';
 import { useState } from 'preact/hooks';
-import { MothershipCanvas } from '../../render/MothershipCanvas';
+import { MothershipCanvas, nebulaStyleFor } from '../../render/MothershipCanvas';
+import { todaysRotation } from '../../core/expedition';
 import { store } from '../../state/store';
 import type { Route } from '../router';
 import { Cost } from '../components/bits';
@@ -120,6 +121,7 @@ export function Home() {
         targets={targets}
         planetColor={firstLoc?.planet.color}
         planetArt={firstLoc?.art}
+        nebula={nebulaStyleFor(data, todaysRotation(data, state, now).rotation)}
         reduceMotion={state.settings.reduceMotion}
         onTap={onTap}
         onLongPress={onLongPress}

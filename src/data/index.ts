@@ -157,6 +157,9 @@ function crossCheck(d: GameData) {
     for (const m of mods) {
       need(d.elements, m.when?.element, where, 'element');
       need(d.factions, m.when?.faction, where, 'faction');
+      const tag = m.when?.factionTag;
+      if (tag !== undefined && ![...d.factions.values()].some((f) => f.tags.includes(tag)))
+        errors.push(`${where}: no faction has the tag "${tag}"`);
     }
   };
   const phases = d.balance.expedition.maxPhases;
@@ -214,6 +217,9 @@ function crossCheck(d: GameData) {
     c.steps.forEach((st, i) => {
       if (st.location !== 'any') need(d.locations, st.location, `${where}.steps[${i}].location`, 'location');
       if (st.faction !== 'any') need(d.factions, st.faction, `${where}.steps[${i}].faction`, 'faction');
+      const stepLoc = d.locations.get(st.location);
+      if (stepLoc && st.faction !== 'any' && !stepLoc.factionRoster.includes(st.faction))
+        errors.push(`${where}.steps[${i}]: ${st.faction} never appears at ${st.location}`);
       need(d.elements, st.element, `${where}.steps[${i}].element`, 'element');
       if (st.minPhase > d.balance.expedition.maxPhases) errors.push(`${where}.steps[${i}].minPhase is deeper than maxPhases`);
     });
