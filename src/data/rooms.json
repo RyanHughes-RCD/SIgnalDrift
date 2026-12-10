@@ -319,19 +319,41 @@
       1
     ],
     "unique": true,
-    "enabled": false,
+    "enabled": true,
     "color": "#ffd34d",
-    "description": "Displays exotics for small passive bonuses (later).",
+    "description": "Displays exotic weapons you own. Each one on display gives the whole fleet its small trophy bonus.",
     "costs": [
       {
         "scrap": 300,
         "credits": 1500
+      },
+      {
+        "scrap": 600,
+        "credits": 4000,
+        "logic_core": 10,
+        "chitin_plating": 10
+      },
+      {
+        "scrap": 1200,
+        "credits": 9000,
+        "logic_core": 25,
+        "chitin_plating": 25,
+        "concord_prime_core": 1,
+        "brood_queen_sac": 1
       }
     ],
     "power": [
-      2
+      2,
+      3,
+      4
     ],
-    "effects": {}
+    "effects": {
+      "trophySlots": [
+        4,
+        8,
+        12
+      ]
+    }
   },
   {
     "id": "sensor_array",

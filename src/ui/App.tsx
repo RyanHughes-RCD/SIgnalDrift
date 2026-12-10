@@ -13,6 +13,7 @@ import { Settings } from './screens/Settings';
 import { Decryption } from './screens/Decryption';
 import { Hangar } from './screens/Hangar';
 import { Signals } from './screens/Signals';
+import { Trophies } from './screens/Trophies';
 import { dayKeyFor } from '../core/rotation';
 
 const TOP_MATERIALS = ['credits', 'scrap', 'cache_brood', 'cache_concord'];
@@ -46,10 +47,11 @@ export function App() {
     case 'decrypt': screen = <Decryption />; break;
     case 'hangar': screen = <Hangar />; break;
     case 'signals': screen = <Signals />; break;
+    case 'trophies': screen = <Trophies />; break;
   }
 
   const tab = (name: Route['name'], label: string, badge?: number) => (
-    <button class={r.name === name || (name === 'bridge' && r.name === 'squad') || (name === 'home' && (r.name === 'expedition' || r.name === 'hangar')) || (name === 'bridge' && r.name === 'signals') ? 'on' : ''} onClick={() => go({ name } as Route)}>
+    <button class={r.name === name || (name === 'bridge' && r.name === 'squad') || (name === 'home' && (r.name === 'expedition' || r.name === 'hangar' || r.name === 'trophies')) || (name === 'bridge' && r.name === 'signals') ? 'on' : ''} onClick={() => go({ name } as Route)}>
       <span>{label}</span>
       {badge ? <span class="badge">{badge}</span> : <span style={{ height: 13 }} />}
     </button>
