@@ -55,8 +55,8 @@
   },
   {
     "weapon": "wildfork",
-    "name": "The Wildfork Signal",
-    "intro": "A crackle that jumps between your receivers faster than it should, as if the signal itself is forking.",
+    "name": "The Zhalo Signal",
+    "intro": "A crackle that jumps between your receivers faster than it should, whispering one word on every hop: zhalo.",
     "steps": [
       {
         "location": "tollgate_ring",
@@ -76,7 +76,7 @@
         "faction": "brood",
         "minPhase": 3,
         "noForced": true,
-        "fragment": "Fragment 3/3: the prototype was lost in the hive. Burn through and take it back."
+        "fragment": "Fragment 3/3: the Zhalo prototype was lost in the hive. Burn through and take it back."
       }
     ]
   },
