@@ -28,8 +28,9 @@ export function diffMoments(data: GameData, prev: SaveState, next: SaveState, no
   const prevReports = new Set(prev.reports.map((r) => r.id));
   for (const r of next.reports) {
     if (prevReports.has(r.id)) continue;
-    const forced = r.extractReason === 'forced';
-    out.push({ sound: forced ? 'forced' : 'returnHome', title: forced ? 'Squad home, battered' : 'Squad home', body: `Back from ${loc(r.locationId)}. ${forced ? 'Forced extraction: part of the hold was lost.' : 'The hold has been unloaded.'}`, tag: `return-${r.id}` });
+    const forced = r.extractReason === 'forced' || r.extractReason === 'wiped';
+    const why = r.extractReason === 'wiped' ? 'The whole squad went down: part of the hold was lost.' : 'Forced extraction: part of the hold was lost.';
+    out.push({ sound: forced ? 'forced' : 'returnHome', title: forced ? 'Squad home, battered' : 'Squad home', body: `Back from ${loc(r.locationId)}. ${forced ? why : 'The hold has been unloaded.'}`, tag: `return-${r.id}` });
   }
   const nextRobots = new Map(next.robots.map((r) => [r.uid, r]));
   for (const r of prev.robots) {

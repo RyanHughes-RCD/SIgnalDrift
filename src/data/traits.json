@@ -14,7 +14,7 @@
     },
     "modifiers": [
       {
-        "stat": "damageChance",
+        "stat": "damageTaken",
         "op": "mult",
         "value": 0.6,
         "when": {
@@ -154,7 +154,7 @@
         }
       },
       {
-        "stat": "damageChance",
+        "stat": "damageTaken",
         "op": "mult",
         "value": 0.8,
         "when": {
@@ -325,7 +325,7 @@
         }
       },
       {
-        "stat": "damageChance",
+        "stat": "damageTaken",
         "op": "mult",
         "value": 0.8,
         "when": {

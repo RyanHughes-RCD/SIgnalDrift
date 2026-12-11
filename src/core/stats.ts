@@ -12,6 +12,7 @@ export function recordRunStats(data: GameData, state: SaveState, exp: Expedition
   bump(c, `loc_${exp.locationId}`);
   bump(c, `vs_${exp.factionId}`);
   if (exp.extractReason === 'forced') bump(c, 'forced');
+  if (exp.extractReason === 'wiped') bump(c, 'wiped');
   best(c, 'deepestPhase', exp.phase);
   best(c, 'maxThreat', Math.round(exp.threat));
   for (const [id, n] of Object.entries(exp.hold.items)) {
@@ -35,6 +36,7 @@ export function statLines(data: GameData, state: SaveState): StatLine[] {
   return [
     { label: 'Runs home', value: String(n('runs')) },
     { label: 'Forced extractions', value: String(n('forced')) },
+    { label: 'Squads wiped', value: String(n('wiped')) },
     { label: 'Deepest phase', value: n('deepestPhase') ? String(n('deepestPhase')) : '—' },
     { label: 'Highest Threat survived', value: String(n('maxThreat')) },
     { label: 'Credits brought home', value: n('credits').toLocaleString() },

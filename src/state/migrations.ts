@@ -6,6 +6,7 @@ import { rollPerks } from '../core/weapons';
 import { Rng } from '../core/rng';
 import { starterShip } from '../core/ship';
 import { starterBlueprints } from '../core/hangar';
+import { robotMaxHp, rollBonusPerks } from '../core/droids';
 
 type AnySave = { version: number } & Record<string, any>;
 
@@ -68,6 +69,53 @@ export const migrations: Record<number, (save: AnySave, data: GameData) => AnySa
       reports: (save.reports ?? []).map(fixExp),
       signals: (save.signals ?? []).map((sig: any) => ({ ...sig, status: 'encrypted', step: 0 })),
       settings: { sound: true, volume: 0.5, haptics: true, notifications: false, ...save.settings },
+    };
+  },
+  // v6 -> v7: unique droids (roster id, rolled perks, health), dormant frames, ammo and downed droids on runs.
+  6: (save, data) => {
+    const now = save.lastSimulatedAt ?? 0;
+    const active = (save.expeditions ?? []).filter((e: any) => e.status !== 'complete');
+    const deployed = new Set(active.flatMap((e: any) => e.robotUids ?? []));
+    const commons = [...data.droids.values()].filter((d) => d.rarity === 'common');
+    const taken = new Set<string>();
+    // Each robot becomes a Common droid of its chassis (keeping its name, level, traits and history).
+    const pickFor = (chassisId: string) => {
+      const d = commons.find((x) => x.chassisId === chassisId && !taken.has(x.id)) ?? commons.find((x) => !taken.has(x.id)) ?? commons.find((x) => x.chassisId === chassisId) ?? commons[0];
+      taken.add(d.id);
+      return d;
+    };
+    const robots = (save.robots ?? []).map((r: any) => {
+      const d = pickFor(r.chassisId);
+      const robot = { ...r, droidId: d.id, perks: rollBonusPerks(data, d, new Rng(`migrate7:${r.uid}`)), hp: 1 };
+      const max = robotMaxHp(data, robot);
+      robot.hp = r.condition === 'critical' ? 0 : r.condition === 'damaged' ? Math.round(max * 0.4) : max;
+      if (!deployed.has(r.uid)) robot.hpAt = now;
+      return robot;
+    });
+    const workshop = (save.workshop ?? []).map((j: any) => {
+      if (j.kind !== 'build' || j.droidId) return j;
+      const { chassisId, ...rest } = j;
+      return { ...rest, droidId: pickFor(chassisId).id };
+    });
+    const fixHold = (h: any) => (h ? { ...h, frames: h.frames ?? [] } : h);
+    const fixExp = (e: any) => ({
+      ...e,
+      hold: fixHold(e.hold),
+      lostOnForced: fixHold(e.lostOnForced),
+      ammo: e.ammo ?? Object.fromEntries((e.robotUids ?? []).map((u: string) => [u, data.balance.ammo.capacity])),
+      crates: e.crates ?? 0,
+      downed: e.downed ?? [],
+      wins: e.wins ?? 0,
+      fails: e.fails ?? 0,
+    });
+    return {
+      ...save,
+      version: 7,
+      robots,
+      workshop,
+      frames: [],
+      expeditions: (save.expeditions ?? []).map(fixExp),
+      reports: (save.reports ?? []).map(fixExp),
     };
   },
 };

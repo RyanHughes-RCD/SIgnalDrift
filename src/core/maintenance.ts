@@ -3,6 +3,7 @@ import type { GameData } from '../data';
 import type { SaveState } from '../state/types';
 import { busyUids } from './expedition';
 import { shipEffects } from './ship';
+import { hpNow, robotMaxHp } from './droids';
 
 const scaleCost = (cost: Record<string, number>, mult: number) =>
   Object.fromEntries(Object.entries(cost).map(([id, n]) => [id, Math.ceil(n * mult)]));
@@ -16,11 +17,16 @@ export function pay(state: SaveState, cost: Record<string, number>) {
   for (const [id, n] of Object.entries(cost)) state.materials[id] = (state.materials[id] ?? 0) - n;
 }
 
-export function robotRepairCost(data: GameData, state: SaveState, robotUid: string) {
+/** Repair cost: the critical price for a downed droid, otherwise the damaged price scaled by health missing. */
+export function robotRepairCost(data: GameData, state: SaveState, robotUid: string, now: number) {
   const r = state.robots.find((x) => x.uid === robotUid);
-  if (!r || r.condition === 'ok') return null;
-  const mult = shipEffects(data, state).robotRepairMult;
-  return scaleCost(data.balance.robots.repairCost[r.condition], mult ?? 1);
+  if (!r) return null;
+  const max = robotMaxHp(data, r);
+  const missing = Math.max(0, (max - hpNow(data, r, now)) / max);
+  if (missing <= 0.001) return null;
+  const mult = shipEffects(data, state).robotRepairMult ?? 1;
+  const c = data.balance.robots.repairCost;
+  return r.hp <= 0 ? scaleCost(c.critical, mult) : scaleCost(c.damaged, mult * Math.min(1, missing * 2));
 }
 
 export function shipRepairCost(data: GameData, state: SaveState, shipUid: string) {

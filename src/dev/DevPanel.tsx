@@ -15,7 +15,8 @@ import { acquireSignal, signalCandidates, chainFor } from '../core/signals';
 import { unlockSignal as unlockSig } from '../core/gacha';
 import { sfx } from '../platform/sfx';
 import { newWeapon } from '../core/weapons';
-import { Rng } from '../core/rng';
+import { Rng, newId } from '../core/rng';
+import { RARITIES, robotMaxHp, setHp, settleHp } from '../core/droids';
 import { rerollNebula } from '../render/MothershipCanvas';
 import { showNotification } from '../platform/notify';
 import { SoundId } from '../data/schemas';
@@ -28,6 +29,7 @@ export function DevPanel() {
   const [simFaction, setSimFaction] = useState('brood');
   const [simRuns, setSimRuns] = useState(100);
   const [pushTo, setPushTo] = useState(data.balance.expedition.maxPhases);
+  const [frameDroid, setFrameDroid] = useState([...data.droids.keys()][0]);
   const enabledFactions = [...data.factions.values()].filter((f) => f.enabled);
   const [gsim, setGsim] = useState<{ label: string; r: GachaSimReport } | null>(null);
   const [gFaction, setGFaction] = useState('brood');
@@ -114,7 +116,7 @@ export function DevPanel() {
             <button key={b.id} class="btn sm" onClick={() => store.act((s, d, t) => { const r = acquireBlueprint(d, s, b.id, t); store.notify(`${d.jumpships.get(b.jumpship)!.name} blueprint: ${r}`); })}>Force blueprint: {data.jumpships.get(b.jumpship)!.name}</button>
           ))}
           <button class="btn sm" onClick={() => store.act((s, d) => { for (const c of s.constructions) Object.entries(remaining(d, c)).forEach(([id, n]) => (c.deposited[id] = (c.deposited[id] ?? 0) + n)); })}>Fill all constructions</button>
-          <button class="btn sm" onClick={() => store.act((s, d) => { s.robots.forEach((r) => { r.condition = 'ok'; r.destroyAt = undefined; }); s.jumpships.forEach((j) => (j.durability = d.jumpships.get(j.defId)!.maxDurability)); })}>Heal all</button>
+          <button class="btn sm" onClick={() => store.act((s, d, t) => { s.robots.forEach((r) => { setHp(d, r, robotMaxHp(d, r)); if (r.hpAt !== undefined) r.hpAt = t; r.destroyAt = undefined; }); s.jumpships.forEach((j) => (j.durability = d.jumpships.get(j.defId)!.maxDurability)); })}>Heal all</button>
         </div>
       </Card>
 
@@ -149,13 +151,13 @@ export function DevPanel() {
       </Card>
 
       <Card class="devbox">
-        <div class="small">Robots (Milestone 5)</div>
+        <div class="small">Droids</div>
         <div class="btn-row" style={{ marginTop: 6 }}>
           <button class="btn sm" onClick={() => store.act((s, d, t) => {
             const busy = busyUids(s);
             const r = s.robots.find((x) => !busy.has(x.uid) && x.condition !== 'critical');
             if (!r) throw new Error('No idle healthy robot.');
-            r.condition = 'critical';
+            setHp(d, r, 0);
             startCriticalTimer(d, r, t);
           })}>Make an idle robot critical</button>
           <button class="btn sm" onClick={() => store.act((s, _d, t) => {
@@ -164,12 +166,44 @@ export function DevPanel() {
             doomed.forEach((r) => destroyRobot(s, r.uid, t));
           })}>Destroy counting-down robots now</button>
           <button class="btn sm" onClick={() => store.act((s, _d, t) => { s.workshop.forEach((j) => (j.endsAt = Math.min(j.endsAt, t))); })}>Finish workshop jobs</button>
+          <button class="btn sm" onClick={() => store.act((s, d, t) => { const busy = busyUids(s); s.robots.forEach((r) => { if (!busy.has(r.uid)) { settleHp(d, r, t); setHp(d, r, Math.max(1, r.hp - robotMaxHp(d, r) * 0.5)); } }); })}>Idle droids -50% health</button>
+          <button class="btn sm" onClick={() => store.act((s) => { s.materials.recalibration_core = (s.materials.recalibration_core ?? 0) + 10; })}>+10 Recalibration Cores</button>
           {[...data.traits.values()].map((tr) => (
             <button key={tr.id} class="btn sm" onClick={() => store.act((s, d) => { s.robots.forEach((r) => grantTrait(d, r, tr.id)); })}>Give all: {tr.name}</button>
           ))}
         </div>
         <div class="tiny muted" style={{ marginTop: 4 }}>"Finish all timers" also completes workshop jobs, but never runs a 24h countdown out. Use +1 day or the button above for that.</div>
       </Card>
+
+      <Card class="devbox">
+        <div class="small">Droid frames (grant a dormant frame; reactivate it in Engineering)</div>
+        <div class="row wrap gap" style={{ marginTop: 6 }}>
+          <select value={frameDroid} onChange={(e) => setFrameDroid((e.target as HTMLSelectElement).value)}>
+            {RARITIES.map((r) => (
+              <optgroup key={r} label={r}>
+                {[...data.droids.values()].filter((dr) => dr.rarity === r).map((dr) => <option key={dr.id} value={dr.id}>{dr.name} ({data.chassis.get(dr.chassisId)?.name})</option>)}
+              </optgroup>
+            ))}
+          </select>
+          <button class="btn sm" onClick={() => store.act((s, _d, t) => { s.frames.push({ uid: newId('frame'), droidId: frameDroid, obtainedAt: t }); })}>Grant frame</button>
+          <button class="btn sm" onClick={() => store.act((s, d, t) => { for (const dr of d.droids.values()) if (dr.rarity !== 'common') s.frames.push({ uid: newId('frame'), droidId: dr.id, obtainedAt: t }); })}>One of every Rare+</button>
+        </div>
+      </Card>
+
+      {state.expeditions.length > 0 && (
+        <Card class="devbox">
+          <div class="small">Deployed squads: health and ammo</div>
+          {state.expeditions.map((e) => (
+            <div class="row small" key={e.id} style={{ marginTop: 6 }}>
+              <span>{data.locations.get(e.locationId)!.name}</span>
+              <span class="btn-row">
+                <button class="btn sm" onClick={() => store.act((s, d) => { const x = s.expeditions.find((y) => y.id === e.id); x?.robotUids.forEach((u) => { const r = s.robots.find((q) => q.uid === u); if (r && !x.downed.includes(u)) setHp(d, r, robotMaxHp(d, r) * 0.2); }); })}>Squad to 20% health</button>
+                <button class="btn sm" onClick={() => store.act((s) => { const x = s.expeditions.find((y) => y.id === e.id); if (x) for (const u of Object.keys(x.ammo)) x.ammo[u] = 5; })}>Ammo to 5</button>
+              </span>
+            </div>
+          ))}
+        </Card>
+      )}
 
       {state.expeditions.length > 0 && (
         <Card class="devbox">
@@ -229,7 +263,9 @@ export function DevPanel() {
             Avg phase reached: {sim.r.avgPhaseReached.toFixed(2)} · avg final Threat {sim.r.avgThreat.toFixed(1)}{'\n'}
             Avg cargo units: {sim.r.avgCargoUnits.toFixed(1)} · credits {sim.r.avgCredits.toFixed(0)} · caches {sim.r.avgCaches.toFixed(2)}{'\n'}
             Runs with a rare component: {sim.r.rareComponentRuns} · with a blueprint: {sim.r.blueprintRuns}{'\n'}
-            Robots damaged: {sim.r.damagedRobotPct.toFixed(1)}% · critical: {sim.r.criticalRobotPct.toFixed(1)}%
+            Squad wiped: {sim.r.wipedPct.toFixed(1)}% · avg fails {sim.r.avgFails.toFixed(1)} · health home {sim.r.avgEndHpPct.toFixed(0)}%{'\n'}
+            Deep Haul credits: {sim.r.avgDeepHaulCredits.toFixed(0)} · runs with a frame: {sim.r.frameRuns}{'\n'}
+            Droids damaged: {sim.r.damagedRobotPct.toFixed(1)}% · critical: {sim.r.criticalRobotPct.toFixed(1)}%
           </pre>
         )}
       </Card>

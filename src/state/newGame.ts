@@ -1,6 +1,7 @@
 // Builds a fresh save from starter.json.
 import type { GameData } from '../data';
-import { CURRENT_VERSION, type SaveState, type Robot } from './types';
+import { CURRENT_VERSION, type SaveState } from './types';
+import { newDroidRobot } from '../core/droids';
 import { newId, Rng } from '../core/rng';
 import { rollPerks } from '../core/weapons';
 import { starterShip } from '../core/ship';
@@ -36,6 +37,7 @@ export function newGame(data: GameData, realNow = Date.now(), seed: string = Str
     gachaPulls: 0,
     ship: starterShip(data),
     blueprints: starterBlueprints(data, realNow),
+    frames: [],
     constructions: [],
     memoryCores: [],
     workshop: [],
@@ -49,16 +51,14 @@ export function newGame(data: GameData, realNow = Date.now(), seed: string = Str
     const def = data.jumpships.get(defId)!;
     state.jumpships.push({ uid: newId('ship'), defId, name: def.name, durability: def.maxDurability });
   }
-  const taken = new Set<string>();
   for (const r of data.starter.robots) {
     let weaponUid: string | null = null;
     if (r.weapon) {
       weaponUid = newId('wpn');
       state.weapons.push({ uid: weaponUid, defId: r.weapon, level: 1, perks: rollPerks(data, r.weapon, rng) });
     }
-    const name = robotName(data, rng, taken);
-    taken.add(name);
-    const robot: Robot = { uid: newId('bot'), name, chassisId: r.chassis, level: 1, xp: 0, weaponUid, condition: 'ok', history: [], counters: {}, traits: [], pendingTraits: [], lineage: [], rank: 0 };
+    const robot = newDroidRobot(data, r.droid, rng, realNow);
+    robot.weaponUid = weaponUid;
     state.robots.push(robot);
   }
   for (const w of data.starter.weapons) state.weapons.push({ uid: newId('wpn'), defId: w, level: 1, perks: rollPerks(data, w, rng) });

@@ -14,9 +14,11 @@ export function describeMod(data: GameData, m: Modifier): string {
   const pct = (v: number) => `${v >= 1 ? '+' : '-'}${Math.round(Math.abs(v - 1) * 100)}%`;
   const label: Record<string, string> = {
     power: 'damage', threatGain: 'Threat gain', loot: 'loot', cargo: 'cargo', phaseTime: 'phase time',
-    threatTolerance: 'Threat tolerance', commsWindows: 'comms window (extra divert)', damageChance: 'robot damage chance',
+    threatTolerance: 'Threat tolerance', commsWindows: 'comms window (extra divert)', damageTaken: 'damage taken',
+    squadDamageTaken: 'squad damage taken', maxHp: 'max health', ammoCapacity: 'ammo capacity', ammoUse: 'ammo use',
+    successChance: 'encounter success', frameOdds: 'frame odds',
   };
-  const amount = m.op === 'mult' ? pct(m.value) : `${m.value >= 0 ? '+' : ''}${m.value}`;
+  const amount = m.op === 'mult' ? pct(m.value) : m.stat === 'successChance' ? `${m.value >= 0 ? '+' : ''}${Math.round(m.value * 100)}%` : `${m.value >= 0 ? '+' : ''}${m.value}`;
   const element = m.when?.element ? `${data.elements.get(m.when.element)?.name} ` : '';
   const cond = [
     m.when?.faction ? `vs ${data.factions.get(m.when.faction)?.name}` : '',
@@ -24,6 +26,10 @@ export function describeMod(data: GameData, m: Modifier): string {
     m.when?.factionTag ? `vs ${m.when.factionTag} factions` : '',
     m.when?.solo ? 'when solo' : '',
     m.when?.squadSizeMin ? `in a squad of ${m.when.squadSizeMin}+` : '',
+    m.when?.family ? `with a ${m.when.family}` : '',
+    m.when?.expeditionType ? `on ${data.expeditionTypes.get(m.when.expeditionType)?.name ?? m.when.expeditionType}` : '',
+    m.when?.hpBelow !== undefined ? `below ${Math.round(m.when.hpBelow * 100)}% health` : '',
+    m.when?.hpAbove !== undefined ? `above ${Math.round(m.when.hpAbove * 100)}% health` : '',
   ].filter(Boolean);
   return [`${amount} ${element}${label[m.stat]}`, ...cond].join(' ');
 }

@@ -10,6 +10,12 @@ export interface ModContext {
   weakness?: boolean;
   /** Tags of the target faction. */
   factionTags?: readonly string[];
+  /** This droid's weapon family. */
+  family?: string;
+  /** The run's expedition type. */
+  expeditionType?: string;
+  /** This droid's health as a share of max (undefined = treat as healthy). */
+  hpFrac?: number;
 }
 
 export function matches(m: Modifier, ctx: ModContext): boolean {
@@ -21,6 +27,10 @@ export function matches(m: Modifier, ctx: ModContext): boolean {
   if (w.squadSizeMin !== undefined && (ctx.squadSize ?? 0) < w.squadSizeMin) return false;
   if (w.weakness !== undefined && w.weakness !== !!ctx.weakness) return false;
   if (w.factionTag !== undefined && !(ctx.factionTags ?? []).includes(w.factionTag)) return false;
+  if (w.family !== undefined && w.family !== ctx.family) return false;
+  if (w.expeditionType !== undefined && w.expeditionType !== ctx.expeditionType) return false;
+  if (w.hpBelow !== undefined && !((ctx.hpFrac ?? 1) < w.hpBelow)) return false;
+  if (w.hpAbove !== undefined && !((ctx.hpFrac ?? 1) >= w.hpAbove)) return false;
   return true;
 }
 

@@ -5,10 +5,17 @@ import { launch, chooseComms } from '../core/expedition';
 import { advance } from '../core/simulate';
 import { holdLoad } from '../core/loot';
 import { dayKeyFor } from '../core/rotation';
+import { robotMaxHp, setHp } from '../core/droids';
 
 export interface SimReport {
   runs: number;
   forcedPct: number;
+  wipedPct: number;
+  /** Average health share the squad came home with. */
+  avgEndHpPct: number;
+  avgFails: number;
+  avgDeepHaulCredits: number;
+  frameRuns: number;
   avgPhaseReached: number;
   avgThreat: number;
   avgCargoUnits: number;
@@ -29,12 +36,17 @@ export function simulateRuns(
 ): SimReport {
   const pushTo = opts.pushTo ?? data.balance.expedition.maxPhases;
   const items: Record<string, number> = {};
+  let wiped = 0, endHp = 0, fails = 0, haul = 0, frames = 0;
   let blueprints = 0, forced = 0, phases = 0, threat = 0, cargo = 0, credits = 0, caches = 0, rare = 0, damaged = 0, critical = 0, robotRuns = 0;
   for (let i = 0; i < opts.runs; i++) {
     const s = structuredClone(base);
     s.expeditions = [];
     // Fresh, healthy squad each run so runs are independent.
-    for (const r of s.robots) r.condition = 'ok';
+    for (const r of s.robots) {
+      setHp(data, r, robotMaxHp(data, r));
+      r.hpAt = s.lastSimulatedAt;
+      r.destroyAt = undefined;
+    }
     for (const j of s.jumpships) j.durability = data.jumpships.get(j.defId)!.maxDurability;
     let now = s.lastSimulatedAt;
     const day = dayKeyFor(now, data.balance.rotation.resetHourLocal);
@@ -43,7 +55,7 @@ export function simulateRuns(
     // Park the mothership in the location's system so it's in jump range.
     s.starMap.system = data.locations.get(opts.locationId)!.system;
     const exp = launch(data, s, { locationId: opts.locationId, jumpshipUid: opts.jumpshipUid, robotUids: opts.robotUids }, now, `sim${i}`);
-    for (let guard = 0; guard < 20; guard++) {
+    for (let guard = 0; guard < 40; guard++) {
       const e = s.expeditions.find((x) => x.id === exp.id);
       if (!e) break;
       const at = e.phaseEndsAt ?? e.returnAt ?? now;
@@ -54,6 +66,10 @@ export function simulateRuns(
     }
     const rep = s.reports.find((x) => x.id === exp.id)!;
     if (rep.extractReason === 'forced') forced++;
+    if (rep.extractReason === 'wiped') wiped++;
+    fails += rep.fails;
+    haul += rep.deepHaul?.credits ?? 0;
+    if (rep.hold.frames.length) frames++;
     if (rep.hold.blueprints.length) blueprints++;
     phases += rep.phase;
     threat += rep.threat;
@@ -68,6 +84,7 @@ export function simulateRuns(
     for (const uid of opts.robotUids) {
       const r = s.robots.find((x) => x.uid === uid)!;
       robotRuns++;
+      endHp += r.hp / robotMaxHp(data, r);
       if (r.condition === 'damaged') damaged++;
       if (r.condition === 'critical') critical++;
     }
@@ -76,6 +93,11 @@ export function simulateRuns(
   return {
     runs: n,
     forcedPct: (forced / n) * 100,
+    wipedPct: (wiped / n) * 100,
+    avgEndHpPct: (endHp / robotRuns) * 100,
+    avgFails: fails / n,
+    avgDeepHaulCredits: haul / n,
+    frameRuns: frames,
     avgPhaseReached: phases / n,
     avgThreat: threat / n,
     avgCargoUnits: cargo / n,

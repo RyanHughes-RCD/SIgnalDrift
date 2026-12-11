@@ -7,7 +7,7 @@ import { HOUR, MINUTE } from './clock';
 import { newId, Rng } from './rng';
 import { canAfford, pay, robotRepairCost } from './maintenance';
 import { shipEffects } from './ship';
-import { robotName } from '../state/newGame';
+import { assemblable, droidOf, hpNow, newDroidRobot, rarityCfg, robotMaxHp, rollBonusPerks, setHp, settleHp } from './droids';
 
 // ---------- Traits ----------
 
@@ -121,6 +121,7 @@ export function destroyRobot(state: SaveState, robotUid: string, at: number): Me
   const core: MemoryCore = {
     uid: newId('core'),
     robotName: r.name,
+    droidId: r.droidId,
     chassisId: r.chassisId,
     level: r.level,
     traits: [...r.traits],
@@ -150,53 +151,95 @@ function needsBay(data: GameData, state: SaveState) {
   return fx;
 }
 
-export function repairMinutes(data: GameData, state: SaveState, robot: Robot): number | null {
-  if (robot.condition === 'ok') return null;
+/** Share of max health missing at `now` (1 = downed). */
+export function missingHp(data: GameData, robot: Robot, now: number): number {
+  const max = robotMaxHp(data, robot);
+  return Math.max(0, (max - hpNow(data, robot, now)) / max);
+}
+
+/** Workshop minutes to restore a droid to full: critical takes the full critical time, otherwise scaled by health missing. */
+export function repairMinutes(data: GameData, state: SaveState, robot: Robot, now: number): number | null {
+  const missing = missingHp(data, robot, now);
+  if (missing <= 0.001) return null;
   const mult = shipEffects(data, state).workshopTimeMult ?? 1;
-  return data.balance.robots.repairMinutes[robot.condition] * mult;
+  const m = data.balance.robots.repairMinutes;
+  return (robot.hp <= 0 ? m.critical : Math.max(1, m.damaged * missing * 2)) * mult;
 }
 
 export function buildMinutes(data: GameData, state: SaveState): number {
   return data.balance.robots.buildMinutes * (shipEffects(data, state).workshopTimeMult ?? 1);
 }
 
+export function reactivateMinutes(data: GameData, state: SaveState, droidId: string): number {
+  const d = data.droids.get(droidId)!;
+  return rarityCfg(data, d.rarity).reactivateMinutes * (shipEffects(data, state).workshopTimeMult ?? 1);
+}
+
 /** Pay for a repair and start its timer. Starting a repair stops the destruction countdown. */
 export function startRepair(data: GameData, state: SaveState, robotUid: string, now: number) {
   const r = findRobot(state, robotUid);
-  const cost = robotRepairCost(data, state, robotUid);
+  const cost = robotRepairCost(data, state, robotUid, now);
   if (!cost) throw new Error('Nothing to repair.');
   if (deployedUids(state).has(robotUid)) throw new Error(`${r.name} is deployed.`);
   if (repairingUids(state).has(robotUid)) throw new Error(`${r.name} is already in the workshop.`);
   needsBay(data, state);
   pay(state, cost);
-  const minutes = repairMinutes(data, state, r)!;
+  const minutes = repairMinutes(data, state, r, now)!;
+  settleHp(data, r, now);
   state.workshop.push({ uid: newId('job'), kind: 'repair', robotUid, startedAt: now, endsAt: now + minutes * MINUTE });
   r.destroyAt = undefined;
 }
 
-export function buildCost(data: GameData, chassisId: string, withCore: boolean): Record<string, number> {
-  const base = { ...data.chassis.get(chassisId)!.buildCost };
+export function withCoreCost(data: GameData, cost: Record<string, number>, withCore: boolean): Record<string, number> {
+  const base = { ...cost };
   if (withCore) for (const [id, n] of Object.entries(data.balance.robots.memoryCoreInstallCost)) base[id] = (base[id] ?? 0) + n;
   return base;
 }
 
-/** Start building a robot, optionally installing a Memory Core that carries one of its traits. */
-export function startBuild(data: GameData, state: SaveState, chassisId: string, now: number, coreUid?: string, coreTrait?: string) {
-  if (!data.chassis.has(chassisId)) throw new Error('Unknown chassis.');
-  needsBay(data, state);
+function takeCore(state: SaveState, coreUid?: string, coreTrait?: string) {
   const core = coreUid ? state.memoryCores.find((c) => c.uid === coreUid) : undefined;
   if (coreUid && !core) throw new Error('Unknown Memory Core.');
   if (coreTrait && !core?.traits.includes(coreTrait)) throw new Error('That trait is not on this core.');
-  const cost = buildCost(data, chassisId, !!core);
+  return core;
+}
+
+function queueBuild(state: SaveState, job: WorkshopJob & { kind: 'build' }, cost: Record<string, number>, core?: MemoryCore, coreTrait?: string) {
   if (!canAfford(state, cost)) throw new Error('Not enough materials.');
   pay(state, cost);
-  if (core) state.memoryCores = state.memoryCores.filter((c) => c.uid !== core.uid);
-  const job: WorkshopJob = { uid: newId('job'), kind: 'build', chassisId, startedAt: now, endsAt: now + buildMinutes(data, state) * MINUTE };
   if (core) {
+    state.memoryCores = state.memoryCores.filter((c) => c.uid !== core.uid);
     job.core = core;
     if (coreTrait) job.coreTrait = coreTrait;
   }
   state.workshop.push(job);
+}
+
+/** Build a random Common droid you don't own yet from scrap. Optionally install a Memory Core. */
+export function startAssemble(data: GameData, state: SaveState, now: number, coreUid?: string, coreTrait?: string, seed = newId('asm')) {
+  needsBay(data, state);
+  const pool = assemblable(data, state);
+  if (!pool.length) throw new Error('Every Common droid is already on your roster. Find frames on deep runs.');
+  const core = takeCore(state, coreUid, coreTrait);
+  const droidId = new Rng(seed).pick(pool).id;
+  const job: WorkshopJob & { kind: 'build' } = { uid: newId('job'), kind: 'build', droidId, startedAt: now, endsAt: now + buildMinutes(data, state) * MINUTE };
+  queueBuild(state, job, withCoreCost(data, data.balance.droids.assembleCost, !!core), core, coreTrait);
+  return droidId;
+}
+
+export function reactivateCost(data: GameData, droidId: string, withCore: boolean) {
+  return withCoreCost(data, rarityCfg(data, data.droids.get(droidId)!.rarity).reactivateCost, withCore);
+}
+
+/** Bring a dormant frame online. A droid you already own rolls a second set of perks to compare. */
+export function startReactivate(data: GameData, state: SaveState, frameUid: string, now: number, coreUid?: string, coreTrait?: string) {
+  needsBay(data, state);
+  const frame = state.frames.find((f) => f.uid === frameUid);
+  if (!frame) throw new Error('Unknown frame.');
+  const owned = state.robots.some((r) => r.droidId === frame.droidId);
+  const core = owned ? undefined : takeCore(state, coreUid, coreTrait);
+  const job: WorkshopJob & { kind: 'build' } = { uid: newId('job'), kind: 'build', droidId: frame.droidId, frame: true, startedAt: now, endsAt: now + reactivateMinutes(data, state, frame.droidId) * MINUTE };
+  queueBuild(state, job, reactivateCost(data, frame.droidId, !!core), core, core ? coreTrait : undefined);
+  state.frames = state.frames.filter((f) => f.uid !== frameUid);
 }
 
 const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
@@ -214,28 +257,27 @@ export function finishJob(data: GameData, state: SaveState, job: WorkshopJob): R
   if (job.kind === 'repair') {
     const r = state.robots.find((x) => x.uid === job.robotUid);
     if (r) {
-      r.condition = 'ok';
+      setHp(data, r, robotMaxHp(data, r));
+      r.hpAt = job.endsAt;
       r.destroyAt = undefined;
     }
     return null;
   }
-  const taken = new Set(state.robots.map((r) => r.name));
+  const rng = new Rng(job.uid);
+  // A frame for a droid already on the roster: offer its new roll next to the current one.
+  const existing = state.robots.find((r) => r.droidId === job.droidId);
+  if (existing && job.frame) {
+    existing.pendingRoll = rollBonusPerks(data, droidOf(data, existing), rng);
+    return null;
+  }
   const core = job.core;
-  const robot: Robot = {
-    uid: newId('bot'),
-    name: core ? successorName(core.robotName) : robotName(data, new Rng(job.uid), taken),
-    chassisId: job.chassisId,
-    level: 1,
-    xp: 0,
-    weaponUid: null,
-    condition: 'ok',
-    history: core ? core.history.slice(0, data.balance.robots.maxHistory) : [],
-    counters: {},
-    traits: job.coreTrait ? [job.coreTrait] : [],
-    pendingTraits: [],
-    lineage: core ? [...core.lineage, core.robotName] : [],
-    rank: 0,
-  };
+  const robot = newDroidRobot(data, job.droidId, rng, job.endsAt);
+  if (core) {
+    robot.history = core.history.slice(0, data.balance.robots.maxHistory);
+    robot.lineage = [...core.lineage, core.robotName];
+    if (job.coreTrait) robot.traits = [job.coreTrait];
+    setHp(data, robot, robotMaxHp(data, robot));
+  }
   state.robots.push(robot);
   return robot;
 }

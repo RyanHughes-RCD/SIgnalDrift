@@ -1,6 +1,6 @@
 [
   {
-    "id": "luna_outpost",
+    "id": "luna_outpost", "type": "salvage_run",
     "art": "art/locations/luna_outpost.png",
     "name": "Luna Outpost",
     "system": "Sol",
@@ -12,7 +12,7 @@
     "planet": {"color": "#b8b8c8", "size": 40}
   },
   {
-    "id": "europa_rift",
+    "id": "europa_rift", "type": "hive_breach",
     "art": "art/locations/europa_rift.png",
     "name": "Europa Rift",
     "system": "Sol",
@@ -24,7 +24,7 @@
     "planet": {"color": "#c9a27a", "size": 56}
   },
   {
-    "id": "titan_foundry",
+    "id": "titan_foundry", "type": "wreckfield",
     "art": "art/locations/titan_foundry.png",
     "name": "Titan Foundry",
     "system": "Sol",
@@ -36,7 +36,7 @@
     "planet": {"color": "#e0a640", "size": 64}
   },
   {
-    "id": "tollgate_ring",
+    "id": "tollgate_ring", "type": "silent_recon",
     "art": "art/locations/tollgate_ring.png",
     "name": "Tollgate Ring",
     "system": "Cindra",
@@ -49,7 +49,7 @@
     "planet": {"color": "#9fb4c8", "size": 44}
   },
   {
-    "id": "glasswater_shoals",
+    "id": "glasswater_shoals", "type": "wreckfield",
     "art": "art/locations/glasswater_shoals.png",
     "name": "Glasswater Shoals",
     "system": "Cindra",
@@ -62,7 +62,7 @@
     "planet": {"color": "#9fe8ff", "size": 50}
   },
   {
-    "id": "the_orchard",
+    "id": "the_orchard", "type": "hive_breach",
     "art": "art/locations/the_orchard.png",
     "name": "The Orchard",
     "system": "Cindra",
@@ -75,7 +75,7 @@
     "planet": {"color": "#8fd16a", "size": 48}
   },
   {
-    "id": "lantern_buoys",
+    "id": "lantern_buoys", "type": "silent_recon",
     "art": "art/locations/lantern_buoys.png",
     "name": "Lantern Buoys",
     "system": "Cindra",
@@ -88,7 +88,7 @@
     "planet": {"color": "#ffd36a", "size": 36}
   },
   {
-    "id": "scrapfall_belt",
+    "id": "scrapfall_belt", "type": "salvage_run",
     "art": "art/locations/scrapfall_belt.png",
     "name": "Scrapfall Belt",
     "system": "Cindra",
@@ -101,7 +101,7 @@
     "planet": {"color": "#a89a8a", "size": 58}
   },
   {
-    "id": "cindra_corona",
+    "id": "cindra_corona", "type": "hunt",
     "art": "art/locations/cindra_corona.png",
     "name": "Cindra's Corona",
     "system": "Cindra",
@@ -114,7 +114,7 @@
     "planet": {"color": "#ff9a3d", "size": 70}
   },
   {
-    "id": "the_orrery",
+    "id": "the_orrery", "type": "wreckfield",
     "art": "art/locations/the_orrery.png",
     "name": "The Orrery",
     "system": "Cindra",
@@ -127,7 +127,7 @@
     "planet": {"color": "#d9b8ff", "size": 62}
   },
   {
-    "id": "tsel_comet",
+    "id": "tsel_comet", "type": "hive_breach",
     "art": "art/locations/tsel_comet.png",
     "name": "Comet Tsel",
     "system": "Cindra",
@@ -140,7 +140,7 @@
     "planet": {"color": "#c8ff9a", "size": 46}
   },
   {
-    "id": "drowned_arc",
+    "id": "drowned_arc", "type": "salvage_run",
     "art": "art/locations/drowned_arc.png",
     "name": "The Drowned Arc",
     "system": "Cindra",
@@ -153,7 +153,7 @@
     "planet": {"color": "#6a8aff", "size": 66}
   },
   {
-    "id": "ashwake_anchorage",
+    "id": "ashwake_anchorage", "type": "hunt",
     "art": "art/locations/ashwake_anchorage.png",
     "name": "Ashwake Anchorage",
     "system": "Cindra",
@@ -166,7 +166,7 @@
     "planet": {"color": "#ff5e3d", "size": 54}
   },
   {
-    "id": "silent_lighthouse",
+    "id": "silent_lighthouse", "type": "silent_recon",
     "art": "art/locations/silent_lighthouse.png",
     "name": "The Silent Lighthouse",
     "system": "Cindra",
@@ -179,7 +179,7 @@
     "planet": {"color": "#ffffff", "size": 40}
   },
   {
-    "id": "static_maw",
+    "id": "static_maw", "type": "hunt",
     "art": "art/locations/static_maw.png",
     "name": "The Static Maw",
     "system": "Cindra",

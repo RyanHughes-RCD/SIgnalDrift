@@ -23,7 +23,7 @@ export function statusLine(exp: Expedition, data: GameData, now: number) {
   switch (exp.status) {
     case 'inPhase': return <span>Phase {exp.phase}/{max}{exp.encountersInPhase !== undefined && ` · encounter ${(exp.encounter ?? 0) + 1}/${exp.encountersInPhase}`} · <Timer until={exp.phaseEndsAt} now={now} /></span>;
     case 'awaitingComms': return <span class="event">Comms window open · auto-extract in <Timer until={exp.commsDeadline} now={now} /></span>;
-    case 'returning': return <span>{exp.extractReason === 'forced' ? <span class="bad">Forced extraction</span> : 'Returning'} · home in <Timer until={exp.returnAt} now={now} /></span>;
+    case 'returning': return <span>{exp.extractReason === 'forced' ? <span class="bad">Forced extraction</span> : exp.extractReason === 'wiped' ? <span class="bad">Squad down, retreating</span> : 'Returning'} · home in <Timer until={exp.returnAt} now={now} /></span>;
     default: return <span class="muted">Complete</span>;
   }
 }
@@ -230,7 +230,7 @@ export function Home() {
             </span>
           </div>
           <div class="tiny muted">
-            Phase {e.phase} · {e.extractReason === 'forced' ? <span class="bad">forced extraction</span> : e.extractReason === 'timeout' ? 'auto-extracted' : 'extracted'} · {describeHold(data, e.hold)}
+            Phase {e.phase} · {e.extractReason === 'forced' ? <span class="bad">forced extraction</span> : e.extractReason === 'wiped' ? <span class="bad">squad wiped</span> : e.extractReason === 'timeout' ? 'auto-extracted' : 'extracted'} · {describeHold(data, e.hold)}{e.deepHaul?.credits ? <span class="good"> · Deep Haul {e.deepHaul.credits} cr</span> : ''}
           </div>
         </Card>
       ))}

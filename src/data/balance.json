@@ -6,7 +6,7 @@
     "coverageWindowDays": 7
   },
   "expedition": {
-    "maxPhases": 4,
+    "maxPhases": 6,
     "encounterMinutes": 5,
     "revealOnReturnFrom": "rare",
     "returnMinutes": 15,
@@ -21,26 +21,100 @@
     "forcedExtraction": {
       "holdLossPct": 0.4,
       "durabilityLoss": 50,
-      "robotCriticalChance": 0.35
+      "robotDamagePct": 0.35
     },
     "ratio": {
       "lootMultMin": 0.3,
       "lootMultMax": 2.0,
       "threatMultMin": 0.5,
       "threatMultMax": 2.0,
-      "damageChanceBelowRatio1": 0.25,
-      "damageChanceCap": 0.5,
       "dominantAt": 1.3,
       "strugglingBelow": 0.8
     },
-    "maxDivertsPerWindow": 1
+    "maxDivertsPerWindow": 1,
+    "deepDifficultyGrowth": 1.3,
+    "success": {
+      "curve": [
+        [
+          0.4,
+          0.3
+        ],
+        [
+          0.7,
+          0.5
+        ],
+        [
+          1.0,
+          0.68
+        ],
+        [
+          1.4,
+          0.85
+        ],
+        [
+          2.0,
+          0.95
+        ]
+      ],
+      "min": 0.08,
+      "max": 0.97,
+      "threatPenaltyAtMax": 0.15
+    },
+    "fail": {
+      "lootMult": 0.5,
+      "threatMult": 1.4,
+      "successThreatMult": 0.85
+    },
+    "damage": {
+      "failByPhase": [
+        8,
+        11,
+        14,
+        17,
+        21,
+        25
+      ],
+      "grazePct": 0.2,
+      "noise": [
+        0.7,
+        1.3
+      ]
+    },
+    "depthLootGrowth": 1.35,
+    "deepHaul": {
+      "minPhase": 2,
+      "credits": 120,
+      "creditsGrowth": 1.7,
+      "cache": {
+        "fromPhase": 4,
+        "base": 1,
+        "growth": 1.7
+      },
+      "frame": {
+        "fromPhase": 4,
+        "chance": 0.15,
+        "growth": 1.5
+      }
+    },
+    "wipe": {
+      "holdLossPct": 0.6,
+      "durabilityLoss": 50
+    },
+    "exfil": {
+      "enabled": true,
+      "atFraction": 0.5
+    },
+    "dryPowerMult": 0.35,
+    "forecastSamples": 300
   },
   "loot": {
     "blueprintChanceByPhase": [
       0,
       0.01,
       0.05,
-      0.09
+      0.09,
+      0.12,
+      0.15
     ],
     "blueprintBonusPerThreatAbove50": 0.0005,
     "rareComponent": {
@@ -50,7 +124,6 @@
     }
   },
   "robots": {
-    "damagedPowerMult": 0.6,
     "xpPerPhase": 10,
     "xpPerLevel": 100,
     "powerPerLevel": 0.03,
@@ -101,7 +174,11 @@
       "credits": 300,
       "alloy_ingot": 5
     },
-    "memoryCoreArt": "art/robots/memory_core.png"
+    "memoryCoreArt": "art/robots/memory_core.png",
+    "hpPerLevel": 0.02,
+    "lowHpBelow": 0.5,
+    "lowHpPowerMin": 0.8,
+    "regenPctPerHour": 0.17
   },
   "jumpships": {
     "repairCostPerPoint": {
@@ -279,7 +356,9 @@
       0,
       0,
       0.004,
-      0.01
+      0.01,
+      0.015,
+      0.02
     ],
     "duplicateSalvage": {
       "masterwork_shard": 10,
@@ -415,7 +494,7 @@
         "label": "Sealed bulkheads",
         "modifiers": [
           {
-            "stat": "damageChance",
+            "stat": "damageTaken",
             "op": "mult",
             "value": 0.95
           }
@@ -442,5 +521,144 @@
         ]
       }
     ]
+  },
+  "droids": {
+    "rarities": {
+      "common": {
+        "bonusPerks": 1,
+        "hpMult": 1.0,
+        "dupeCores": 1,
+        "reactivateMinutes": 30,
+        "reactivateCost": {
+          "credits": 200,
+          "scrap": 50
+        },
+        "recalibrateCost": {
+          "recalibration_core": 1,
+          "credits": 150
+        }
+      },
+      "rare": {
+        "bonusPerks": 2,
+        "hpMult": 1.1,
+        "dupeCores": 2,
+        "reactivateMinutes": 60,
+        "reactivateCost": {
+          "credits": 500,
+          "scrap": 120,
+          "alloy_ingot": 4
+        },
+        "recalibrateCost": {
+          "recalibration_core": 2,
+          "credits": 300
+        }
+      },
+      "legendary": {
+        "bonusPerks": 3,
+        "hpMult": 1.2,
+        "dupeCores": 4,
+        "reactivateMinutes": 120,
+        "reactivateCost": {
+          "credits": 1200,
+          "scrap": 250,
+          "logic_core": 6
+        },
+        "recalibrateCost": {
+          "recalibration_core": 3,
+          "credits": 600
+        }
+      },
+      "exotic": {
+        "bonusPerks": 4,
+        "hpMult": 1.3,
+        "dupeCores": 8,
+        "reactivateMinutes": 240,
+        "reactivateCost": {
+          "credits": 2500,
+          "scrap": 400,
+          "logic_core": 12
+        },
+        "recalibrateCost": {
+          "recalibration_core": 4,
+          "credits": 1000
+        }
+      }
+    },
+    "assembleCost": {
+      "scrap": 120,
+      "credits": 400
+    },
+    "frames": {
+      "chanceByPhase": [
+        0,
+        0.02,
+        0.04,
+        0.07,
+        0.1,
+        0.14
+      ],
+      "perThreatAbove50": 0.0008,
+      "rarityWeightsByPhase": [
+        [
+          100,
+          0,
+          0,
+          0
+        ],
+        [
+          80,
+          18,
+          2,
+          0
+        ],
+        [
+          65,
+          28,
+          6,
+          1
+        ],
+        [
+          50,
+          35,
+          12,
+          3
+        ],
+        [
+          40,
+          38,
+          17,
+          5
+        ],
+        [
+          30,
+          38,
+          24,
+          8
+        ]
+      ]
+    }
+  },
+  "fit": {
+    "linkPowerMult": 1.08,
+    "punishedMult": 0.8,
+    "perfectMult": 1.1
+  },
+  "ammo": {
+    "capacity": 100,
+    "useByFamily": {
+      "sidearm": 1.8,
+      "sniper": 2.2,
+      "rifle": 2.6,
+      "smg": 3.0,
+      "autorifle": 3.3,
+      "shotgun": 3.3,
+      "launcher": 3.8
+    },
+    "failUseMult": 2,
+    "crate": {
+      "units": 50,
+      "cargo": 4,
+      "max": 4
+    }
   }
 }

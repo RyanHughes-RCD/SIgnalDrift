@@ -26,6 +26,10 @@ import starterJson from './starter.json';
 import tutorialJson from './tutorial.json';
 import contractsJson from './contracts.json';
 import loreJson from './lore.json';
+import droidsJson from './droids.json';
+import droidPerksJson from './droidPerks.json';
+import resonanceJson from './resonance.json';
+import expeditionTypesJson from './expeditionTypes.json';
 
 export class DataError extends Error {}
 
@@ -53,6 +57,10 @@ export interface RawData {
   tutorial: unknown;
   contracts: unknown;
   lore: unknown;
+  droids: unknown;
+  droidPerks: unknown;
+  resonance: unknown;
+  expeditionTypes: unknown;
 }
 
 export const rawData: RawData = {
@@ -79,6 +87,10 @@ export const rawData: RawData = {
   tutorial: tutorialJson,
   contracts: contractsJson,
   lore: loreJson,
+  droids: droidsJson,
+  droidPerks: droidPerksJson,
+  resonance: resonanceJson,
+  expeditionTypes: expeditionTypesJson,
 };
 
 type ById<T> = Map<string, T>;
@@ -108,6 +120,10 @@ export interface GameData {
   tutorial: S.TutorialStep[];
   contracts: S.Contracts;
   lore: ById<S.LoreEntry>;
+  droids: ById<S.Droid>;
+  droidPerks: ById<S.DroidPerk>;
+  resonance: Map<S.DroidPerkTag, S.Resonance>;
+  expeditionTypes: ById<S.ExpeditionType>;
 }
 
 function parse<T>(file: string, schema: z.ZodType<T>, value: unknown): T {
@@ -155,6 +171,10 @@ export function buildGameData(raw: RawData): GameData {
     tutorial: parse('tutorial', z.array(S.TutorialStep), raw.tutorial),
     contracts: parse('contracts', S.Contracts, raw.contracts),
     lore: byId('lore', parse('lore', z.array(S.LoreEntry), raw.lore)),
+    droids: byId('droids', parse('droids', z.array(S.Droid), raw.droids)),
+    droidPerks: byId('droidPerks', parse('droidPerks', z.array(S.DroidPerk), raw.droidPerks)),
+    resonance: new Map(parse('resonance', z.array(S.Resonance), raw.resonance).map((r) => [r.tag, r])),
+    expeditionTypes: byId('expeditionTypes', parse('expeditionTypes', z.array(S.ExpeditionType), raw.expeditionTypes)),
   };
   crossCheck(d);
   return d;
@@ -175,9 +195,11 @@ function crossCheck(d: GameData) {
       const tag = m.when?.factionTag;
       if (tag !== undefined && ![...d.factions.values()].some((f) => f.tags.includes(tag)))
         errors.push(`${where}: no faction has the tag "${tag}"`);
+      need(d.expeditionTypes, m.when?.expeditionType, where, 'expedition type');
+      if (m.when?.family !== undefined && !families.has(m.when.family)) errors.push(`${where}: no weapon has the family "${m.when.family}"`);
     }
   };
-  const phases = d.balance.expedition.maxPhases;
+  const families = new Set([...d.weapons.values()].map((w) => w.family));
 
   for (const f of d.factions.values()) {
     need(d.lootTables, f.lootTable, `factions.json ${f.id}.lootTable`, 'loot table');
@@ -186,8 +208,7 @@ function crossCheck(d: GameData) {
   }
   for (const l of d.locations.values()) {
     for (const f of l.factionRoster) need(d.factions, f, `locations.json ${l.id}.factionRoster`, 'faction');
-    if (l.phaseDifficulty.length < phases)
-      errors.push(`locations.json ${l.id}.phaseDifficulty: needs ${phases} entries (maxPhases)`);
+    need(d.expeditionTypes, l.type, `locations.json ${l.id}.type`, 'expedition type');
   }
   for (const m of d.materials.values()) need(d.factions, m.faction, `materials.json ${m.id}.faction`, 'faction');
   for (const t of d.lootTables.values()) {
@@ -195,7 +216,6 @@ function crossCheck(d: GameData) {
       const where = `lootTables.json ${t.id}.entries[${i}]`;
       if (e.drop.kind === 'material') need(d.materials, e.drop.id, where, 'material');
       else need(d.weapons, e.drop.id, where, 'weapon');
-      if (e.phaseWeights.length < phases) errors.push(`${where}.phaseWeights: needs ${phases} entries (maxPhases)`);
     });
   }
   for (const w of d.weapons.values()) {
@@ -214,10 +234,32 @@ function crossCheck(d: GameData) {
   if (Math.abs(rateSum - 1) > 1e-6) errors.push(`balance.json gacha.rates: must add up to 1 (now ${rateSum})`);
   if (d.balance.weapons.masterwork.shardCostPerLevel.length < d.balance.weapons.masterwork.maxLevel - 1)
     errors.push('balance.json weapons.masterwork.shardCostPerLevel: needs maxLevel - 1 entries');
-  for (const c of d.chassis.values()) {
-    checkMods(c.modifiers, `chassis.json ${c.id}.modifiers`);
-    checkCost(c.buildCost, `chassis.json ${c.id}.buildCost`);
+  for (const c of d.chassis.values()) checkMods(c.modifiers, `chassis.json ${c.id}.modifiers`);
+  // Droids, perks, Resonance, expedition types, ammo.
+  for (const t of d.expeditionTypes.values()) {
+    checkMods(t.modifiers, `expeditionTypes.json ${t.id}.modifiers`);
+    for (const f of [...t.favoredFamilies, ...t.punishedFamilies]) if (!families.has(f)) errors.push(`expeditionTypes.json ${t.id}: no weapon has the family "${f}"`);
   }
+  for (const f of families) if (d.balance.ammo.useByFamily[f] === undefined) errors.push(`balance.json ammo.useByFamily: missing "${f}"`);
+  for (const p of d.droidPerks.values()) checkMods(p.modifiers, `droidPerks.json ${p.id}.modifiers`);
+  for (const r of d.resonance.values()) r.tiers.forEach((t, i) => checkMods(t.modifiers, `resonance.json ${r.tag}.tiers[${i}]`));
+  for (const dr of d.droids.values()) {
+    const where = `droids.json ${dr.id}`;
+    need(d.chassis, dr.chassisId, `${where}.chassisId`, 'chassis');
+    const sig = d.droidPerks.get(dr.signaturePerk);
+    if (!sig) errors.push(`${where}.signaturePerk: unknown perk "${dr.signaturePerk}"`);
+    else if (!sig.signature) errors.push(`${where}.signaturePerk: "${sig.id}" is not marked signature`);
+    for (const f of dr.doctrine.families) if (!families.has(f)) errors.push(`${where}.doctrine.families: no weapon has the family "${f}"`);
+    for (const t of dr.doctrine.expeditionTypes) need(d.expeditionTypes, t, `${where}.doctrine.expeditionTypes`, 'expedition type');
+    const pool = [...d.droidPerks.values()].filter((p) => !p.signature && p.tags.some((t) => (dr.perkWeights[t] ?? 0) > 0));
+    if (pool.length < d.balance.droids.rarities[dr.rarity].bonusPerks) errors.push(`${where}.perkWeights: only ${pool.length} perks to roll ${d.balance.droids.rarities[dr.rarity].bonusPerks} from`);
+  }
+  for (const r of ['common', 'rare', 'legendary', 'exotic'] as const) {
+    if (![...d.droids.values()].some((x) => x.rarity === r)) errors.push(`droids.json: needs at least one ${r} droid`);
+    checkCost(d.balance.droids.rarities[r].reactivateCost, `balance.json droids.rarities.${r}.reactivateCost`);
+    checkCost(d.balance.droids.rarities[r].recalibrateCost, `balance.json droids.rarities.${r}.recalibrateCost`);
+  }
+  checkCost(d.balance.droids.assembleCost, 'balance.json droids.assembleCost');
   for (const t of d.traits.values()) {
     checkMods(t.modifiers, `traits.json ${t.id}.modifiers`);
     if (t.earn.type === 'survivedThreat') need(d.factions, t.earn.faction, `traits.json ${t.id}.earn.faction`, 'faction');
@@ -257,7 +299,7 @@ function crossCheck(d: GameData) {
   checkCost(d.starter.materials, 'starter.json materials');
   for (const j of d.starter.jumpships) need(d.jumpships, j, 'starter.json jumpships', 'jumpship');
   for (const r of d.starter.robots) {
-    need(d.chassis, r.chassis, 'starter.json robots', 'chassis');
+    need(d.droids, r.droid, 'starter.json robots', 'droid');
     need(d.weapons, r.weapon, 'starter.json robots', 'weapon');
   }
   for (const w of d.starter.weapons) need(d.weapons, w, 'starter.json weapons', 'weapon');
@@ -285,8 +327,6 @@ function crossCheck(d: GameData) {
   }
   checkCost(d.balance.blueprints.duplicateSalvage, 'balance.json blueprints.duplicateSalvage');
   for (const b of d.starter.blueprints) need(d.blueprints, b, 'starter.json blueprints', 'blueprint');
-  if (d.balance.loot.blueprintChanceByPhase.length < d.balance.expedition.maxPhases)
-    errors.push('balance.json loot.blueprintChanceByPhase: needs one entry per phase');
   for (const r of d.starter.ship.rooms) need(d.rooms, r.room, 'starter.json ship.rooms', 'room');
 
   const enabled = [...d.factions.values()].filter((f) => f.enabled);

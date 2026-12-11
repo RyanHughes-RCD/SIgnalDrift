@@ -1,0 +1,35 @@
+[
+  {
+    "id": "hive_breach", "name": "Hive Breach", "color": "#9be564",
+    "description": "Tight tunnels and nests. Close-range guns shine; long guns can't find a line. Failed fights hurt more.",
+    "favoredFamilies": ["shotgun", "smg", "sidearm"], "punishedFamilies": ["sniper", "launcher"],
+    "modifiers": [], "damageMult": 1.2, "ammoMult": 1.0, "failThreatMult": 1.0, "frameOddsMult": 1.0
+  },
+  {
+    "id": "wreckfield", "name": "Wreckfield", "color": "#8fd3ff",
+    "description": "Open fields of drifting hulls. Long sightlines favour snipers, rifles and launchers. Fights are short, so ammo lasts longer.",
+    "favoredFamilies": ["sniper", "rifle", "launcher"], "punishedFamilies": ["shotgun", "smg"],
+    "modifiers": [], "damageMult": 1.0, "ammoMult": 0.75, "failThreatMult": 1.0, "frameOddsMult": 1.0
+  },
+  {
+    "id": "salvage_run", "name": "Salvage Run", "color": "#e8c170",
+    "description": "Picking over a dead site. More loot and less Threat, but the good frames were taken long ago.",
+    "favoredFamilies": ["autorifle", "rifle"], "punishedFamilies": ["launcher"],
+    "modifiers": [{ "stat": "loot", "op": "mult", "value": 1.15 }, { "stat": "threatGain", "op": "mult", "value": 0.9 }],
+    "damageMult": 0.9, "ammoMult": 1.0, "failThreatMult": 1.0, "frameOddsMult": 0.7
+  },
+  {
+    "id": "hunt", "name": "Hunt", "color": "#ff7b3d",
+    "description": "Tracking an elite. Heavy hitters and long guns win; tougher enemies, but dormant frames turn up far more often.",
+    "favoredFamilies": ["launcher", "sniper"], "punishedFamilies": ["sidearm", "smg"],
+    "modifiers": [{ "stat": "power", "op": "mult", "value": 0.9 }],
+    "damageMult": 1.1, "ammoMult": 1.0, "failThreatMult": 1.0, "frameOddsMult": 1.6
+  },
+  {
+    "id": "silent_recon", "name": "Silent Recon", "color": "#b78cff",
+    "description": "Get in unseen. Quiet guns favoured, loud ones punished. Threat stays low unless a fight goes wrong.",
+    "favoredFamilies": ["sidearm", "smg", "rifle"], "punishedFamilies": ["launcher", "shotgun"],
+    "modifiers": [{ "stat": "threatGain", "op": "mult", "value": 0.85 }],
+    "damageMult": 1.0, "ammoMult": 1.0, "failThreatMult": 1.7, "frameOddsMult": 1.0
+  }
+]

@@ -8,8 +8,10 @@ import { busyUids } from '../../core/expedition';
 import { shipEffects } from '../../core/ship';
 import { robotRepairCost, canAfford, renameRobot } from '../../core/maintenance';
 import {
-  acceptPendingTrait, ascendCost, ascendRobot, buildCost, buildMinutes, dismissPendingTrait, forgetTrait, repairMinutes, repairingUids, startBuild, successorName, startRepair, traitProgress,
+  acceptPendingTrait, ascendCost, ascendRobot, buildMinutes, dismissPendingTrait, forgetTrait, reactivateCost, reactivateMinutes, repairMinutes, repairingUids, startAssemble, startReactivate, startRepair, traitProgress, withCoreCost,
 } from '../../core/engineering';
+import { allPerkIds, assemblable, droidOf, hpNow, rarityCfg, recalibrate, resolveDuplicate, resonanceFor, robotMaxHp, RARITIES } from '../../core/droids';
+import { DoctrineLine, HpBar, PerkChip, PerkLine, RarityLabel, ResonanceChips, RollQuality } from '../components/DroidBits';
 import { formatDuration, MINUTE } from '../../core/clock';
 import { describeMod } from './Hangar';
 import { helps } from '../../core/synergy';
@@ -67,10 +69,70 @@ function Ascension({ data, r, deployed }: { data: GameData; r: Robot; deployed: 
   );
 }
 
+function PendingRoll({ data, r }: { data: GameData; r: Robot }) {
+  if (!r.pendingRoll) return null;
+  const cores = rarityCfg(data, droidOf(data, r).rarity).dupeCores;
+  const sig = droidOf(data, r).signaturePerk;
+  return (
+    <Card alert>
+      <div class="small event">Duplicate frame reactivated: compare rolls</div>
+      <div class="tiny muted">Keep one set of bonus perks. The other becomes {cores} Recalibration Core{cores === 1 ? '' : 's'}.</div>
+      <div class="row" style={{ alignItems: 'flex-start', marginTop: 6, gap: 8 }}>
+        <div class="col" style={{ flex: 1 }}>
+          <div class="tiny">Current</div>
+          <div>{r.perks.map((p) => <PerkChip key={p} data={data} id={p} />)}</div>
+          <ResonanceChips data={data} perkIds={[sig, ...r.perks]} />
+          <button class="btn sm" style={{ marginTop: 6 }} onClick={() => store.act((s, d) => resolveDuplicate(d, s, r.uid, 'current'))}>Keep current</button>
+        </div>
+        <div class="col" style={{ flex: 1 }}>
+          <div class="tiny">New roll</div>
+          <div>{r.pendingRoll.map((p) => <PerkChip key={p} data={data} id={p} />)}</div>
+          <ResonanceChips data={data} perkIds={[sig, ...r.pendingRoll]} />
+          <button class="btn sm primary" style={{ marginTop: 6 }} onClick={() => store.act((s, d) => resolveDuplicate(d, s, r.uid, 'new'))}>Keep new</button>
+        </div>
+      </div>
+    </Card>
+  );
+}
+
+function Perks({ data, r, deployed }: { data: GameData; r: Robot; deployed: boolean }) {
+  const droid = droidOf(data, r);
+  const cost = rarityCfg(data, droid.rarity).recalibrateCost;
+  const res = resonanceFor(data, allPerkIds(data, r));
+  return (
+    <>
+      <h2>Perks</h2>
+      <PerkLine data={data} id={droid.signaturePerk} sig />
+      {r.perks.map((p, i) => (
+        <PerkLine key={p} data={data} id={p}>
+          <button class="btn sm" disabled={deployed || !canAfford(store.state, cost)} title="Reroll this perk; the others stay" onClick={() => store.act((s, d, t) => { const n = recalibrate(d, s, r.uid, i, `recal:${r.uid}:${t}:${i}`); store.notify(`Rolled ${d.droidPerks.get(n)?.name}.`); })}>Recalibrate</button>
+        </PerkLine>
+      ))}
+      <div class="row tiny" style={{ marginTop: 6 }}><RollQuality data={data} robot={r} /><span class="muted">Recalibrate: <Cost data={data} cost={cost} /></span></div>
+      {res.length > 0 && (
+        <div class="tiny" style={{ marginTop: 6 }}>
+          {res.map((x) => {
+            const tiers = data.resonance.get(x.tag)!.tiers;
+            return (
+              <div key={x.tag} style={{ marginTop: 3 }}>
+                <span style={{ color: x.color }}>{x.name} Resonance {x.tier ? 'I'.repeat(x.tier) : ''}</span>{' '}
+                <span class="muted">{x.count} perks{x.next ? `, next tier at ${x.next}` : ', max tier'}.</span>{' '}
+                {x.tier > 0 && <span class="good">{x.modifiers.map((m) => describeMod(data, m)).join(', ')}</span>}
+                {x.tier === 0 && <span class="muted">At {tiers[0].at}: {tiers[0].modifiers.map((m) => describeMod(data, m)).join(', ')}</span>}
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </>
+  );
+}
+
 function RobotDetail({ data, r, deployed = false }: { data: GameData; r: Robot; deployed?: boolean }) {
   const max = data.balance.robots.maxTraits;
   const [replace, setReplace] = useState(r.traits[0] ?? '');
   const chassis = data.chassis.get(r.chassisId)!;
+  const droid = droidOf(data, r);
   const unearned = [...data.traits.values()].filter((t) => t.enabled && !r.traits.includes(t.id) && !r.pendingTraits.includes(t.id));
   return (
     <div style={{ marginTop: 10 }}>
@@ -78,9 +140,12 @@ function RobotDetail({ data, r, deployed = false }: { data: GameData; r: Robot; 
         <input type="text" value={r.name} onChange={(e) => store.act((s) => renameRobot(s, r.uid, (e.target as HTMLInputElement).value))} />
         <span class="tiny muted">tap to rename</span>
       </div>
-      <div class="tiny muted" style={{ marginTop: 6 }}>
-        Base power {chassis.basePower} · cargo {chassis.cargo} · runs {r.counters.runs ?? 0}
+      <div class="tiny" style={{ marginTop: 6 }}>{droid.bio}</div>
+      <div class="tiny muted" style={{ marginTop: 4 }}>
+        Base power {chassis.basePower} · cargo {chassis.cargo} · max health {robotMaxHp(data, r)} · draws fire ×{chassis.aggro} · runs {r.counters.runs ?? 0}
       </div>
+      <DoctrineLine data={data} robot={r} />
+      <Perks data={data} r={r} deployed={deployed} />
       <Ascension data={data} r={r} deployed={deployed} />
       {r.lineage.length > 0 && <div class="tiny" style={{ marginTop: 4 }}>Carries the memories of {r.lineage.join(' → ')}.</div>}
 
@@ -167,7 +232,7 @@ export function Crew() {
           {state.workshop.map((j) => {
             const label = j.kind === 'repair'
               ? `Repairing ${state.robots.find((r) => r.uid === j.robotUid)?.name ?? 'robot'}`
-              : `Building a ${data.chassis.get(j.chassisId)?.name}${j.core ? ` with ${j.core.robotName}'s Memory Core` : ''}`;
+              : `${j.frame ? 'Reactivating' : 'Assembling'} ${data.droids.get(j.droidId)?.name ?? 'a droid'}${j.core ? ` with ${j.core.robotName}'s Memory Core` : ''}`;
             return (
               <Card key={j.uid}>
                 <div class="row small"><span>{label}</span><Timer until={j.endsAt} now={now} /></div>
@@ -178,29 +243,34 @@ export function Crew() {
         </>
       )}
 
-      <h2>Robots ({state.robots.length})</h2>
+      <h2>Droids ({state.robots.length})</h2>
       {state.robots.map((r) => {
         const chassis = data.chassis.get(r.chassisId)!;
+        const droid = droidOf(data, r);
+        const hp = hpNow(data, r, now);
+        const maxHp = robotMaxHp(data, r);
         const w = state.weapons.find((x) => x.uid === r.weaponUid);
         const wdef = w ? data.weapons.get(w.defId) : undefined;
-        const cost = robotRepairCost(data, state, r.uid);
-        const mins = repairMinutes(data, state, r);
+        const cost = robotRepairCost(data, state, r.uid, now);
+        const mins = repairMinutes(data, state, r, now);
         const isOpen = open === r.uid;
         const deployed = busy.has(r.uid) && !repairing.has(r.uid);
         const countdown = r.destroyAt !== undefined && !repairing.has(r.uid);
         return (
-          <Card key={r.uid} alert={countdown || r.pendingTraits.length > 0}>
+          <Card key={r.uid} alert={countdown || r.pendingTraits.length > 0 || !!r.pendingRoll} class={`droid-card r-${droid.rarity}`}>
             <div class="row" onClick={() => setOpen(isOpen ? null : r.uid)} style={{ cursor: 'pointer' }}>
               <span class="row gap">
                 <Sprite kind="robot" color={chassis.color} accent={wdef ? data.elements.get(wdef.element)!.color : '#333'} size={48} art={pickVariant(chassis.art, r.uid)} condition={r.condition} />
                 <span class="col">
-                  <span>{r.name}{r.rank > 0 && <span style={{ color: '#ffd34d' }}>{stars(r.rank)}</span>}</span>
+                  <span>{r.name}{r.rank > 0 && <span style={{ color: '#ffd34d' }}>{stars(r.rank)}</span>} <RarityLabel rarity={droid.rarity} /></span>
                   <span class="tiny muted">Lv{r.level} {chassis.name} · {chassis.role}</span>
+                  <span>{allPerkIds(data, r).map((p, i) => <PerkChip key={p} data={data} id={p} sig={i === 0} />)}</span>
+                  <ResonanceChips data={data} perkIds={allPerkIds(data, r)} />
                   <span>{r.traits.map((t) => <TraitChip key={t} data={data} id={t} />)}</span>
                 </span>
               </span>
               <span class="tiny">
-                {repairing.has(r.uid) ? <span class="warn">In repair</span> : deployed ? <span class="muted">Deployed</span> : r.condition === 'ok' ? <span class="good">Ready</span> : <span class="bad">{r.condition}</span>}
+                {repairing.has(r.uid) ? <span class="warn">In repair</span> : deployed ? <span class="muted">Deployed</span> : hp <= 0 ? <span class="bad">critical</span> : hp < maxHp * data.balance.robots.lowHpBelow ? <span class="warn">damaged</span> : <span class="good">Ready</span>}
               </span>
             </div>
             {countdown && (
@@ -208,6 +278,9 @@ export function Crew() {
                 Critical. Destroyed in <Timer until={r.destroyAt} now={now} /> unless a repair starts.
               </div>
             )}
+            <div class="row tiny" style={{ marginTop: 6 }}><span class="muted">Health</span><span>{Math.round(hp)}/{maxHp}{hp < maxHp && hp > 0 && !busy.has(r.uid) ? <span class="muted"> · regenerating</span> : ''}</span></div>
+            <HpBar hp={hp} max={maxHp} />
+            {r.pendingRoll && <div class="tiny event" style={{ marginTop: 4 }}>Duplicate frame: a new roll is waiting. Open to compare.</div>}
             {r.pendingTraits.length > 0 && <div class="tiny warn" style={{ marginTop: 4 }}>Earned {r.pendingTraits.map((t) => data.traits.get(t)?.name).join(', ')}. Every trait slot is full: open to choose.</div>}
             <div class="row tiny" style={{ marginTop: 6 }}>
               <span>{wdef ? wdef.name : 'Unarmed'} <ElementTag data={data} id={wdef?.element} /></span>
@@ -223,18 +296,45 @@ export function Crew() {
                 ) : <span class="tiny warn">Needs an Engineering Bay</span>}
               </div>
             )}
+            {isOpen && <PendingRoll data={data} r={r} />}
             {isOpen && <RobotDetail data={data} r={r} deployed={busy.has(r.uid)} />}
           </Card>
         );
       })}
 
-      <h2>Build a robot</h2>
+      {state.frames.length > 0 && <h2>Dormant frames ({state.frames.length})</h2>}
+      {state.frames.map((f) => {
+        const d = data.droids.get(f.droidId)!;
+        const owned = state.robots.some((r) => r.droidId === d.id);
+        const cost = reactivateCost(data, d.id, !owned && !!core);
+        const ch = data.chassis.get(d.chassisId)!;
+        return (
+          <Card key={f.uid} class={`droid-card r-${d.rarity}`}>
+            <div class="row">
+              <span class="row gap">
+                <Sprite kind="robot" color={ch.color} accent="#333" size={40} art={d.art ?? ch.art?.[0]} dim />
+                <span class="col">
+                  <span>{d.name} <RarityLabel rarity={d.rarity} /></span>
+                  <span class="tiny muted">{ch.name} · {rarityCfg(data, d.rarity).bonusPerks} bonus perk{rarityCfg(data, d.rarity).bonusPerks === 1 ? '' : 's'} · signature: {data.droidPerks.get(d.signaturePerk)?.name}</span>
+                  <span class={`tiny ${owned ? 'event' : 'good'}`}>{owned ? 'Already on your roster: rolls a second set of perks to compare.' : 'New droid.'}</span>
+                </span>
+              </span>
+              <button class="btn sm primary" disabled={!hasBay || slotsFree <= 0 || !canAfford(state, cost)} onClick={() => {
+                if (store.act((s, dd, t) => startReactivate(dd, s, f.uid, t, owned ? undefined : coreUid || undefined, owned ? undefined : coreTrait || undefined))) { if (!owned) { setCoreUid(''); setCoreTrait(''); } }
+              }}>Reactivate</button>
+            </div>
+            <div class="row" style={{ marginTop: 6 }}><Cost data={data} cost={cost} /><span class="tiny muted">{formatDuration(reactivateMinutes(data, state, d.id) * MINUTE)}</span></div>
+          </Card>
+        );
+      })}
+
+      <h2>Assemble a droid</h2>
       {state.memoryCores.length > 0 && (
         <Card>
           <div class="small row gap" style={{ justifyContent: 'flex-start' }}>{data.balance.robots.memoryCoreArt && <img class="sprite pixel" src={artUrl(data.balance.robots.memoryCoreArt)} width={24} height={24} alt="" draggable={false} />}Install a Memory Core (optional)</div>
           <div class="row wrap gap" style={{ marginTop: 6 }}>
             <select value={coreUid} onChange={(e) => { setCoreUid((e.target as HTMLSelectElement).value); setCoreTrait(''); }}>
-              <option value="">No core (new robot)</option>
+              <option value="">No core</option>
               {state.memoryCores.map((c) => <option key={c.uid} value={c.uid}>{c.robotName} (Lv{c.level} {data.chassis.get(c.chassisId)?.name})</option>)}
             </select>
             {core && core.traits.length > 0 && (
@@ -246,32 +346,46 @@ export function Crew() {
           </div>
           {core && (
             <div class="tiny muted" style={{ marginTop: 6 }}>
-              The new robot is named {successorName(core.robotName)}, keeps {core.history.length} logged run{core.history.length === 1 ? '' : 's'} and carries one trait. Install cost adds <Cost data={data} cost={data.balance.robots.memoryCoreInstallCost} />.
+              The next droid you assemble or reactivate (new droids only) keeps {core.robotName}'s {core.history.length} logged run{core.history.length === 1 ? '' : 's'} and one trait. Install cost adds <Cost data={data} cost={data.balance.robots.memoryCoreInstallCost} />.
             </div>
           )}
         </Card>
       )}
-      {[...data.chassis.values()].map((c) => {
-        const cost = buildCost(data, c.id, !!core);
+      {(() => {
+        const pool = assemblable(data, state);
+        const cost = withCoreCost(data, data.balance.droids.assembleCost, !!core);
         return (
-          <Card key={c.id}>
+          <Card>
             <div class="row">
-              <span class="row gap">
-                <Sprite kind="robot" color={c.color} accent="#333" size={40} art={c.art?.[0]} />
-                <span class="col">
-                  <span>{c.name}</span>
-                  <span class="tiny muted">{c.role} · power {c.basePower} · cargo {c.cargo}</span>
-                  {c.modifiers.length > 0 && <span class="tiny good">{c.modifiers.map((m) => describeMod(data, m)).join(', ')}</span>}
-                </span>
+              <span class="col">
+                <span>Random Common droid</span>
+                <span class="tiny muted">{pool.length ? `One of ${pool.length} Commons not on your roster yet. Rare and better droids only come from dormant frames found on deep runs.` : 'Every Common is on your roster. Find frames on deep runs.'}</span>
               </span>
-              <button class="btn sm primary" disabled={!hasBay || slotsFree <= 0 || !canAfford(state, cost)} onClick={() => {
-                if (store.act((s, d, t) => startBuild(d, s, c.id, t, coreUid || undefined, coreTrait || undefined))) { setCoreUid(''); setCoreTrait(''); }
-              }}>Build</button>
+              <button class="btn sm primary" disabled={!hasBay || slotsFree <= 0 || !pool.length || !canAfford(state, cost)} onClick={() => {
+                if (store.act((s, d, t) => startAssemble(d, s, t, coreUid || undefined, coreTrait || undefined))) { setCoreUid(''); setCoreTrait(''); }
+              }}>Assemble</button>
             </div>
             <div class="row" style={{ marginTop: 6 }}><Cost data={data} cost={cost} /><span class="tiny muted">{formatDuration(buildMinutes(data, state) * MINUTE)}</span></div>
           </Card>
         );
-      })}
+      })()}
+
+      <details class="small" style={{ marginTop: 10 }}>
+        <summary>Droid roster ({new Set(state.robots.map((r) => r.droidId)).size}/{data.droids.size} found)</summary>
+        {RARITIES.map((rar) => (
+          <div key={rar} style={{ marginTop: 6 }}>
+            <RarityLabel rarity={rar} />
+            {[...data.droids.values()].filter((d) => d.rarity === rar).map((d) => {
+              const have = state.robots.some((r) => r.droidId === d.id);
+              return (
+                <div key={d.id} class={`tiny ${have ? '' : 'muted'}`} style={{ marginTop: 3 }}>
+                  {have ? '●' : '○'} {d.name} · {data.chassis.get(d.chassisId)?.name} · {data.droidPerks.get(d.signaturePerk)?.name} · {d.doctrine.families.join('/')} · {d.doctrine.expeditionTypes.map((t) => data.expeditionTypes.get(t)?.name).join('/')}
+                </div>
+              );
+            })}
+          </div>
+        ))}
+      </details>
 
       {state.memoryCores.length > 0 && (
         <>

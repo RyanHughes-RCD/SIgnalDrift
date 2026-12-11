@@ -20,6 +20,7 @@
   --concord: #3ff0ff;
   --arc: #cfe8ff;
   --acid: #7cff4f;
+  --common: #b8c4d6;
   --rare: #4f9dff;
   --legendary: #c77dff;
   --exotic: #ffd34d;
@@ -86,6 +87,26 @@ select, input[type=text], input[type=number] { background: var(--panel-2); borde
 .bar > span { position: absolute; inset: 0 auto 0 0; background: var(--accent); }
 .bar.threat > span { background: linear-gradient(90deg, var(--warn), var(--bad)); }
 .bar.dur > span { background: var(--good); }
+.bar.hp > span { background: var(--good); }
+.bar.hp.low > span { background: var(--warn); }
+.bar.hp.crit > span { background: var(--bad); }
+.bar.ammo > span { background: #e8c170; }
+.bar.thin { height: 5px; }
+.droid-card.r-common { border-left: 3px solid var(--common); }
+.droid-card.r-rare { border-left: 3px solid var(--rare); }
+.droid-card.r-legendary { border-left: 3px solid var(--legendary); box-shadow: inset 0 0 18px rgba(199,125,255,.12); }
+.droid-card.r-exotic { border-left: 3px solid var(--exotic); box-shadow: inset 0 0 22px rgba(255,211,77,.14); }
+.perk { display: inline-block; font-size: 9px; padding: 1px 5px; margin: 2px 3px 0 0; border-radius: 4px; background: var(--panel-2); border: 1px solid var(--line); }
+.perk.sig { border-color: var(--exotic); }
+.perk .dot { display: inline-block; width: 6px; height: 6px; border-radius: 2px; margin-right: 3px; vertical-align: 0; }
+.fitpips { display: inline-flex; gap: 2px; vertical-align: middle; }
+.fitpips i { width: 7px; height: 7px; border-radius: 50%; background: var(--panel-2); border: 1px solid var(--line); }
+.fitpips i.on { background: var(--good); border-color: var(--good); }
+.fitpips i.bad { background: var(--bad); border-color: var(--bad); }
+.fitpips.perfect i.on { background: var(--exotic); border-color: var(--exotic); box-shadow: 0 0 4px var(--exotic); }
+.wager { border-color: var(--event); }
+.wager .big { font-size: 18px; }
+.forecast td, .forecast th { padding: 2px 4px; }
 
 .tag { display: inline-block; font-size: 9px; padding: 1px 6px; border-radius: 4px; border: 1px solid currentColor; text-transform: uppercase; letter-spacing: .05em; }
 .rarity-common { color: var(--muted); }

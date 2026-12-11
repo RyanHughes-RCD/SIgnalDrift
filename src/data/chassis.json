@@ -1,50 +1,8 @@
 [
-  {
-    "id": "striker", "art": ["art/robots/striker_0.png", "art/robots/striker_1.png", "art/robots/striker_2.png", "art/robots/striker_3.png"], "name": "Striker", "role": "Damage", "basePower": 10, "cargo": 10,
-    "modifiers": [],
-    "buildCost": { "scrap": 80, "credits": 300 },
-    "color": "#ff5e7a"
-  },
-  {
-    "id": "bulwark", "art": ["art/robots/bulwark_0.png", "art/robots/bulwark_1.png", "art/robots/bulwark_2.png", "art/robots/bulwark_3.png"], "name": "Bulwark", "role": "Reduces Threat gain", "basePower": 7, "cargo": 10,
-    "modifiers": [
-      { "stat": "threatGain", "op": "mult", "value": 0.85 },
-      { "stat": "damageChance", "op": "mult", "value": 0.7 }
-    ],
-    "buildCost": { "scrap": 100, "credits": 250 },
-    "color": "#ffb84d"
-  },
-  {
-    "id": "scavenger", "art": ["art/robots/scavenger_0.png", "art/robots/scavenger_1.png", "art/robots/scavenger_2.png", "art/robots/scavenger_3.png"], "name": "Scavenger", "role": "Loot bonus", "basePower": 6, "cargo": 20,
-    "modifiers": [{ "stat": "loot", "op": "mult", "value": 1.15 }],
-    "buildCost": { "scrap": 60, "credits": 250 },
-    "color": "#7dd3a8"
-  },
-  {
-    "id": "warden", "art": ["art/robots/warden_0.png", "art/robots/warden_1.png", "art/robots/warden_2.png", "art/robots/warden_3.png"], "name": "Warden", "role": "Shields the squad: more Threat tolerance", "basePower": 6, "cargo": 8,
-    "modifiers": [
-      { "stat": "threatTolerance", "op": "add", "value": 8 },
-      { "stat": "damageChance", "op": "mult", "value": 0.85 }
-    ],
-    "buildCost": { "scrap": 150, "credits": 600, "riveted_plating": 8, "alloy_ingot": 6 },
-    "color": "#8fb3ff"
-  },
-  {
-    "id": "spectre", "art": ["art/robots/spectre_0.png", "art/robots/spectre_1.png", "art/robots/spectre_2.png", "art/robots/spectre_3.png"], "name": "Spectre", "role": "Recon: faster phases, quieter", "basePower": 8, "cargo": 8,
-    "modifiers": [
-      { "stat": "phaseTime", "op": "mult", "value": 0.9 },
-      { "stat": "threatGain", "op": "mult", "value": 0.93 }
-    ],
-    "buildCost": { "scrap": 150, "credits": 700, "resonant_filament": 6, "power_cell": 6 },
-    "color": "#b78cff"
-  },
-  {
-    "id": "breacher", "art": ["art/robots/breacher_0.png", "art/robots/breacher_1.png", "art/robots/breacher_2.png", "art/robots/breacher_3.png"], "name": "Breacher", "role": "Heavy damage, draws fire", "basePower": 13, "cargo": 5,
-    "modifiers": [
-      { "stat": "damageChance", "op": "mult", "value": 1.25 },
-      { "stat": "threatGain", "op": "mult", "value": 1.05 }
-    ],
-    "buildCost": { "scrap": 200, "credits": 900, "chitin_plating": 8, "static_ash": 6 },
-    "color": "#ff7b3d"
-  }
+  {"id": "striker", "art": ["art/robots/striker_0.png", "art/robots/striker_1.png", "art/robots/striker_2.png", "art/robots/striker_3.png"], "name": "Striker", "role": "Damage", "basePower": 10, "cargo": 10, "modifiers": [], "color": "#ff5e7a", "maxHp": 100, "aggro": 1.0},
+  {"id": "bulwark", "art": ["art/robots/bulwark_0.png", "art/robots/bulwark_1.png", "art/robots/bulwark_2.png", "art/robots/bulwark_3.png"], "name": "Bulwark", "role": "Reduces Threat gain", "basePower": 7, "cargo": 10, "modifiers": [{"stat": "threatGain", "op": "mult", "value": 0.85}, {"stat": "damageTaken", "op": "mult", "value": 0.7}], "color": "#ffb84d", "maxHp": 150, "aggro": 1.6},
+  {"id": "scavenger", "art": ["art/robots/scavenger_0.png", "art/robots/scavenger_1.png", "art/robots/scavenger_2.png", "art/robots/scavenger_3.png"], "name": "Scavenger", "role": "Loot bonus", "basePower": 6, "cargo": 20, "modifiers": [{"stat": "loot", "op": "mult", "value": 1.15}], "color": "#7dd3a8", "maxHp": 90, "aggro": 0.8},
+  {"id": "warden", "art": ["art/robots/warden_0.png", "art/robots/warden_1.png", "art/robots/warden_2.png", "art/robots/warden_3.png"], "name": "Warden", "role": "Shields the squad: more Threat tolerance", "basePower": 6, "cargo": 8, "modifiers": [{"stat": "threatTolerance", "op": "add", "value": 8}, {"stat": "squadDamageTaken", "op": "mult", "value": 0.85}], "color": "#8fb3ff", "maxHp": 120, "aggro": 1.1},
+  {"id": "spectre", "art": ["art/robots/spectre_0.png", "art/robots/spectre_1.png", "art/robots/spectre_2.png", "art/robots/spectre_3.png"], "name": "Spectre", "role": "Recon: faster phases, quieter", "basePower": 8, "cargo": 8, "modifiers": [{"stat": "phaseTime", "op": "mult", "value": 0.9}, {"stat": "threatGain", "op": "mult", "value": 0.93}], "color": "#b78cff", "maxHp": 80, "aggro": 0.6},
+  {"id": "breacher", "art": ["art/robots/breacher_0.png", "art/robots/breacher_1.png", "art/robots/breacher_2.png", "art/robots/breacher_3.png"], "name": "Breacher", "role": "Heavy damage, draws fire", "basePower": 13, "cargo": 5, "modifiers": [{"stat": "damageTaken", "op": "mult", "value": 1.25}, {"stat": "threatGain", "op": "mult", "value": 1.05}], "color": "#ff7b3d", "maxHp": 130, "aggro": 1.4}
 ]

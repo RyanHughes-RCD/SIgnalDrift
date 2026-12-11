@@ -889,7 +889,7 @@
     "flavor": "Strike it once and listen. Every machine in range is already humming along.",
     "trophy": [
       {
-        "stat": "damageChance",
+        "stat": "damageTaken",
         "op": "mult",
         "value": 0.95
       }

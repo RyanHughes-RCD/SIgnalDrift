@@ -65,7 +65,7 @@ export function contestedMods(data: GameData, state: SaveState): Modifier[] {
 /** On return: a deep enough, unforced run at a still-contested node clears it. Returns the reward label. */
 export function tryClearNode(data: GameData, state: SaveState, exp: Expedition, at: number): { label: string } | null {
   const S = data.balance.static;
-  if (!exp.contested || exp.extractReason === 'forced' || exp.phase < S.clearMinPhase) return null;
+  if (!exp.contested || exp.extractReason === 'forced' || exp.extractReason === 'wiped' || exp.phase < S.clearMinPhase) return null;
   if (!isContested(data, state, exp.locationId, at)) return null;
   state.starMap.clearedAt[exp.locationId] = dayKeyFor(at, data.balance.rotation.resetHourLocal);
   state.starMap.cleared++;

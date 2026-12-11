@@ -4,7 +4,8 @@ import type { Modifier } from '../data/schemas';
 import type { SaveState, Robot } from '../state/types';
 import { applyMods, matches, type ModContext } from './modifiers';
 import { weaponPowerMult } from './weapons';
-import { rankPowerMult, traitMods } from './engineering';
+import { rankPowerMult } from './engineering';
+import { droidMods, droidOf, fitFor, hpNow, hpPowerMult, robotMaxHp, type Fit } from './droids';
 import { contestedMods, staticRewardMods } from './starMap';
 import { trophyMods } from './trophies';
 
@@ -14,6 +15,20 @@ export interface RobotPower {
   element: string | null;
   elementMult: number;
   power: number;
+  family?: string;
+  fit: Fit;
+  hp: number;
+  maxHp: number;
+  downed: boolean;
+  /** Out of ammo on this run. */
+  dry: boolean;
+  /** Ammo this droid starts a run with. */
+  ammoCap: number;
+  ammoUseMult: number;
+  /** Multiplier on damage this droid takes (its own and squad-wide sources). */
+  damageTakenMult: number;
+  /** Share of incoming fire it draws. */
+  aggro: number;
 }
 
 export interface SquadStats {
@@ -24,10 +39,13 @@ export interface SquadStats {
   cargo: number;
   phaseTimeMult: number;
   threatTolerance: number;
-  damageChanceMult: number;
+  /** Added to the per-encounter success chance. */
+  successAdd: number;
+  frameOddsMult: number;
   /** Extra diverts per comms window. */
   commsWindows: number;
   loadoutKey: string;
+  expeditionType?: string;
 }
 
 const UNARMED_DAMAGE = 3;
@@ -38,14 +56,26 @@ export function robotWeapon(state: SaveState, data: GameData, robot: Robot) {
   return inst ? { inst, def: data.weapons.get(inst.defId)! } : null;
 }
 
+/** Where and how the squad is fighting. `run` carries live health/ammo state during an expedition. */
+export interface SquadOpts {
+  incursion?: boolean;
+  contested?: boolean;
+  /** The location, for its expedition type. */
+  locationId?: string;
+  run?: { ammo: Record<string, number>; downed: readonly string[] };
+  /** Game time, for health regenerated while docked (launch screen). */
+  now?: number;
+}
+
+const ROBOT_ONLY = new Set(['power', 'damageTaken', 'maxHp', 'ammoUse', 'ammoCapacity']);
+
 export function squadStats(
   data: GameData,
   state: SaveState,
   jumpshipUid: string,
   robotUids: string[],
   factionId: string,
-  /** The squad is fighting this week's Incursion faction: apply balance.incursion.modifiers. */
-  opts: { incursion?: boolean; contested?: boolean } = {},
+  opts: SquadOpts = {},
 ): SquadStats {
   const ship = state.jumpships.find((j) => j.uid === jumpshipUid);
   if (!ship) throw new Error(`Unknown jumpship ${jumpshipUid}`);
@@ -53,15 +83,19 @@ export function squadStats(
   const cls = data.jumpshipClasses.get(shipDef.class)!;
   const faction = data.factions.get(factionId)!;
   const robots = robotUids.map((uid) => state.robots.find((r) => r.uid === uid)!).filter(Boolean);
-  const squadSize = robots.length;
+  const downedSet = new Set(opts.run?.downed ?? []);
+  const squadSize = robots.filter((r) => !downedSet.has(r.uid)).length;
   const { balance } = data;
+  const typeId = opts.locationId ? data.locations.get(opts.locationId)?.type : undefined;
+  const type = typeId ? data.expeditionTypes.get(typeId) : undefined;
 
-  // Fleet-wide: Trophy Deck bonuses and Static-clearing upgrades. Per run: Incursion and contested-node modifiers.
+  // Fleet-wide: Trophy Deck bonuses and Static-clearing upgrades. Per run: expedition type, Incursion and contested-node modifiers.
   const shipMods: Modifier[] = [
     ...cls.modifiers,
     ...shipDef.affinity,
     ...trophyMods(data, state),
     ...staticRewardMods(data, state),
+    ...(type?.modifiers ?? []),
     ...(opts.incursion ? data.balance.incursion.modifiers : []),
     ...(opts.contested ? contestedMods(data, state) : []),
   ];
@@ -69,27 +103,39 @@ export function squadStats(
   const allMods: Modifier[] = [...shipMods];
   let cargoBase = shipDef.cargo;
 
-  const powers: RobotPower[] = robots.map((r) => {
+  const partial = robots.map((r) => {
     const chassis = data.chassis.get(r.chassisId)!;
+    const droid = droidOf(data, r);
     cargoBase += chassis.cargo;
     const weapon = robotWeapon(state, data, r);
     const element = weapon?.def.element ?? null;
+    const family = weapon?.def.family;
     const elementMult = element ? (faction.elementMultipliers[element] ?? 1) : 1;
+    const maxHp = robotMaxHp(data, r);
+    const hp = opts.now !== undefined ? hpNow(data, r, opts.now) : Math.min(r.hp, maxHp);
+    const downed = downedSet.has(r.uid) || hp <= 0;
     const perkMods = (weapon?.inst.perks ?? []).flatMap((id) => data.perks.get(id)?.modifiers ?? []);
-    const ctx: ModContext = { element: element ?? undefined, faction: factionId, factionTags: faction.tags, squadSize, weakness: elementMult > 1 };
-    const robotMods = [...chassis.modifiers, ...perkMods, ...traitMods(data, r)];
+    const ctx: ModContext = { element: element ?? undefined, faction: factionId, factionTags: faction.tags, squadSize, weakness: elementMult > 1, family, expeditionType: typeId, hpFrac: hp / maxHp };
+    const robotMods = [...droidMods(data, r), ...perkMods];
     for (const m of robotMods) {
-      if (m.stat !== 'power' && matches(m, ctx)) allMods.push({ ...m, when: undefined });
+      if (!ROBOT_ONLY.has(m.stat) && matches(m, ctx)) allMods.push({ ...m, when: undefined });
     }
+    const fit = fitFor(data, droid, family, typeId);
+    const ammoCap = family ? applyMods(balance.ammo.capacity, robotMods, 'ammoCapacity', ctx) : 0;
+    const ammoLeft = opts.run ? (opts.run.ammo[r.uid] ?? ammoCap) : ammoCap;
+    const dry = !!family && ammoLeft <= 0;
     const levelMult = (1 + balance.robots.powerPerLevel * (r.level - 1)) * rankPowerMult(data, r);
-    const conditionMult = r.condition === 'ok' ? 1 : balance.robots.damagedPowerMult;
     const masterworkMult = weapon ? weaponPowerMult(data, weapon.inst) : 1;
-    const raw = chassis.basePower * levelMult * (weapon?.def.baseDamage ?? UNARMED_DAMAGE) * masterworkMult * elementMult * conditionMult;
-    const power = applyMods(raw, [...robotMods, ...shipMods], 'power', ctx);
-    return { uid: r.uid, name: r.name, element, elementMult, power };
+    const raw = chassis.basePower * levelMult * (weapon?.def.baseDamage ?? UNARMED_DAMAGE) * masterworkMult * elementMult * fit.mult * hpPowerMult(data, hp / maxHp) * (dry ? balance.expedition.dryPowerMult : 1);
+    const power = downed ? 0 : applyMods(raw, [...robotMods, ...shipMods], 'power', ctx);
+    return {
+      robot: { uid: r.uid, name: r.name, element, elementMult, power, family, fit, hp, maxHp, downed, dry, ammoCap, aggro: chassis.aggro, ammoUseMult: applyMods(1, robotMods, 'ammoUse', ctx), damageTakenMult: applyMods(1, [...robotMods, ...shipMods], 'damageTaken', ctx) },
+    };
   });
 
-  const ctx: ModContext = { faction: factionId, factionTags: faction.tags, squadSize };
+  const ctx: ModContext = { faction: factionId, factionTags: faction.tags, squadSize, expeditionType: typeId };
+  const squadDamage = applyMods(1, allMods.filter((m) => m.stat === 'squadDamageTaken'), 'squadDamageTaken', ctx);
+  const powers: RobotPower[] = partial.map((p) => ({ ...p.robot, damageTakenMult: p.robot.damageTakenMult * squadDamage }));
   const loadoutKey = [
     ship.defId,
     ...robots.map((r) => `${r.chassisId}:${robotWeapon(state, data, r)?.def.id ?? 'none'}`).sort(),
@@ -103,9 +149,11 @@ export function squadStats(
     cargo: Math.floor(applyMods(cargoBase, allMods, 'cargo', ctx)),
     phaseTimeMult: applyMods(1, allMods, 'phaseTime', ctx),
     threatTolerance: applyMods(0, allMods, 'threatTolerance', ctx),
-    damageChanceMult: applyMods(1, allMods, 'damageChance', ctx),
+    successAdd: applyMods(0, allMods, 'successChance', ctx),
+    frameOddsMult: applyMods(1, allMods, 'frameOdds', ctx),
     commsWindows: applyMods(0, allMods, 'commsWindows', ctx),
     loadoutKey,
+    expeditionType: typeId,
   };
 }
 
@@ -136,58 +184,38 @@ export function threatGainFor(
   return loc.baseThreatPerPhase * ratioMult * behaviour * stats.threatGainMult;
 }
 
-export function damageChanceFor(data: GameData, ratio: number, stats: SquadStats) {
-  const r = data.balance.expedition.ratio;
-  if (ratio >= 1) return 0;
-  return Math.min(r.damageChanceCap, r.damageChanceBelowRatio1 * 2 * (1 - ratio)) * stats.damageChanceMult;
+/** A location's difficulty at a phase; phases past its list grow by deepDifficultyGrowth each. */
+export function phaseDifficulty(data: GameData, locationId: string, phase: number): number {
+  const list = data.locations.get(locationId)!.phaseDifficulty;
+  if (phase <= list.length) return list[phase - 1];
+  return list[list.length - 1] * Math.pow(data.balance.expedition.deepDifficultyGrowth, phase - list.length);
+}
+
+/** Loot multiplier for depth: growth^(phase - 1). */
+export function depthLootMult(data: GameData, phase: number): number {
+  return Math.pow(data.balance.expedition.depthLootGrowth, phase - 1);
+}
+
+/** Per-encounter success chance from the power ratio, minus a penalty as Threat climbs. */
+export function successChanceFor(data: GameData, ratio: number, threat: number, stats: Pick<SquadStats, 'successAdd'>): number {
+  const sc = data.balance.expedition.success;
+  const pts = sc.curve;
+  let base: number;
+  if (ratio <= pts[0][0]) base = pts[0][1];
+  else if (ratio >= pts[pts.length - 1][0]) base = pts[pts.length - 1][1];
+  else {
+    let i = 0;
+    while (ratio > pts[i + 1][0]) i++;
+    const [x0, y0] = pts[i];
+    const [x1, y1] = pts[i + 1];
+    base = y0 + ((y1 - y0) * (ratio - x0)) / (x1 - x0);
+  }
+  const penalty = sc.threatPenaltyAtMax * Math.min(1.5, Math.max(0, threat) / data.balance.expedition.threatMax);
+  return clamp(base - penalty + stats.successAdd, sc.min, sc.max);
 }
 
 export function isAdapted(data: GameData, state: SaveState, factionId: string, loadoutKey: string) {
   const tb = data.factions.get(factionId)!.threatBehaviour;
   if (tb.type !== 'adaptive') return false;
   return (state.recentLoadouts[factionId] ?? []).slice(-tb.lookbackRuns).includes(loadoutKey);
-}
-
-export interface PhaseProjection {
-  phase: number;
-  ratio: number;
-  lootMult: number;
-  threatGain: number;
-  threatTotal: number;
-  damageChance: number;
-}
-
-export interface Projection {
-  phases: PhaseProjection[];
-  forcedAt: number;
-  phaseMinutes: number;
-  adapted: boolean;
-}
-
-/** Expected values (no randomness) for pushing all the way. */
-export function projectRun(
-  data: GameData,
-  state: SaveState,
-  locationId: string,
-  factionId: string,
-  stats: SquadStats,
-): Projection {
-  const loc = data.locations.get(locationId)!;
-  const adapted = isAdapted(data, state, factionId, stats.loadoutKey);
-  const [nLo, nHi] = data.balance.expedition.threatNoise;
-  const noiseMean = (nLo + nHi) / 2;
-  let total = 0;
-  const phases: PhaseProjection[] = [];
-  for (let p = 1; p <= data.balance.expedition.maxPhases; p++) {
-    const ratio = stats.power / loc.phaseDifficulty[p - 1];
-    const threatGain = threatGainFor(data, locationId, factionId, p, ratio, stats, adapted) * noiseMean;
-    total += threatGain;
-    phases.push({ phase: p, ratio, lootMult: lootMultFor(data, ratio, stats), threatGain, threatTotal: total, damageChance: damageChanceFor(data, ratio, stats) });
-  }
-  return {
-    phases,
-    forcedAt: data.balance.expedition.threatMax + stats.threatTolerance,
-    phaseMinutes: loc.phaseMinutes * stats.phaseTimeMult,
-    adapted,
-  };
 }
