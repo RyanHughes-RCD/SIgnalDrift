@@ -4,8 +4,11 @@ import type { Hold } from '../state/types';
 import type { Rng } from './rng';
 
 export function emptyHold(): Hold {
-  return { items: {}, weapons: [], blueprints: [], signals: [] };
+  return { items: {}, weapons: [], blueprints: [], signals: [], frames: [] };
 }
+
+/** A hold or a log line's finds (older finds have no frames). */
+export type HoldLike = Omit<Hold, 'frames'> & { frames?: string[] };
 
 /** Units that count against cargo. Currency (Credits) is weightless. */
 export function holdLoad(data: GameData, hold: Hold): number {
@@ -17,7 +20,7 @@ export function holdLoad(data: GameData, hold: Hold): number {
 }
 
 /** Adds as much as fits. Returns what was actually added. */
-export function addToHold(data: GameData, hold: Hold, add: Hold, cargo: number): Hold {
+export function addToHold(data: GameData, hold: Hold, add: HoldLike, cargo: number): Hold {
   const added = emptyHold();
   for (const [id, qty] of Object.entries(add.items)) {
     const weightless = data.materials.get(id)?.kind === 'currency';
@@ -35,6 +38,10 @@ export function addToHold(data: GameData, hold: Hold, add: Hold, cargo: number):
   for (const sig of add.signals ?? []) {
     hold.signals.push(sig); // signals are data, not cargo
     added.signals.push(sig);
+  }
+  for (const f of add.frames ?? []) {
+    hold.frames.push(f); // frames ride in the jumpship's rack, not the hold
+    added.frames.push(f);
   }
   for (const w of add.weapons) {
     if (holdLoad(data, hold) < cargo) {
@@ -59,8 +66,8 @@ export function rollTable(data: GameData, tableId: string, phase: number, rolls:
   return out;
 }
 
-export function isEmptyHold(h: Hold): boolean {
-  return Object.values(h.items).every((q) => q <= 0) && h.weapons.length === 0 && h.blueprints.length === 0 && (h.signals?.length ?? 0) === 0;
+export function isEmptyHold(h: HoldLike): boolean {
+  return Object.values(h.items).every((q) => q <= 0) && h.weapons.length === 0 && h.blueprints.length === 0 && (h.signals?.length ?? 0) === 0 && (h.frames?.length ?? 0) === 0;
 }
 
 const RANK = { common: 0, rare: 1, legendary: 2, exotic: 3 } as const;
@@ -73,7 +80,7 @@ export interface FindChip {
 }
 
 /** Splits a find into display chips; rarer finds (balance.expedition.revealOnReturnFrom) are hidden while `revealed` is false. */
-export function findChips(data: GameData, h: Hold, revealed: boolean): FindChip[] {
+export function findChips(data: GameData, h: HoldLike, revealed: boolean): FindChip[] {
   const from = RANK[data.balance.expedition.revealOnReturnFrom];
   const hide = (rarity: keyof typeof RANK) => !revealed && RANK[rarity] >= from;
   const out: FindChip[] = [];
@@ -88,11 +95,15 @@ export function findChips(data: GameData, h: Hold, revealed: boolean): FindChip[
   }
   for (const b of h.blueprints) out.push({ label: `${data.jumpships.get(data.blueprints.get(b)?.jumpship ?? '')?.name ?? b} blueprint`, hidden: !revealed, color: 'var(--exotic)' });
   for (const _ of h.signals ?? []) out.push({ label: 'Exotic Signal', hidden: !revealed, color: 'var(--exotic)' });
+  for (const f of h.frames ?? []) {
+    const d = data.droids.get(f);
+    out.push({ label: `${d?.name ?? f} frame`, hidden: hide(d?.rarity ?? 'common'), color: `var(--${d?.rarity ?? 'common'})` });
+  }
   return out;
 }
 
 /** describeHold, but with rarer finds as "?" until the squad is home. */
-export function describeHoldMasked(data: GameData, h: Hold, revealed: boolean): string {
+export function describeHoldMasked(data: GameData, h: HoldLike, revealed: boolean): string {
   const chips = findChips(data, h, revealed);
   const shown = chips.filter((c) => !c.hidden).map((c) => c.label);
   const hidden = chips.length - shown.length;
@@ -104,12 +115,13 @@ export function mergeHold(into: Record<string, number>, items: Record<string, nu
   for (const [id, qty] of Object.entries(items)) into[id] = (into[id] ?? 0) + qty;
 }
 
-export function describeHold(data: GameData, hold: Hold): string {
+export function describeHold(data: GameData, hold: HoldLike): string {
   const parts = Object.entries(hold.items)
     .filter(([, q]) => q > 0)
     .map(([id, q]) => `${q} ${data.materials.get(id)?.name ?? id}`);
   for (const w of hold.weapons) parts.push(data.weapons.get(w)?.name ?? w);
   for (const b of hold.blueprints ?? []) parts.push(`${data.jumpships.get(data.blueprints.get(b)?.jumpship ?? '')?.name ?? b} blueprint`);
   if (hold.signals?.length) parts.push(hold.signals.length === 1 ? 'an Exotic Signal' : `${hold.signals.length} Exotic Signals`);
+  for (const f of hold.frames ?? []) parts.push(`${data.droids.get(f)?.name ?? f} frame`);
   return parts.join(', ') || 'nothing';
 }

@@ -1,0 +1,346 @@
+[
+  {
+    "tag": "marksman",
+    "name": "Marksman",
+    "color": "#8fd3ff",
+    "tiers": [
+      {
+        "at": 2,
+        "modifiers": [
+          {
+            "stat": "power",
+            "op": "mult",
+            "value": 1.06
+          }
+        ]
+      },
+      {
+        "at": 3,
+        "modifiers": [
+          {
+            "stat": "power",
+            "op": "mult",
+            "value": 1.12
+          },
+          {
+            "stat": "successChance",
+            "op": "add",
+            "value": 0.05
+          }
+        ]
+      },
+      {
+        "at": 5,
+        "modifiers": [
+          {
+            "stat": "power",
+            "op": "mult",
+            "value": 1.25
+          },
+          {
+            "stat": "successChance",
+            "op": "add",
+            "value": 0.1
+          },
+          {
+            "stat": "ammoUse",
+            "op": "mult",
+            "value": 0.8
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tag": "breacher",
+    "name": "Breacher",
+    "color": "#ff7b3d",
+    "tiers": [
+      {
+        "at": 2,
+        "modifiers": [
+          {
+            "stat": "power",
+            "op": "mult",
+            "value": 1.06
+          }
+        ]
+      },
+      {
+        "at": 3,
+        "modifiers": [
+          {
+            "stat": "power",
+            "op": "mult",
+            "value": 1.12
+          },
+          {
+            "stat": "damageTaken",
+            "op": "mult",
+            "value": 0.9
+          }
+        ]
+      },
+      {
+        "at": 5,
+        "modifiers": [
+          {
+            "stat": "power",
+            "op": "mult",
+            "value": 1.25
+          },
+          {
+            "stat": "damageTaken",
+            "op": "mult",
+            "value": 0.8
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tag": "scrounger",
+    "name": "Scrounger",
+    "color": "#e8c170",
+    "tiers": [
+      {
+        "at": 2,
+        "modifiers": [
+          {
+            "stat": "loot",
+            "op": "mult",
+            "value": 1.05
+          }
+        ]
+      },
+      {
+        "at": 3,
+        "modifiers": [
+          {
+            "stat": "loot",
+            "op": "mult",
+            "value": 1.1
+          },
+          {
+            "stat": "cargo",
+            "op": "add",
+            "value": 5
+          }
+        ]
+      },
+      {
+        "at": 5,
+        "modifiers": [
+          {
+            "stat": "loot",
+            "op": "mult",
+            "value": 1.2
+          },
+          {
+            "stat": "cargo",
+            "op": "add",
+            "value": 10
+          },
+          {
+            "stat": "frameOdds",
+            "op": "mult",
+            "value": 1.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tag": "bulwark",
+    "name": "Bulwark",
+    "color": "#ffb84d",
+    "tiers": [
+      {
+        "at": 2,
+        "modifiers": [
+          {
+            "stat": "maxHp",
+            "op": "mult",
+            "value": 1.1
+          }
+        ]
+      },
+      {
+        "at": 3,
+        "modifiers": [
+          {
+            "stat": "maxHp",
+            "op": "mult",
+            "value": 1.2
+          },
+          {
+            "stat": "squadDamageTaken",
+            "op": "mult",
+            "value": 0.9
+          }
+        ]
+      },
+      {
+        "at": 5,
+        "modifiers": [
+          {
+            "stat": "maxHp",
+            "op": "mult",
+            "value": 1.35
+          },
+          {
+            "stat": "squadDamageTaken",
+            "op": "mult",
+            "value": 0.8
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tag": "ghost",
+    "name": "Ghost",
+    "color": "#b78cff",
+    "tiers": [
+      {
+        "at": 2,
+        "modifiers": [
+          {
+            "stat": "threatGain",
+            "op": "mult",
+            "value": 0.95
+          }
+        ]
+      },
+      {
+        "at": 3,
+        "modifiers": [
+          {
+            "stat": "threatGain",
+            "op": "mult",
+            "value": 0.9
+          },
+          {
+            "stat": "threatTolerance",
+            "op": "add",
+            "value": 5
+          }
+        ]
+      },
+      {
+        "at": 5,
+        "modifiers": [
+          {
+            "stat": "threatGain",
+            "op": "mult",
+            "value": 0.8
+          },
+          {
+            "stat": "threatTolerance",
+            "op": "add",
+            "value": 15
+          },
+          {
+            "stat": "successChance",
+            "op": "add",
+            "value": 0.05
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tag": "hunter",
+    "name": "Hunter",
+    "color": "#ff5e7a",
+    "tiers": [
+      {
+        "at": 2,
+        "modifiers": [
+          {
+            "stat": "power",
+            "op": "mult",
+            "value": 1.05
+          }
+        ]
+      },
+      {
+        "at": 3,
+        "modifiers": [
+          {
+            "stat": "power",
+            "op": "mult",
+            "value": 1.1
+          },
+          {
+            "stat": "successChance",
+            "op": "add",
+            "value": 0.05
+          }
+        ]
+      },
+      {
+        "at": 5,
+        "modifiers": [
+          {
+            "stat": "power",
+            "op": "mult",
+            "value": 1.2
+          },
+          {
+            "stat": "successChance",
+            "op": "add",
+            "value": 0.1
+          },
+          {
+            "stat": "frameOdds",
+            "op": "mult",
+            "value": 1.3
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tag": "volatile",
+    "name": "Volatile",
+    "color": "#ff4fd8",
+    "tiers": [
+      {
+        "at": 2,
+        "modifiers": [
+          {
+            "stat": "power",
+            "op": "mult",
+            "value": 1.08
+          }
+        ]
+      },
+      {
+        "at": 3,
+        "modifiers": [
+          {
+            "stat": "power",
+            "op": "mult",
+            "value": 1.16
+          }
+        ]
+      },
+      {
+        "at": 5,
+        "modifiers": [
+          {
+            "stat": "power",
+            "op": "mult",
+            "value": 1.35
+          },
+          {
+            "stat": "damageTaken",
+            "op": "mult",
+            "value": 1.15
+          }
+        ]
+      }
+    ]
+  }
+]

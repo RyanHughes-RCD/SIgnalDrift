@@ -7,8 +7,9 @@ import { HOUR, MINUTE } from '../src/core/clock';
 import { squadStats } from '../src/core/squad';
 import { synergyPips } from '../src/core/synergy';
 import {
-  acceptPendingTrait, checkTraits, grantTrait, startBuild, startRepair, successorName, buildCost,
+  acceptPendingTrait, checkTraits, grantTrait, startAssemble, startRepair, successorName, withCoreCost,
 } from '../src/core/engineering';
+import { setHp } from '../src/core/droids';
 import { migrate } from '../src/state/migrations';
 
 const withBay = (level = 1) => {
@@ -67,7 +68,7 @@ function runHome(s: ReturnType<typeof fresh>, robotUids: string[], threat: numbe
   advance(data, s, T0 + 2 * HOUR); // phase 1 ends, comms window opens
   const live = s.expeditions[0];
   live.threat = threat;
-  for (const u of critical) s.robots.find((r) => r.uid === u)!.condition = 'critical';
+  for (const u of critical) setHp(data, s.robots.find((r) => r.uid === u)!, 0);
   chooseComms(data, s, live.id, 'extract', T0 + 2 * HOUR);
   advance(data, s, T0 + 3 * HOUR);
   return s.reports.find((e) => e.id === exp.id)!;
@@ -106,7 +107,7 @@ test('an unrepaired critical robot is destroyed after 24h and leaves a Memory Co
 test('starting a repair stops the countdown; the repair takes time and blocks launches', () => {
   const s = withBay();
   const r = s.robots[0];
-  r.condition = 'critical';
+  setHp(data, r, 0);
   r.destroyAt = T0 + HOUR;
   startRepair(data, s, r.uid, T0);
   expect(r.destroyAt).toBeUndefined();
@@ -121,29 +122,32 @@ test('starting a repair stops the countdown; the repair takes time and blocks la
 
 test('workshop slots come from the Engineering Bay level', () => {
   const s = withBay(1);
-  startBuild(data, s, 'striker', T0);
-  expect(() => startBuild(data, s, 'striker', T0)).toThrow(/slot/);
+  startAssemble(data, s, T0);
+  expect(() => startAssemble(data, s, T0)).toThrow(/slot/);
   const s2 = withBay(2);
-  startBuild(data, s2, 'striker', T0);
-  startBuild(data, s2, 'bulwark', T0);
+  startAssemble(data, s2, T0);
+  startAssemble(data, s2, T0);
+  expect(s2.workshop[0].kind === 'build' && s2.workshop[1].kind === 'build' && s2.workshop[0].droidId !== s2.workshop[1].droidId).toBe(true);
   expect(s2.workshop).toHaveLength(2);
 });
 
-test('building with a Memory Core carries one trait, the history and the name forward', () => {
+test('assembling with a Memory Core carries one trait, the history and the lineage forward', () => {
   const s = withBay();
   s.memoryCores.push({
     uid: 'core1', robotName: 'Rook-12', chassisId: 'striker', level: 7, traits: ['packrat', 'arc_tuned'],
     history: [{ expeditionId: 'x', at: T0, locationId: 'luna_outpost', factionId: 'brood', lines: ['old run'] }], lineage: [], destroyedAt: T0,
   });
   const before = s.materials.credits;
-  startBuild(data, s, 'scavenger', T0, 'core1', 'arc_tuned');
-  expect(before - s.materials.credits).toBe(buildCost(data, 'scavenger', true).credits);
+  const droidId = startAssemble(data, s, T0, 'core1', 'arc_tuned', 'seed');
+  expect(before - s.materials.credits).toBe(withCoreCost(data, data.balance.droids.assembleCost, true).credits);
   expect(s.memoryCores).toEqual([]);
   const count = s.robots.length;
   advance(data, s, T0 + 2 * HOUR);
   expect(s.robots).toHaveLength(count + 1);
   const bot = s.robots[s.robots.length - 1];
-  expect(bot).toMatchObject({ name: 'Rook-12 II', chassisId: 'scavenger', level: 1, traits: ['arc_tuned'], lineage: ['Rook-12'] });
+  const d = data.droids.get(droidId)!;
+  expect(d.rarity).toBe('common');
+  expect(bot).toMatchObject({ name: d.name, droidId, chassisId: d.chassisId, level: 1, traits: ['arc_tuned'], lineage: ['Rook-12'] });
   expect(bot.history[0].lines).toEqual(['old run']);
   expect(successorName('Rook-12 II')).toBe('Rook-12 III');
 });

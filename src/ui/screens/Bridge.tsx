@@ -128,7 +128,7 @@ export function Bridge() {
               <span>Resists: {res.map(([el, m]) => <span key={el}><ElementTag data={data} id={el} /> ×{m} </span>)}</span>
             </div>
             <div class="row" style={{ marginTop: 10 }}>
-              <span class="tiny muted">Tier {loc.tier} · Difficulty {loc.phaseDifficulty.join(' / ')} · {loc.phaseMinutes} min phases</span>
+              <span class="tiny muted"><span style={{ color: data.expeditionTypes.get(loc.type)?.color }}>{data.expeditionTypes.get(loc.type)?.name}</span> · Tier {loc.tier} · Difficulty {loc.phaseDifficulty.join(' / ')} · {loc.phaseMinutes} min phases</span>
               <button class="btn sm primary" disabled={!fx.has('bridge') || !reach.has(loc.system)} onClick={() => go({ name: 'squad', locationId: loc.id })}>{reach.has(loc.system) ? 'Launch' : 'Out of range'}</button>
             </div>
           </Card>

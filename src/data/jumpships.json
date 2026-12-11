@@ -43,7 +43,7 @@
         }
       },
       {
-        "stat": "damageChance",
+        "stat": "damageTaken",
         "op": "mult",
         "value": 0.6,
         "when": {
@@ -81,7 +81,7 @@
     "maxDurability": 75,
     "affinity": [
       {
-        "stat": "damageChance",
+        "stat": "damageTaken",
         "op": "mult",
         "value": 0.7,
         "when": {

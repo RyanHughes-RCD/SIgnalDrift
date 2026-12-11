@@ -8,15 +8,15 @@
   ],
   "robots": [
     {
-      "chassis": "striker",
+      "droid": "rook_7",
       "weapon": "static_lance"
     },
     {
-      "chassis": "bulwark",
+      "droid": "tamp_9",
       "weapon": "spitter_carbine"
     },
     {
-      "chassis": "scavenger",
+      "droid": "tick_21",
       "weapon": "ion_repeater"
     }
   ],

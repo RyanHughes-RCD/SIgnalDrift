@@ -15,7 +15,7 @@ export function starterBlueprints(data: GameData, now: number): BlueprintEntry[]
 /** Chance that a phase drops a blueprint. */
 export function blueprintChance(data: GameData, phase: number, threat: number): number {
   const l = data.balance.loot;
-  return (l.blueprintChanceByPhase[phase - 1] ?? 0) + Math.max(0, threat - 50) * l.blueprintBonusPerThreatAbove50;
+  return (l.blueprintChanceByPhase[Math.min(phase, l.blueprintChanceByPhase.length) - 1] ?? 0) + Math.max(0, threat - 50) * l.blueprintBonusPerThreatAbove50;
 }
 
 /** Rolls a blueprint drop for a phase. Returns the blueprint id or null. */

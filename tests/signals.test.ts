@@ -2,7 +2,8 @@ import { expect, test } from 'vitest';
 import { data, fresh, T0 } from './helpers';
 import { launch, chooseComms } from '../src/core/expedition';
 import { advance } from '../src/core/simulate';
-import { HOUR } from '../src/core/clock';
+import { HOUR, MINUTE } from '../src/core/clock';
+import { robotMaxHp, setHp } from '../src/core/droids';
 import { Rng } from '../src/core/rng';
 import { logLine } from '../src/core/log';
 import { decoderBusy, startDecode } from '../src/core/hangar';
@@ -20,14 +21,25 @@ function withDecoder() {
 function run(s: ReturnType<typeof fresh>, locationId: string, factionId: string, phase: number, robotUids = [s.robots[0].uid], tag = 'r') {
   s.rotation.overrides['2026-12-09'] = { ...(s.rotation.overrides['2026-12-09'] ?? {}), [locationId]: factionId };
   const t0 = Math.max(T0, s.lastSimulatedAt);
+  // Keep the test about quest logic, not survival: the squad is healed and Threat zeroed after every encounter.
+  const heal = () => {
+    for (const r of s.robots) setHp(data, r, robotMaxHp(data, r));
+    const live = s.expeditions.find((e) => e.id === tag);
+    if (live) { live.threat = 0; live.downed = []; }
+  };
+  heal();
   const exp = launch(data, s, { locationId, jumpshipUid: s.jumpships[0].uid, robotUids }, t0, tag);
   let t = t0;
   for (let p = 1; p <= phase; p++) {
-    t += 3 * HOUR;
-    advance(data, s, t);
+    const until = t + 3 * HOUR;
+    while (t < until) {
+      t += 5 * MINUTE;
+      advance(data, s, t);
+      heal();
+      if (s.expeditions.find((e) => e.id === exp.id)?.status === 'awaitingComms') break;
+    }
     const live = s.expeditions.find((e) => e.id === exp.id);
     if (!live || live.status !== 'awaitingComms') break;
-    live.threat = 0; // keep the test about quest logic, not survival
     chooseComms(data, s, exp.id, p < phase ? 'push' : 'extract', t);
   }
   advance(data, s, t + HOUR);

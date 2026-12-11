@@ -59,7 +59,7 @@ export function stepMet(data: GameData, state: SaveState, st: SignalStep, exp: E
   if (st.location !== 'any' && st.location !== exp.locationId) return false;
   if (st.faction !== 'any' && st.faction !== exp.factionId) return false;
   if (exp.phase < st.minPhase) return false;
-  if (st.noForced && exp.extractReason === 'forced') return false;
+  if (st.noForced && (exp.extractReason === 'forced' || exp.extractReason === 'wiped')) return false;
   if (st.element) {
     const carried = exp.robotUids.some((u) => {
       const r = state.robots.find((x) => x.uid === u);

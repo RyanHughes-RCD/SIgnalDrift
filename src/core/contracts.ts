@@ -67,7 +67,7 @@ export function syncContracts(data: GameData, state: SaveState, dayKey: string) 
 /** Does this finished run meet the contract? */
 export function contractMet(data: GameData, c: Contract, exp: Expedition, stats: SquadStats): boolean {
   const t = c.template;
-  const forced = exp.extractReason === 'forced';
+  const forced = exp.extractReason === 'forced' || exp.extractReason === 'wiped';
   if (t.noForced && forced) return false;
   if (c.faction && exp.factionId !== c.faction) return false;
   if (c.location && exp.locationId !== c.location) return false;

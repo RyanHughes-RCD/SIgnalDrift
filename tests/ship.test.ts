@@ -3,6 +3,7 @@ import { data, fresh, T0, withRooms } from './helpers';
 import { buildRoom, canPlace, demolishRoom, extendHull, extensionCost, moveRoom, shipEffects, upgradeRoom, gridSize } from '../src/core/ship';
 import { launch, launchProblems } from '../src/core/expedition';
 import { robotRepairCost } from '../src/core/maintenance';
+import { setHp } from '../src/core/droids';
 import { startRepair } from '../src/core/engineering';
 import { activeBanners } from '../src/core/gacha';
 import { advance } from '../src/core/simulate';
@@ -60,15 +61,15 @@ test('power: draw above supply lowers efficiency; reactors fix it and boost neig
 test('adjacency: Engineering next to Hangar cuts repair cost by 25%', () => {
   const far = withRooms([{ room: 'engineering_bay', x: 0, y: 4 }, { room: 'reactor', x: 0, y: 5 }]);
   const near = withRooms([{ room: 'engineering_bay', x: 0, y: 3 }, { room: 'reactor', x: 0, y: 5 }]);
-  for (const s of [far, near]) s.robots[0].condition = 'damaged';
-  const cFar = robotRepairCost(data, far, far.robots[0].uid)!;
-  const cNear = robotRepairCost(data, near, near.robots[0].uid)!;
+  for (const s of [far, near]) { s.robots[0].hpAt = undefined; setHp(data, s.robots[0], 30); }
+  const cFar = robotRepairCost(data, far, far.robots[0].uid, T0)!;
+  const cNear = robotRepairCost(data, near, near.robots[0].uid, T0)!;
   expect(cNear.credits).toBe(Math.ceil(cFar.credits * 0.75));
 });
 
 test('robot repairs need an Engineering Bay', () => {
   const s = withRooms([]);
-  s.robots[0].condition = 'damaged';
+  setHp(data, s.robots[0], 30);
   expect(() => startRepair(data, s, s.robots[0].uid, T0)).toThrow(/Engineering Bay/);
 });
 

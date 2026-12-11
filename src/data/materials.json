@@ -126,6 +126,14 @@
     "color": "#c8a6ff"
   },
   {
+    "id": "recalibration_core",
+    "name": "Recalibration Core",
+    "kind": "token",
+    "rarity": "rare",
+    "faction": null,
+    "color": "#7dffb0"
+  },
+  {
     "id": "riveted_plating",
     "art": "art/materials/riveted_plating.png",
     "name": "Riveted Plating",

@@ -2,12 +2,12 @@
 // Bump CURRENT_VERSION and add a migration in migrations.ts whenever this shape changes.
 import { z } from 'zod';
 
-export const CURRENT_VERSION = 6;
+export const CURRENT_VERSION = 7;
 
 const Counts = z.record(z.string(), z.number());
 
 /** What one log line found. Rare finds show as "?" until the squad is home. */
-export const LogFinds = z.object({ items: Counts, weapons: z.array(z.string()), blueprints: z.array(z.string()), signals: z.array(z.string()) });
+export const LogFinds = z.object({ items: Counts, weapons: z.array(z.string()), blueprints: z.array(z.string()), signals: z.array(z.string()), frames: z.array(z.string()).optional() });
 export const LogEntry = z.object({
   at: z.number(),
   text: z.string(),
@@ -38,7 +38,17 @@ export const HistoryEntry = z.object({ expeditionId: z.string(), at: z.number(),
 export const Robot = z.object({
   uid: z.string(),
   name: z.string(),
+  /** Roster entry (droids.json). Rarity, signature perk and doctrine come from it. */
+  droidId: z.string(),
   chassisId: z.string(),
+  /** Bonus perks rolled at reactivation (droidPerks.json); count = the rarity's bonusPerks. */
+  perks: z.array(z.string()),
+  /** A duplicate frame's roll, waiting for the player to keep it or the current one. */
+  pendingRoll: z.array(z.string()).optional(),
+  /** Current health. While docked it regenerates from hpAt (see core/droids.ts hpNow). */
+  hp: z.number(),
+  /** Game time `hp` was last written while docked; unset while deployed. */
+  hpAt: z.number().optional(),
   level: z.number().int(),
   xp: z.number(),
   weaponUid: z.string().nullable(),
@@ -60,6 +70,7 @@ export const Robot = z.object({
 export const MemoryCore = z.object({
   uid: z.string(),
   robotName: z.string(),
+  droidId: z.string().optional(),
   chassisId: z.string(),
   level: z.number().int(),
   traits: z.array(z.string()),
@@ -74,7 +85,10 @@ export const WorkshopJob = z.discriminatedUnion('kind', [
   z.object({
     uid: z.string(),
     kind: z.literal('build'),
-    chassisId: z.string(),
+    /** The droid this job brings online: assembled (a random Common) or reactivated from a frame. */
+    droidId: z.string(),
+    /** Reactivating a dormant frame (vs assembling from scrap). */
+    frame: z.boolean().optional(),
     /** Memory Core installed into the new chassis, with the one trait it carries forward. */
     core: MemoryCore.optional(),
     coreTrait: z.string().optional(),
@@ -91,10 +105,15 @@ export const Hold = z.object({
   blueprints: z.array(z.string()),
   /** Exotic weapon ids whose signals were recovered on this run. */
   signals: z.array(z.string()),
+  /** Dormant droid frames (droid ids). They take no cargo. */
+  frames: z.array(z.string()).default([]),
 });
 
+/** A dormant droid frame waiting in storage for reactivation. */
+export const Frame = z.object({ uid: z.string(), droidId: z.string(), obtainedAt: z.number() });
+
 export const ExpeditionStatus = z.enum(['inPhase', 'awaitingComms', 'returning', 'complete']);
-export const ExtractReason = z.enum(['player', 'timeout', 'forced', 'final']);
+export const ExtractReason = z.enum(['player', 'timeout', 'forced', 'final', 'wiped']);
 
 export const Expedition = z.object({
   id: z.string(),
@@ -129,7 +148,21 @@ export const Expedition = z.object({
   contested: z.boolean().optional(),
   /** Log templates already used on this run, so lines don't repeat. */
   usedTemplates: z.array(z.string()).optional(),
+  /** What a forced extraction or a wipe cost the hold. */
   lostOnForced: Hold.optional(),
+  /** Ammo left per droid uid. */
+  ammo: z.record(z.string(), z.number()),
+  /** Extra ammo crates still packed. */
+  crates: z.number().int(),
+  /** Droids at 0 health: they stop fighting and ride home. */
+  downed: z.array(z.string()),
+  /** Encounters won and lost so far. */
+  wins: z.number().int(),
+  fails: z.number().int(),
+  /** When the exfil encounter on the way home happens. */
+  exfilAt: z.number().optional(),
+  /** Deep Haul bonus paid on landing. */
+  deepHaul: Counts.optional(),
 });
 
 export const RoomInstance = z.object({ uid: z.string(), roomId: z.string(), x: z.number().int(), y: z.number().int(), level: z.number().int(), spent: Counts });
@@ -145,7 +178,7 @@ export const BlueprintEntry = z.object({
 export const Construction = z.object({ uid: z.string(), blueprintId: z.string(), deposited: Counts, startedAt: z.number() });
 
 export const SaveState = z.object({
-  version: z.literal(6),
+  version: z.literal(7),
   createdAt: z.number(),
   clock: z.object({ multiplier: z.number().positive(), anchorReal: z.number(), anchorGame: z.number() }),
   lastSeen: z.object({ real: z.number(), game: z.number() }),
@@ -178,6 +211,7 @@ export const SaveState = z.object({
     trophies: z.array(z.string()).default([]),
   }),
   blueprints: z.array(BlueprintEntry),
+  frames: z.array(Frame),
   constructions: z.array(Construction),
   memoryCores: z.array(MemoryCore),
   workshop: z.array(WorkshopJob),
@@ -203,6 +237,7 @@ export type RoomInstance = z.infer<typeof RoomInstance>;
 export type BlueprintEntry = z.infer<typeof BlueprintEntry>;
 export type Construction = z.infer<typeof Construction>;
 export type Robot = z.infer<typeof Robot>;
+export type Frame = z.infer<typeof Frame>;
 export type MemoryCore = z.infer<typeof MemoryCore>;
 export type WorkshopJob = z.infer<typeof WorkshopJob>;
 export type HistoryEntry = z.infer<typeof HistoryEntry>;

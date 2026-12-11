@@ -253,5 +253,48 @@
         "durability": 8
       }
     ]
+  },
+  {
+    "id": "ammo_cache",
+    "name": "Ammo Cache",
+    "weight": 2,
+    "text": "A forward depot's beacon is still blinking. Someone left in a hurry.",
+    "outcomes": [
+      {
+        "chance": 0.75,
+        "text": "Crates of loose rounds, still sealed. The squad reloads.",
+        "threat": 6,
+        "ammo": 40
+      },
+      {
+        "chance": 0.25,
+        "text": "Half the crates are empty, and the beacon was bait.",
+        "threat": 14,
+        "ammo": 15,
+        "robotDamageChance": 0.3,
+        "robotDamagePct": 0.15
+      }
+    ]
+  },
+  {
+    "id": "repair_bay",
+    "name": "Derelict Repair Bay",
+    "weight": 2,
+    "minPhase": 2,
+    "text": "A dead station's repair cradle still has power in its arms.",
+    "outcomes": [
+      {
+        "chance": 0.7,
+        "text": "The cradle whirs to life and patches the squad's plating.",
+        "threat": 8,
+        "repair": 0.3
+      },
+      {
+        "chance": 0.3,
+        "text": "The cradle patches them up, then the station's alarms wake up too.",
+        "threat": 18,
+        "repair": 0.2
+      }
+    ]
   }
 ]

@@ -17,7 +17,17 @@ export const ModifierStat = z.enum([
   'phaseTime',
   'threatTolerance',
   'commsWindows',
-  'damageChance',
+  /** Damage this droid takes (robot sources), or every droid takes (ship, trophy and run sources). */
+  'damageTaken',
+  /** Damage every droid in the squad takes, from one droid's perk or chassis. */
+  'squadDamageTaken',
+  'maxHp',
+  'ammoCapacity',
+  'ammoUse',
+  /** Added to the per-encounter success chance (0.05 = +5 points). */
+  'successChance',
+  /** Dormant frame drop odds. */
+  'frameOdds',
 ]);
 
 export const Modifier = z.object({
@@ -33,8 +43,26 @@ export const Modifier = z.object({
       weakness: z.boolean().optional(),
       /** The target faction has this tag (factions.json tags), e.g. "swarm". */
       factionTag: z.string().optional(),
+      /** The droid's weapon family. */
+      family: z.string().optional(),
+      /** The location's expedition type (expeditionTypes.json). */
+      expeditionType: z.string().optional(),
+      /** Droid health as a fraction of max: below / at or above. */
+      hpBelow: z.number().min(0).max(1).optional(),
+      hpAbove: z.number().min(0).max(1).optional(),
     })
     .optional(),
+});
+
+const DroidRarityCfg = z.object({
+  bonusPerks: z.number().int().min(0),
+  hpMult: z.number().positive(),
+  /** Recalibration Cores from the roll you don't keep when a duplicate frame is reactivated. */
+  dupeCores: z.number().int().min(0),
+  reactivateMinutes: z.number().positive(),
+  reactivateCost: Cost,
+  /** Reroll one bonus perk. */
+  recalibrateCost: Cost,
 });
 
 export const Balance = z.object({
@@ -59,15 +87,50 @@ export const Balance = z.object({
     forcedExtraction: z.object({
       holdLossPct: z.number().min(0).max(1),
       durabilityLoss: z.number().nonnegative(),
-      robotCriticalChance: z.number().min(0).max(1),
+      /** Each droid loses this share of its max health. */
+      robotDamagePct: z.number().min(0).max(1),
     }),
+    /** Phases past a location's phaseDifficulty list get this much harder each. */
+    deepDifficultyGrowth: z.number().min(1),
+    /** Per-encounter success chance: piecewise-linear over [powerRatio, chance] points, minus a penalty as Threat climbs. */
+    success: z.object({
+      curve: z.array(z.tuple([z.number(), z.number().min(0).max(1)])).min(2),
+      min: z.number().min(0).max(1),
+      max: z.number().min(0).max(1),
+      /** Chance lost when Threat is at threatMax (scales linearly). */
+      threatPenaltyAtMax: z.number().min(0).max(1),
+    }),
+    fail: z.object({ lootMult: z.number().min(0), threatMult: z.number().min(0), successThreatMult: z.number().min(0) }),
+    damage: z.object({
+      /** Squad damage per failed encounter, per droid standing, by phase (last entry repeats deeper). */
+      failByPhase: z.array(z.number().nonnegative()).min(1),
+      /** A won encounter still grazes for up to this share of a fail. */
+      grazePct: z.number().min(0).max(1),
+      noise: Range,
+    }),
+    /** Loot multiplier per phase deeper: growth^(phase - 1). */
+    depthLootGrowth: z.number().min(1),
+    /** Paid only when the squad lands after a normal extraction. Grows exponentially with the deepest phase. */
+    deepHaul: z.object({
+      minPhase: z.number().int().min(1),
+      credits: z.number().nonnegative(),
+      creditsGrowth: z.number().min(1),
+      cache: z.object({ fromPhase: z.number().int().min(1), base: z.number().nonnegative(), growth: z.number().min(1) }),
+      frame: z.object({ fromPhase: z.number().int().min(1), chance: z.number().min(0).max(1), growth: z.number().min(1) }),
+    }),
+    /** Every droid downed: the jumpship pulls out with what's left. */
+    wipe: z.object({ holdLossPct: z.number().min(0).max(1), durabilityLoss: z.number().nonnegative() }),
+    /** One last encounter on the way home, part-way through the return trip. */
+    exfil: z.object({ enabled: z.boolean(), atFraction: z.number().min(0).max(1) }),
+    /** Power multiplier for a droid out of ammo. */
+    dryPowerMult: z.number().min(0).max(1),
+    /** Runs simulated for the comms-window and launch forecasts. */
+    forecastSamples: z.number().int().min(10),
     ratio: z.object({
       lootMultMin: z.number(),
       lootMultMax: z.number(),
       threatMultMin: z.number(),
       threatMultMax: z.number(),
-      damageChanceBelowRatio1: z.number(),
-      damageChanceCap: z.number(),
       dominantAt: z.number(),
       strugglingBelow: z.number(),
     }),
@@ -79,7 +142,13 @@ export const Balance = z.object({
     rareComponent: z.object({ minPhase: z.number(), minThreat: z.number(), chance: z.number() }),
   }),
   robots: z.object({
-    damagedPowerMult: z.number(),
+    /** Max health +this share per level above 1. */
+    hpPerLevel: z.number(),
+    /** Below this share of health a droid is "damaged" and loses power, down to lowHpPowerMin at 1 health. */
+    lowHpBelow: z.number().min(0).max(1),
+    lowHpPowerMin: z.number().min(0).max(1),
+    /** Health regained per hour while docked (share of max). Downed (critical) droids need a repair. */
+    regenPctPerHour: z.number().min(0),
     xpPerPhase: z.number(),
     xpPerLevel: z.number().positive(),
     powerPerLevel: z.number(),
@@ -98,6 +167,30 @@ export const Balance = z.object({
     memoryCoreArt: Art.optional(),
   }),
   jumpships: z.object({ repairCostPerPoint: Cost }),
+  droids: z.object({
+    rarities: z.object({ common: DroidRarityCfg, rare: DroidRarityCfg, legendary: DroidRarityCfg, exotic: DroidRarityCfg }),
+    /** Engineering Bay: build a random Common droid you don't own yet. */
+    assembleCost: Cost,
+    frames: z.object({
+      /** Chance per phase (spread over its encounters) of a dormant frame. Index = phase - 1; the last entry repeats. */
+      chanceByPhase: z.array(z.number().min(0).max(1)).min(1),
+      perThreatAbove50: z.number().min(0),
+      /** [common, rare, legendary, exotic] weights by phase. */
+      rarityWeightsByPhase: z.array(z.tuple([z.number(), z.number(), z.number(), z.number()])).min(1),
+      art: Art.optional(),
+    }),
+  }),
+  /** Droid ↔ weapon ↔ expedition type matching. */
+  fit: z.object({ linkPowerMult: z.number(), punishedMult: z.number(), perfectMult: z.number() }),
+  ammo: z.object({
+    /** Every droid starts a run with this much (ammoCapacity modifiers scale it). */
+    capacity: z.number().positive(),
+    /** Ammo used per encounter by weapon family. */
+    useByFamily: z.record(z.string(), z.number().nonnegative()),
+    failUseMult: z.number().min(1),
+    /** Extra crates packed at launch: each refills a dry droid by `units`, and takes `cargo` space. */
+    crate: z.object({ units: z.number().positive(), cargo: z.number().int().min(0), max: z.number().int().min(0) }),
+  }),
   gacha: z.object({
     rates: z.object({ common: z.number(), rare: z.number(), legendary: z.number(), exotic: z.number() }),
     featuredShare: z.number().min(0).max(1),
@@ -255,8 +348,60 @@ export const Faction = z.object({
   art: Art.optional(),
 });
 
+export const ExpeditionType = z.object({
+  id: Id,
+  name: z.string(),
+  description: z.string(),
+  color: z.string(),
+  favoredFamilies: z.array(z.string()),
+  punishedFamilies: z.array(z.string()),
+  /** Applied to every squad on this type of run. */
+  modifiers: z.array(Modifier),
+  damageMult: z.number().positive(),
+  ammoMult: z.number().positive(),
+  /** Extra Threat on a failed encounter. */
+  failThreatMult: z.number().positive(),
+  frameOddsMult: z.number().min(0),
+  art: Art.optional(),
+});
+
+export const DroidPerkTag = z.enum(['marksman', 'breacher', 'scrounger', 'bulwark', 'ghost', 'hunter', 'volatile']);
+
+export const DroidPerk = z.object({
+  id: Id,
+  name: z.string(),
+  description: z.string(),
+  tags: z.array(DroidPerkTag).min(1),
+  modifiers: z.array(Modifier),
+  /** A droid's fixed signature perk; never rolled as a bonus perk. */
+  signature: z.boolean().optional(),
+});
+
+/** When `at` or more of a droid's perks (signature included) share a tag, the highest tier reached applies. */
+export const Resonance = z.object({
+  tag: DroidPerkTag,
+  name: z.string(),
+  color: z.string(),
+  tiers: z.array(z.object({ at: z.number().int().min(2), modifiers: z.array(Modifier) })).min(1),
+});
+
+export const Droid = z.object({
+  id: Id,
+  name: z.string(),
+  chassisId: Id,
+  rarity: Rarity,
+  signaturePerk: Id,
+  /** Bonus perks roll a tag by these weights, then a perk with that tag. */
+  perkWeights: z.partialRecord(DroidPerkTag, z.number().nonnegative()),
+  doctrine: z.object({ families: z.array(z.string()).min(1), expeditionTypes: z.array(Id).min(1) }),
+  bio: z.string(),
+  art: Art.optional(),
+});
+
 export const Location = z.object({
   id: Id,
+  /** Expedition type (expeditionTypes.json). */
+  type: Id,
   name: z.string(),
   system: z.string(),
   /** Rough difficulty band shown on the Bridge (1 = easiest). */
@@ -342,7 +487,9 @@ export const Chassis = z.object({
   basePower: z.number().positive(),
   cargo: z.number().nonnegative(),
   modifiers: z.array(Modifier),
-  buildCost: Cost,
+  maxHp: z.number().positive(),
+  /** Share of incoming fire this frame draws (1 = average). */
+  aggro: z.number().positive(),
   color: z.string(),
   // Variants: each robot picks one from its uid, so a squad of the same chassis still looks mixed.
   art: z.array(Art).optional(),
@@ -423,6 +570,12 @@ export const DivertEvent = z.object({
         threat: z.number().optional(),
         loot: z.object({ table: z.string(), rolls: z.number().int().min(0) }).optional(),
         robotDamageChance: z.number().min(0).max(1).optional(),
+        /** Health lost (share of max) by each droid the damage roll hits. */
+        robotDamagePct: z.number().min(0).max(1).optional(),
+        /** Ammo given to every standing droid. */
+        ammo: z.number().optional(),
+        /** Health restored to every standing droid (share of max). */
+        repair: z.number().min(0).max(1).optional(),
         /** Jumpship durability lost. */
         durability: z.number().optional(),
         /** Chance the outcome recovers an Exotic Signal. */
@@ -532,7 +685,7 @@ export const NameParts = z.object({ prefixes: z.array(z.string()).min(1), number
 export const Starter = z.object({
   materials: Cost,
   jumpships: z.array(Id),
-  robots: z.array(z.object({ chassis: Id, weapon: Id.nullable() })),
+  robots: z.array(z.object({ droid: Id, weapon: Id.nullable() })),
   weapons: z.array(Id),
   blueprints: z.array(Id),
   ship: z.object({ segments: z.number().int().min(1), rooms: z.array(z.object({ room: Id, x: z.number().int(), y: z.number().int() })) }),
@@ -571,3 +724,8 @@ export type LogTemplate = z.infer<typeof LogTemplate>;
 export type NameParts = z.infer<typeof NameParts>;
 export type Starter = z.infer<typeof Starter>;
 export type Rarity = z.infer<typeof Rarity>;
+export type ExpeditionType = z.infer<typeof ExpeditionType>;
+export type DroidPerk = z.infer<typeof DroidPerk>;
+export type DroidPerkTag = z.infer<typeof DroidPerkTag>;
+export type Resonance = z.infer<typeof Resonance>;
+export type Droid = z.infer<typeof Droid>;
