@@ -260,7 +260,7 @@ export function Crew() {
           <Card key={r.uid} alert={countdown || r.pendingTraits.length > 0 || !!r.pendingRoll} class={`droid-card r-${droid.rarity}`}>
             <div class="row" onClick={() => setOpen(isOpen ? null : r.uid)} style={{ cursor: 'pointer' }}>
               <span class="row gap">
-                <Sprite kind="robot" color={chassis.color} accent={wdef ? data.elements.get(wdef.element)!.color : '#333'} size={48} art={pickVariant(chassis.art, r.uid)} condition={r.condition} />
+                <Sprite kind="robot" color={chassis.color} accent={wdef ? data.elements.get(wdef.element)!.color : '#333'} size={48} art={droid.art ?? pickVariant(chassis.art, r.uid)} condition={r.condition} />
                 <span class="col">
                   <span>{r.name}{r.rank > 0 && <span style={{ color: '#ffd34d' }}>{stars(r.rank)}</span>} <RarityLabel rarity={droid.rarity} /></span>
                   <span class="tiny muted">Lv{r.level} {chassis.name} · {chassis.role}</span>
@@ -378,8 +378,9 @@ export function Crew() {
             {[...data.droids.values()].filter((d) => d.rarity === rar).map((d) => {
               const have = state.robots.some((r) => r.droidId === d.id);
               return (
-                <div key={d.id} class={`tiny ${have ? '' : 'muted'}`} style={{ marginTop: 3 }}>
-                  {have ? '●' : '○'} {d.name} · {data.chassis.get(d.chassisId)?.name} · {data.droidPerks.get(d.signaturePerk)?.name} · {d.doctrine.families.join('/')} · {d.doctrine.expeditionTypes.map((t) => data.expeditionTypes.get(t)?.name).join('/')}
+                <div key={d.id} class={`tiny row gap ${have ? '' : 'muted'}`} style={{ marginTop: 3, justifyContent: 'flex-start' }}>
+                  <Sprite kind="robot" color={data.chassis.get(d.chassisId)?.color ?? '#888'} accent="#333" size={24} art={d.art} dim={!have} />
+                  <span>{have ? '●' : '○'} {d.name} · {data.chassis.get(d.chassisId)?.name} · {data.droidPerks.get(d.signaturePerk)?.name} · {d.doctrine.families.join('/')} · {d.doctrine.expeditionTypes.map((t) => data.expeditionTypes.get(t)?.name).join('/')}</span>
                 </div>
               );
             })}
