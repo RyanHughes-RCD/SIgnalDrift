@@ -181,6 +181,7 @@ test('the comms forecast is a sane probability picture and gets riskier deeper',
     expect(p.success).toBeGreaterThanOrEqual(0);
     expect(p.success).toBeLessThanOrEqual(1);
     expect(p.wipePct + p.reachPct + p.forcedPct).toBeLessThanOrEqual(1.0001);
+    for (const d of p.droids) if (d.ammoFrac !== null) { expect(d.ammoFrac).toBeGreaterThanOrEqual(0); expect(d.ammoFrac).toBeLessThanOrEqual(1); }
   }
   expect(f[f.length - 1].wipePct + f[f.length - 1].forcedPct).toBeGreaterThan(f[0].wipePct + f[0].forcedPct);
   // The forecast never touches the real save.

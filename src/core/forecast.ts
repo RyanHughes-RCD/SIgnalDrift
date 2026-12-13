@@ -16,6 +16,8 @@ export interface DroidForecast {
   hpFrac: number;
   /** Chance it has run out of ammo by the end of this phase. */
   dryPct: number;
+  /** Average share of its ammo left at the end of this phase (null if unarmed). */
+  ammoFrac: number | null;
 }
 
 export interface PhaseForecast {
@@ -71,9 +73,10 @@ export function forecastExpedition(data: GameData, state: SaveState, exp: Expedi
   const count = Math.max(0, Math.min(phases, max - first + 1));
   const acc = Array.from({ length: count }, (_, k) => ({
     phase: first + k, started: 0, completed: 0, wins: 0, fails: 0, wiped: 0, forced: 0, hold: 0,
-    droids: new Map(exp.robotUids.map((u) => [u, { down: 0, hp: 0, dry: 0 }])),
+    droids: new Map(exp.robotUids.map((u) => [u, { down: 0, hp: 0, dry: 0, ammo: 0 }])),
   }));
   if (!count || (exp.status !== 'awaitingComms' && exp.status !== 'inPhase')) return [];
+  const ammoCaps = new Map(expStats(data, state, exp).robots.map((p) => [p.uid, p.ammoCap]));
 
   for (let i = 0; i < samples; i++) {
     const { s, e } = sampleState(state, exp, i);
@@ -111,6 +114,8 @@ export function forecastExpedition(data: GameData, state: SaveState, exp: Expedi
         if (e.downed.includes(uid)) d.down++;
         d.hp += e.downed.includes(uid) ? 0 : r.hp / robotMaxHp(data, r);
         if (e.ammo[uid] !== undefined && e.ammo[uid] <= 0) d.dry++;
+        const cap = ammoCaps.get(uid) ?? 0;
+        if (cap > 0) d.ammo += Math.max(0, Math.min(1, (e.ammo[uid] ?? cap) / cap));
       }
     }
   }
@@ -126,7 +131,8 @@ export function forecastExpedition(data: GameData, state: SaveState, exp: Expedi
     droids: exp.robotUids.map((uid) => {
       const d = a.droids.get(uid)!;
       const r = state.robots.find((x) => x.uid === uid);
-      return { uid, name: r?.name ?? uid, downPct: d.down / samples, hpFrac: d.hp / samples, dryPct: d.dry / samples };
+      const cap = ammoCaps.get(uid) ?? 0;
+      return { uid, name: r?.name ?? uid, downPct: d.down / samples, hpFrac: d.hp / samples, dryPct: d.dry / samples, ammoFrac: cap > 0 ? d.ammo / samples : null };
     }),
   }));
 }

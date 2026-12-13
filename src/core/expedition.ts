@@ -53,6 +53,8 @@ export interface LaunchRequest {
   robotUids: string[];
   /** Extra ammo crates (balance.ammo.crate). Each takes cargo space until it's used. */
   crates?: number;
+  /** Flight plan: phases to push through on autopilot before the first comms window (default 1). */
+  phases?: number;
 }
 
 /** Returns a list of reasons the launch is not allowed (empty = OK). */
@@ -83,6 +85,9 @@ export function launchProblems(data: GameData, state: SaveState, req: LaunchRequ
   const crate = data.balance.ammo.crate;
   const crates = req.crates ?? 0;
   if (crates < 0 || crates > crate.max || !Number.isInteger(crates)) problems.push(`Pack 0 to ${crate.max} ammo crates.`);
+  const phases = req.phases ?? 1;
+  const maxPhases = data.balance.expedition.maxPhases;
+  if (phases < 1 || phases > maxPhases || !Number.isInteger(phases)) problems.push(`Plan 1 to ${maxPhases} phases.`);
   return problems;
 }
 
@@ -163,6 +168,7 @@ export function launch(data: GameData, state: SaveState, req: LaunchRequest, now
     wins: 0,
     fails: 0,
   };
+  if ((req.phases ?? 1) > 1) exp.plannedPhases = req.phases;
   if (incursion) exp.incursion = true;
   if (contested) exp.contested = true;
   startPhase(data, exp, now, stats.phaseTimeMult);
@@ -171,6 +177,7 @@ export function launch(data: GameData, state: SaveState, req: LaunchRequest, now
   const faction = data.factions.get(factionId)!;
   const type = data.expeditionTypes.get(loc.type);
   log(exp, now, `${ship.name} launched for ${loc.name}${type ? ` (${type.name})` : ''}. ${faction.name} hold the sector.`, 'info');
+  if (exp.plannedPhases) log(exp, now, `Flight plan: ${exp.plannedPhases} phases before the first comms window.`, 'info');
   if (exp.crates) log(exp, now, `${exp.crates} spare ammo crate${exp.crates > 1 ? 's' : ''} packed.`, 'info');
   if (adapted) log(exp, now, `${faction.name} recognise this loadout. Expect faster Threat.`, 'bad');
   if (contested) log(exp, now, `The Static has swallowed ${loc.name}. Reach phase ${data.balance.static.clearMinPhase} and extract cleanly to push it back.`, 'event');
@@ -404,6 +411,11 @@ export function resolvePhase(data: GameData, state: SaveState, exp: Expedition, 
     forceExtract(data, state, exp, at);
   } else if (exp.phase >= balance.expedition.maxPhases) {
     beginReturn(data, state, exp, at, 'final');
+  } else if (exp.plannedPhases && exp.phase < exp.plannedPhases) {
+    // Still inside the flight plan: push on without waiting for orders.
+    exp.phase++;
+    startPhase(data, exp, at, stats.phaseTimeMult);
+    log(exp, at, `Flight plan: pushing on. Phase ${exp.phase} of ${exp.plannedPhases} begins.`, 'event');
   } else {
     openComms(data, exp, at);
   }

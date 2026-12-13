@@ -159,6 +159,8 @@ export const Expedition = z.object({
   /** Encounters won and lost so far. */
   wins: z.number().int(),
   fails: z.number().int(),
+  /** Flight plan chosen at launch: phases to push through before the first comms window. */
+  plannedPhases: z.number().int().optional(),
   /** When the exfil encounter on the way home happens. */
   exfilAt: z.number().optional(),
   /** Deep Haul bonus paid on landing. */

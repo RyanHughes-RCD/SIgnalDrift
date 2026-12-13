@@ -128,3 +128,22 @@ test('rare finds show as "?" until the squad is home', () => {
   expect(out.filter((c) => c.hidden)).toHaveLength(3);
   expect(findChips(data, find, true).every((c) => !c.hidden)).toBe(true);
 });
+
+test('a flight plan pushes through its phases before the first comms window', () => {
+  const { s, req } = setup();
+  const exp = launch(data, s, { ...req, phases: 2 }, T0, 'e1');
+  expect(exp.plannedPhases).toBe(2);
+  advance(data, s, T0 + 45 * MINUTE);
+  const e = s.expeditions[0];
+  // Either still in the field on phase 2, or Threat/a wipe ended it early.
+  if (e.status === 'inPhase') expect(e.phase).toBe(2);
+  else expect(['returning', 'complete']).toContain(e.status);
+  expect(e.status).not.toBe('awaitingComms');
+});
+
+test('flight plan length is validated', () => {
+  const { s, req } = setup();
+  expect(launchProblems(data, s, { ...req, phases: 0 }).join(' ')).toMatch(/phases/);
+  expect(launchProblems(data, s, { ...req, phases: data.balance.expedition.maxPhases + 1 }).join(' ')).toMatch(/phases/);
+  expect(launchProblems(data, s, { ...req, phases: 3 })).toEqual([]);
+});
