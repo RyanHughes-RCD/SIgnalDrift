@@ -28,6 +28,13 @@ function lastSquad(state: SaveState, busy: Set<string>, locationId: string, repo
   return { shipUid: ship?.uid, robots };
 }
 
+function fmtMinutes(min: number) {
+  const m = Math.round(min);
+  if (m < 60) return `${m} min`;
+  const h = Math.floor(m / 60), r = m % 60;
+  return r ? `${h}h ${r}m` : `${h}h`;
+}
+
 export function SquadBuilder({ locationId, again }: { locationId: string; again?: string }) {
   const { state, data, now } = useGame();
   const busy = busyUids(state);
@@ -36,6 +43,7 @@ export function SquadBuilder({ locationId, again }: { locationId: string; again?
   const [shipUid, setShipUid] = useState<string>((again && last?.shipUid) || (idleShips.find((s) => s.durability > 0)?.uid ?? idleShips[0]?.uid ?? ''));
   const [picked, setPicked] = useState<string[]>(again && last ? last.robots : []);
   const [crates, setCrates] = useState(0);
+  const [phases, setPhases] = useState(1);
   const loc = data.locations.get(locationId)!;
   const type = data.expeditionTypes.get(loc.type);
   const { rotation } = todaysRotation(data, state, now);
@@ -51,7 +59,7 @@ export function SquadBuilder({ locationId, again }: { locationId: string; again?
     else store.notify(`${ship?.name} has ${seats} seats.`);
   };
 
-  const req = { locationId, jumpshipUid: shipUid, robotUids: robots, crates };
+  const req = { locationId, jumpshipUid: shipUid, robotUids: robots, crates, phases };
   const problems = launchProblems(data, state, req);
   const incursion = isIncursion(data, state, factionId, now);
   const contested = isContested(data, state, locationId, now);
@@ -71,6 +79,11 @@ export function SquadBuilder({ locationId, again }: { locationId: string; again?
   });
   const safePhase = forecast ? forecast.filter((p) => p.wipePct + p.forcedPct < 0.1).length : 0;
   const crate = data.balance.ammo.crate;
+  const maxPhases = data.balance.expedition.maxPhases;
+  const phaseMin = loc.phaseMinutes * (stats?.phaseTimeMult ?? 1);
+  // The squad's likely state when the flight plan ends. Rounded to 5% so it reads as an estimate.
+  const planned = forecast?.[phases - 1];
+  const approx = (f: number) => Math.round(f * 20) * 5;
   const deployableWeapons = state.weapons.filter((w) => {
     const holder = state.robots.find((r) => r.weaponUid === w.uid);
     return !holder || !busy.has(holder.uid);
@@ -195,6 +208,40 @@ export function SquadBuilder({ locationId, again }: { locationId: string; again?
         </div>
       </Card>
 
+      <h2>Duration</h2>
+      <Card>
+        <div class="tiny muted" style={{ marginBottom: 6 }}>Phases to push through before the first comms window. You can still push deeper or extract once it opens.</div>
+        <div class="btn-row">
+          {Array.from({ length: maxPhases }, (_, i) => i + 1).map((n) => (
+            <button key={n} class={`btn sm ${n === phases ? 'on' : ''}`} onClick={() => setPhases(n)}>{n}</button>
+          ))}
+        </div>
+        <div class="small" style={{ marginTop: 6 }}>
+          {phases} phase{phases > 1 ? 's' : ''} · about {fmtMinutes(phases * phaseMin)} in the field
+          {phases > 1 && <span class="tiny muted"> · no orders needed until then; Threat can still force an early extraction</span>}
+        </div>
+        {planned && (
+          <div class="duration-preview" style={{ marginTop: 8 }}>
+            <div class="tiny muted">Estimated squad at the end of phase {phases} (rough guide, not exact):</div>
+            {planned.droids.map((d) => (
+              <div class="row tiny" key={d.uid} style={{ marginTop: 3 }}>
+                <span>{d.name}</span>
+                <span>
+                  <span class={d.hpFrac < 0.3 ? 'bad' : d.hpFrac < 0.55 ? 'warn' : 'good'}>~{approx(d.hpFrac)}% health</span>
+                  {' · '}
+                  {d.ammoFrac === null ? <span class="muted">unarmed</span> : <span class={d.ammoFrac < 0.15 ? 'bad' : d.ammoFrac < 0.4 ? 'warn' : 'good'}>~{approx(d.ammoFrac)}% ammo</span>}
+                  {d.downPct >= 0.1 && <span class={d.downPct >= 0.4 ? 'bad' : 'warn'}> · may go down</span>}
+                </span>
+              </div>
+            ))}
+            {(planned.wipePct + planned.forcedPct) >= 0.1 && (
+              <div class="tiny warn" style={{ marginTop: 4 }}>Real risk of not making it: about {approx(planned.wipePct + planned.forcedPct)}% of runs wipe or get forced out by then.</div>
+            )}
+          </div>
+        )}
+        {!planned && robots.length === 0 && <div class="tiny muted" style={{ marginTop: 6 }}>Assign a squad to see how they'd likely finish.</div>}
+      </Card>
+
       {stats && (
         <>
           <h2>Synergy</h2>
@@ -236,7 +283,7 @@ export function SquadBuilder({ locationId, again }: { locationId: string; again?
                     const hpAvg = p.droids.reduce((x, d) => x + d.hpFrac, 0) / Math.max(1, p.droids.length);
                     const risk = p.wipePct + p.forcedPct;
                     return (
-                      <tr key={p.phase}>
+                      <tr key={p.phase} class={p.phase === phases ? 'planned' : ''}>
                         <td>{p.phase}</td>
                         <td class={p.success >= 0.75 ? 'good' : p.success < 0.55 ? 'bad' : ''}>{Math.round(p.success * 100)}%</td>
                         <td class={hpAvg < 0.3 ? 'bad' : hpAvg < 0.55 ? 'warn' : ''}>{Math.round(hpAvg * 100)}%</td>
